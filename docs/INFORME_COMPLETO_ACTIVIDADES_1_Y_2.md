@@ -48,7 +48,7 @@ Siguiendo la metodología de la **Guía RECIEE – UPME – ONUDI (2019, Secció
 
 La evaluación diagnóstica se realizó sobre las **27 subcláusulas operativas de la norma NTC-ISO 50001:2019 (Capítulos 4 al 10)**, contrastadas con la situación energética actual descrita en la Ficha Técnica y vinculadas con los requisitos homólogos de **INTE/ISO 50002:2018**.
 
-* **Resumen cuantitativo del diagnóstico:** De 27 requisitos evaluados, **0 cumplen totalmente (0 %)**, **3 cumplen parcialmente (11,1 %)** y **24 no cumplen (88,9 %)**, arrojando un índice global de madurez inicial del **6,5 %**.
+* **Resumen cuantitativo del diagnóstico:** De 27 requisitos evaluados, **0 cumplen totalmente (0 %)**, **3 cumplen parcialmente (11,1 %)** y **24 no cumplen (88,9 %)**, arrojando un índice global de madurez inicial del **5,6 %**.
 
 | Cláusula ISO 50001 | Requisito Redactado por el Grupo | Nivel de Aplicación | Nivel de Cumplimiento | Justificación o Hallazgo (Respaldado en Ficha Técnica) | Propuesta de Acción | Relación / Correspondencia con ISO 50002:2014 |
 | :---: | :--- | :---: | :---: | :--- | :--- | :--- |
