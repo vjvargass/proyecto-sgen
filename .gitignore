@@ -1,0 +1,23 @@
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Office temp/lock files (Word, Excel)
+~$*
+.~lock.*#
+
+# Optional node artifacts if a local toolchain is ever added
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Local PDF renders / screenshots of the app
+*.pdf
+/tmp/
+
+# IDE folders
+.vscode/
+.idea/
