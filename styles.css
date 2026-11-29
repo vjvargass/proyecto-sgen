@@ -1217,9 +1217,9 @@ select:focus-visible {
 
 .situation-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.62rem;
-  padding: 0.56rem 0.78rem;
+  padding: 0.58rem 0.8rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border-hairline);
   border-left: 3px solid var(--amber);
@@ -1228,12 +1228,33 @@ select:focus-visible {
   color: var(--text-secondary);
 }
 
+.situation-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.situation-title {
+  font-weight: 700;
+  font-size: 0.83rem;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.situation-detail {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .situation-idx {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--amber-bright);
   flex-shrink: 0;
+  padding-top: 0.1rem;
 }
 
 /* Plant Visual Duo (plant-processes.jpg & equipment-grid.jpg) */

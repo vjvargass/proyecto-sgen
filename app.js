@@ -1643,7 +1643,42 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const el = document.getElementById('case-profile-container');
     if (!el) return;
     const cs = DATA.caseStudy;
-    const readiness = toNum(DATA.summaryMetrics.overallReadinessPct, 6.5);
+    const readiness = toNum(DATA.summaryMetrics.overallReadinessPct, 5.6);
+
+    // Live values for the scenario-driven structural gaps
+    const kwh = toNum(STATE.caseParams.kwhMonth);
+    const gasM3 = toNum(STATE.caseParams.gasM3Month);
+    const totalMJ = toNum(cs.totalMonthlyEnergyMJ);
+    const totalKwhEq = toNum(cs.totalMonthlyEnergyKwhEq);
+    const emp = toNum(cs.employees);
+    const shiftsLabel = String(cs.shifts || '').toLowerCase();
+    const area = toNum(cs.areaM2);
+    const nProc = (DATA.caseStudy.processes || []).length;
+    const cost = toNum(cs.totalMonthlyCostCOP);
+    const perEmp = emp > 0 ? totalKwhEq / emp : 0;
+
+    const starterGaps = [
+      {
+        title: 'Sin política energética ni gobernanza',
+        detail: `${fmtNum(emp)} empleados operando en ${shiftsLabel} sin política formal, sin gestor energético ni comité de energía asignados.`
+      },
+      {
+        title: 'Sin revisión energética ni USE identificados',
+        detail: `Los ${fmtNum(kwh)} kWh/mes y ${fmtNum(gasM3)} m³/mes (${fmtNum(totalMJ)} MJ/mes) se reparten entre ${nProc} procesos sin desagregación por uso significativo de energía.`
+      },
+      {
+        title: 'Registros agregados sin submedición',
+        detail: `Solo facturación global (${fmtNum(kwh)} kWh y ${fmtNum(gasM3)} m³); ${fmtNum(area)} m² y ${shiftsLabel} sin medición por área, turno o equipo.`
+      },
+      {
+        title: 'Sin IDEn, LBEn ni metas energéticas',
+        detail: `No existe línea base normalizada ni indicadores: el consumo de ${fmtNum(totalKwhEq)} kWh-eq/mes (${fmtNum(perEmp, 0)} kWh-eq/empleado) no se compara con referencia alguna.`
+      },
+      {
+        title: 'Personal no capacitado ni control operacional',
+        detail: `${fmtNum(emp)} trabajadores en ${shiftsLabel} sin formación en eficiencia; un gasto de ${fmtCOP(cost, true)}/mes (${fmtNum(cs.energyOpexPct)}% del OPEX) sin acciones correctivas documentadas.`
+      }
+    ];
 
     el.innerHTML = `
       <div class="card">
@@ -1685,16 +1720,19 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       <div class="card">
         <div class="ficha-header">
           <div>
-            <span class="eyebrow mono">DIAGNÓSTICO INICIAL PRE-SGEn</span>
+            <span class="eyebrow mono">DIAGNÓSTICO INICIAL PRE-SGEn · ESCENARIO ACTIVO</span>
             <h3 class="ficha-title">5 Brechas Estructurales de Partida</h3>
           </div>
-          <span class="pill pill-amber mono">Línea Base</span>
+          <span class="pill pill-amber mono">${esc(cs.shifts.split('(')[0].trim())} · ${fmtNum(cs.employees)} emp.</span>
         </div>
         <div class="situation-chips">
-          ${cs.currentSituation.slice(0, 5).map((item, idx) => `
+          ${starterGaps.map((gap, idx) => `
             <div class="situation-item">
               <span class="situation-idx">0${idx + 1}</span>
-              <span>${esc(item)}</span>
+              <div class="situation-body">
+                <span class="situation-title">${esc(gap.title)}</span>
+                <span class="situation-detail">${esc(gap.detail)}</span>
+              </div>
             </div>
           `).join('')}
         </div>
