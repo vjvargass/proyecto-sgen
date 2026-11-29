@@ -1469,32 +1469,85 @@
     const el = document.getElementById('config-live-footer');
     if (!el) return;
     const cs = DATA.caseStudy;
-    const totalCO2 = DATA.energyMatrix.reduce((s, r) => s + r.co2TonsMonth, 0);
+    const mtx = DATA.energyMatrix;
+    const elec = mtx.find((r) => r.id === 'electricity');
+    const gas = mtx.find((r) => r.id === 'naturalGas');
+    const totalCO2 = mtx.reduce((s, r) => s + r.co2TonsMonth, 0);
     const intensity = cs.areaM2 > 0 ? cs.totalMonthlyEnergyKwhEq / cs.areaM2 : 0;
     const perEmp = cs.employees > 0 ? cs.totalMonthlyEnergyKwhEq / cs.employees : 0;
 
-    el.innerHTML = `
-      <div class="live-metric-chip">
-        <span class="live-metric-k">Energía Total</span>
-        <span class="live-metric-v text-cobalt">${fmtNum(cs.totalMonthlyEnergyMJ)} MJ/mes</span>
+    const eQty = elec ? toNum(elec.quantity) : 0;
+    const eMJ = elec ? toNum(elec.energyMJ) : 0;
+    const eTar = elec ? toNum(elec.unitCostCOP) : 0;
+    const gQty = gas ? toNum(gas.quantity) : 0;
+    const gMJ = gas ? toNum(gas.energyMJ) : 0;
+    const gTar = gas ? toNum(gas.unitCostCOP) : 0;
+
+    const factE = eQty > 0 ? eMJ / eQty : 3.6;
+    const factG = gQty > 0 ? gMJ / gQty : 37.26;
+
+    const chips = [
+      {
+        key: 'energiaTotal',
+        icon: '🔋',
+        label: 'Energía Total',
+        value: `<span class="live-metric-v text-cobalt">${fmtNum(cs.totalMonthlyEnergyMJ)} <small>MJ/mes</small></span>`,
+        formula: 'Etotal = Σ (Cᵢ × fᵢ)',
+        tip: `Suma de todos los portadores energéticos convertidos a una unidad común (MJ), según la Guía RECIEE §2.5.a.\n\nE = (${fmtNum(eQty)} kWh × ${fmtNum(factE, 2)} MJ/kWh) + (${fmtNum(gQty)} m³ × ${fmtNum(factG, 2)} MJ/m³)\nE = ${fmtNum(eMJ)} + ${fmtNum(gMJ)} = ${fmtNum(cs.totalMonthlyEnergyMJ)} MJ/mes\n\nFactores: 1 kWh = 3,6 MJ · 1 m³ gas natural = 37,26 MJ (UPME 2007).`
+      },
+      {
+        key: 'equivalencia',
+        icon: '🔄',
+        label: 'Equivalencia',
+        value: `<span class="live-metric-v">${fmtNum(cs.totalMonthlyEnergyKwhEq)} <small>kWh-eq</small></span>`,
+        formula: 'Eeq = Etotal ÷ 3,6',
+        tip: `Expresa la energía total en kilovatios-hora equivalentes para comparar portadores con la misma base eléctrica.\n\nEeq = Etotal ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyMJ)} ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq/mes\n\nEquivalencia termodinámica: 1 kWh = 3,6 MJ.`
+      },
+      {
+        key: 'costo',
+        icon: '💰',
+        label: 'Costo Mensual',
+        value: `<span class="live-metric-v text-amber">${fmtCOP(cs.totalMonthlyCostCOP, true)}</span>`,
+        formula: 'C = Σ (Cᵢ × tarifaᵢ)',
+        tip: `Facturación energética mensual sumando cada portador por su tarifa.\n\nC = (${fmtNum(eQty)} kWh × $${fmtNum(eTar)}/kWh) + (${fmtNum(gQty)} m³ × $${fmtNum(gTar)}/m³)\nC = ${fmtCOP(elec ? elec.costCOP : 0)} + ${fmtCOP(gas ? gas.costCOP : 0)} = ${fmtCOP(cs.totalMonthlyCostCOP)}/mes\n\nTarifas editables en el configurador.`
+      },
+      {
+        key: 'intensidadArea',
+        icon: '📐',
+        label: 'Intensidad Área',
+        value: `<span class="live-metric-v text-emerald">${fmtNum(intensity, 1)} <small>kWh-eq/m²</small></span>`,
+        formula: 'I = Eeq ÷ Área',
+        tip: `Densidad energética por metro cuadrado construido (indicador típico del sector comercial/industrial).\n\nI = Eeq ÷ Área = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.areaM2)} m² = ${fmtNum(intensity, 1)} kWh-eq/m²/mes\n\nÚtil para benchmarking entre plantas de similar actividad.`
+      },
+      {
+        key: 'huella',
+        icon: '🌍',
+        label: 'Huella de Carbono',
+        value: `<span class="live-metric-v text-crimson">${fmtNum(totalCO2, 2)} <small>tCO₂e/mes</small></span>`,
+        formula: 'HC = Σ (Cᵢ × FEᵢ) ÷ 1000',
+        tip: `Emisiones equivalentes de CO₂ asociadas al consumo energético mensual.\n\nHC = (${fmtNum(eQty)} kWh × 0,164 kgCO₂/kWh + ${fmtNum(gQty)} m³ × 1,98 kgCO₂/m³) ÷ 1000\nHC = (${fmtNum((elec ? elec.co2TonsMonth * 1000 : 0))} + ${fmtNum((gas ? gas.co2TonsMonth * 1000 : 0))}) kgCO₂ ÷ 1000 = ${fmtNum(totalCO2, 2)} tCO₂e/mes\n\nFE electricidad: 0,164 kgCO₂/kWh (SIN Colombia) · FE gas: 1,98 kgCO₂/m³.`
+      },
+      {
+        key: 'energiaEmpleado',
+        icon: '👤',
+        label: 'Energía por Empleado',
+        value: `<span class="live-metric-v text-violet">${fmtNum(perEmp, 0)} <small>kWh-eq/emp</small></span>`,
+        formula: 'Eemp = Eeq ÷ Nº empleados',
+        tip: `Intensidad energética por trabajador, útil como indicador de productividad energética del recurso humano.\n\nEemp = Eeq ÷ N = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.employees)} empleados = ${fmtNum(perEmp, 0)} kWh-eq/empleado/mes\n\nVaría con el tamaño de la plantilla y el régimen de turnos.`
+      }
+    ];
+
+    el.innerHTML = chips.map((c) => `
+      <div class="live-metric-chip live-metric-${c.key}">
+        <div class="live-metric-head">
+          <span class="live-metric-icon" aria-hidden="true">${c.icon}</span>
+          <span class="live-metric-k">${c.label}</span>
+          <button type="button" class="info-badge" data-info-title="${esc(c.label)}" data-info-tip="${esc(c.tip)}" aria-label="Fórmula y detalle de ${esc(c.label)}">ⓘ</button>
+        </div>
+        ${c.value}
+        <code class="live-metric-formula">${esc(c.formula)}</code>
       </div>
-      <div class="live-metric-chip">
-        <span class="live-metric-k">Equivalencia</span>
-        <span class="live-metric-v">${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq</span>
-      </div>
-      <div class="live-metric-chip">
-        <span class="live-metric-k">Costo Mensual</span>
-        <span class="live-metric-v text-amber">${fmtCOP(cs.totalMonthlyCostCOP, true)}</span>
-      </div>
-      <div class="live-metric-chip">
-        <span class="live-metric-k">Intensidad Área</span>
-        <span class="live-metric-v text-emerald">${fmtNum(intensity, 1)} kWh-eq/m²</span>
-      </div>
-      <div class="live-metric-chip">
-        <span class="live-metric-k">Huella / Empleo</span>
-        <span class="live-metric-v">${fmtNum(totalCO2, 1)} tCO₂ · ${fmtNum(perEmp, 0)} kWh/emp</span>
-      </div>
-    `;
+    `).join('');
   };
 
   const applyCaseParams = (nextParams, toastMsg) => {
