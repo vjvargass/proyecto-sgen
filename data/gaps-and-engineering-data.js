@@ -178,7 +178,7 @@ window.SGEN_GAPS_DATA = {
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe SGEn alguno: no hay política, procedimientos, indicadores ni estructura documental. La energía se administra como gasto operativo (COP ~479 M/año) y no como recurso gestionado. El nivel de preparación global estimado es de apenas 6.5% frente a los requisitos de la norma.",
+      finding: "No existe SGEn alguno: no hay política, procedimientos, indicadores ni estructura documental. La energía se administra como gasto operativo (COP ~479 M/año) y no como recurso gestionado. El nivel de preparación global estimado es de apenas 5,6% frente a los requisitos de la norma.",
       actionProposal: "Diseñar e implementar un SGEn por fases PHVA (Planear-Hacer-Verificar-Actuar) partiendo de la revisión energética (6.3) y de la línea base (6.5), alineado a la certificación NTC-ISO 50001:2019 y apoyado en la auditoría energética ISO 50002 como diagnóstico de arranque.",
       iso50002Relation: "Relación indirecta: ISO 50002 es una auditoría energética puntual (no un sistema de gestión). La cláusula 4.4 del SGEn es el marco permanente dentro del cual los hallazgos de la auditoría ISO 50002 se convierten en acciones sostenibles.",
       documentedEvidence: "Manual del SGEn y mapa de procesos PHVA (referencia: Guía RECIEE 2019, Estructura del SGEn).",
@@ -1225,7 +1225,7 @@ window.SGEN_GAPS_DATA = {
         "Lee el hallazgo, la propuesta de acción y la evidencia documentada asociada.",
         "Prioriza con el semáforo (Crítica/Alta/Media) y revisa el resumen de madurez por capítulo."
       ],
-      tip: "El indicador de preparación global (6.5%) sube a medida que avanzas en el plan de acción."
+      tip: "El indicador de preparación global (5,6%) sube a medida que avanzas en el plan de acción."
     },
     {
       id: "exportar",
