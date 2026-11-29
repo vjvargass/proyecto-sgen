@@ -1131,6 +1131,37 @@ select:focus-visible {
   text-overflow: ellipsis;
 }
 
+.live-metric-coeffs {
+  list-style: none;
+  margin: 0.18rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  font-size: 0.63rem;
+  line-height: 1.34;
+  color: var(--text-muted);
+}
+
+.live-metric-coeffs li {
+  margin: 0;
+  padding-left: 0.55rem;
+  position: relative;
+}
+
+.live-metric-coeffs li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+}
+
+.live-metric-coeffs b {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 /* Ficha Compacta */
 .ficha-header {
   display: flex;

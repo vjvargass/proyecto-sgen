@@ -1493,7 +1493,16 @@
         label: 'Energía Total',
         value: `<span class="live-metric-v text-cobalt">${fmtNum(cs.totalMonthlyEnergyMJ)} <small>MJ/mes</small></span>`,
         formula: 'Etotal = Σ (Cᵢ × fᵢ)',
-        tip: `Suma de todos los portadores energéticos convertidos a una unidad común (MJ), según la Guía RECIEE §2.5.a.\n\nE = (${fmtNum(eQty)} kWh × ${fmtNum(factE, 2)} MJ/kWh) + (${fmtNum(gQty)} m³ × ${fmtNum(factG, 2)} MJ/m³)\nE = ${fmtNum(eMJ)} + ${fmtNum(gMJ)} = ${fmtNum(cs.totalMonthlyEnergyMJ)} MJ/mes\n\nFactores: 1 kWh = 3,6 MJ · 1 m³ gas natural = 37,26 MJ (UPME 2007).`
+        coeffs: [
+          { sym: 'Cᵢ', desc: 'consumo del portador i' },
+          { sym: 'fᵢ', desc: 'factor de conversión a MJ' }
+        ],
+        tip: `Suma de todos los portadores energéticos convertidos a una unidad común (MJ).
+
+E = (${fmtNum(eQty)} kWh × ${fmtNum(factE, 2)} MJ/kWh) + (${fmtNum(gQty)} m³ × ${fmtNum(factG, 2)} MJ/m³)
+E = ${fmtNum(eMJ)} + ${fmtNum(gMJ)} = ${fmtNum(cs.totalMonthlyEnergyMJ)} MJ/mes
+
+Factores de conversión: 1 kWh = 3,6 MJ · 1 m³ de gas natural = 37,26 MJ.`
       },
       {
         key: 'equivalencia',
@@ -1501,7 +1510,15 @@
         label: 'Equivalencia',
         value: `<span class="live-metric-v">${fmtNum(cs.totalMonthlyEnergyKwhEq)} <small>kWh-eq</small></span>`,
         formula: 'Eeq = Etotal ÷ 3,6',
-        tip: `Expresa la energía total en kilovatios-hora equivalentes para comparar portadores con la misma base eléctrica.\n\nEeq = Etotal ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyMJ)} ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq/mes\n\nEquivalencia termodinámica: 1 kWh = 3,6 MJ.`
+        coeffs: [
+          { sym: 'Etotal', desc: 'energía total en MJ' },
+          { sym: '3,6', desc: 'MJ que equivale a 1 kWh' }
+        ],
+        tip: `Expresa la energía total en kilovatios-hora equivalentes para comparar portadores con una misma base eléctrica.
+
+Eeq = Etotal ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyMJ)} ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq/mes
+
+Equivalencia termodinámica: 1 kWh = 3,6 MJ.`
       },
       {
         key: 'costo',
@@ -1509,7 +1526,16 @@
         label: 'Costo Mensual',
         value: `<span class="live-metric-v text-amber">${fmtCOP(cs.totalMonthlyCostCOP, true)}</span>`,
         formula: 'C = Σ (Cᵢ × tarifaᵢ)',
-        tip: `Facturación energética mensual sumando cada portador por su tarifa.\n\nC = (${fmtNum(eQty)} kWh × $${fmtNum(eTar)}/kWh) + (${fmtNum(gQty)} m³ × $${fmtNum(gTar)}/m³)\nC = ${fmtCOP(elec ? elec.costCOP : 0)} + ${fmtCOP(gas ? gas.costCOP : 0)} = ${fmtCOP(cs.totalMonthlyCostCOP)}/mes\n\nTarifas editables en el configurador.`
+        coeffs: [
+          { sym: 'Cᵢ', desc: 'consumo del portador i' },
+          { sym: 'tarifaᵢ', desc: 'precio unitario del portador i' }
+        ],
+        tip: `Facturación energética mensual sumando cada portador por su tarifa.
+
+C = (${fmtNum(eQty)} kWh × $${fmtNum(eTar)}/kWh) + (${fmtNum(gQty)} m³ × $${fmtNum(gTar)}/m³)
+C = ${fmtCOP(elec ? elec.costCOP : 0)} + ${fmtCOP(gas ? gas.costCOP : 0)} = ${fmtCOP(cs.totalMonthlyCostCOP)}/mes
+
+Las tarifas se pueden ajustar en los controles del configurador.`
       },
       {
         key: 'intensidadArea',
@@ -1517,7 +1543,15 @@
         label: 'Intensidad Área',
         value: `<span class="live-metric-v text-emerald">${fmtNum(intensity, 1)} <small>kWh-eq/m²</small></span>`,
         formula: 'I = Eeq ÷ Área',
-        tip: `Densidad energética por metro cuadrado construido (indicador típico del sector comercial/industrial).\n\nI = Eeq ÷ Área = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.areaM2)} m² = ${fmtNum(intensity, 1)} kWh-eq/m²/mes\n\nÚtil para benchmarking entre plantas de similar actividad.`
+        coeffs: [
+          { sym: 'Eeq', desc: 'energía equivalente en kWh-eq' },
+          { sym: 'Área', desc: 'superficie construida en m²' }
+        ],
+        tip: `Densidad energética por metro cuadrado construido.
+
+I = Eeq ÷ Área = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.areaM2)} m² = ${fmtNum(intensity, 1)} kWh-eq/m²/mes
+
+Permite comparar la demanda energética entre plantas de similar actividad.`
       },
       {
         key: 'huella',
@@ -1525,15 +1559,33 @@
         label: 'Huella de Carbono',
         value: `<span class="live-metric-v text-crimson">${fmtNum(totalCO2, 2)} <small>tCO₂e/mes</small></span>`,
         formula: 'HC = Σ (Cᵢ × FEᵢ) ÷ 1000',
-        tip: `Emisiones equivalentes de CO₂ asociadas al consumo energético mensual.\n\nHC = (${fmtNum(eQty)} kWh × 0,164 kgCO₂/kWh + ${fmtNum(gQty)} m³ × 1,98 kgCO₂/m³) ÷ 1000\nHC = (${fmtNum((elec ? elec.co2TonsMonth * 1000 : 0))} + ${fmtNum((gas ? gas.co2TonsMonth * 1000 : 0))}) kgCO₂ ÷ 1000 = ${fmtNum(totalCO2, 2)} tCO₂e/mes\n\nFE electricidad: 0,164 kgCO₂/kWh (SIN Colombia) · FE gas: 1,98 kgCO₂/m³.`
+        coeffs: [
+          { sym: 'Cᵢ', desc: 'consumo del portador i' },
+          { sym: 'FEᵢ', desc: 'factor de emisión del portador i' },
+          { sym: '÷1000', desc: 'conversión de kg a toneladas' }
+        ],
+        tip: `Emisiones equivalentes de CO₂ asociadas al consumo energético mensual.
+
+HC = (${fmtNum(eQty)} kWh × 0,164 kgCO₂/kWh + ${fmtNum(gQty)} m³ × 1,98 kgCO₂/m³) ÷ 1000
+HC = (${fmtNum((elec ? elec.co2TonsMonth * 1000 : 0))} + ${fmtNum((gas ? gas.co2TonsMonth * 1000 : 0))}) kgCO₂ ÷ 1000 = ${fmtNum(totalCO2, 2)} tCO₂e/mes
+
+Factor de emisión de la electricidad: 0,164 kgCO₂/kWh · Factor de emisión del gas natural: 1,98 kgCO₂/m³.`
       },
       {
         key: 'energiaEmpleado',
         icon: '👤',
         label: 'Energía por Empleado',
         value: `<span class="live-metric-v text-violet">${fmtNum(perEmp, 0)} <small>kWh-eq/emp</small></span>`,
-        formula: 'Eemp = Eeq ÷ Nº empleados',
-        tip: `Intensidad energética por trabajador, útil como indicador de productividad energética del recurso humano.\n\nEemp = Eeq ÷ N = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.employees)} empleados = ${fmtNum(perEmp, 0)} kWh-eq/empleado/mes\n\nVaría con el tamaño de la plantilla y el régimen de turnos.`
+        formula: 'Eemp = Eeq ÷ N',
+        coeffs: [
+          { sym: 'Eeq', desc: 'energía equivalente en kWh-eq' },
+          { sym: 'N', desc: 'número de empleados' }
+        ],
+        tip: `Intensidad energética por trabajador.
+
+Eemp = Eeq ÷ N = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.employees)} empleados = ${fmtNum(perEmp, 0)} kWh-eq/empleado/mes
+
+Varía con el tamaño de la plantilla y el régimen de turnos.`
       }
     ];
 
@@ -1546,6 +1598,9 @@
         </div>
         ${c.value}
         <code class="live-metric-formula">${esc(c.formula)}</code>
+        <ul class="live-metric-coeffs">
+          ${c.coeffs.map((k) => `<li><b>${esc(k.sym)}</b> = ${esc(k.desc)}</li>`).join('')}
+        </ul>
       </div>
     `).join('');
   };
