@@ -21,3 +21,6 @@ yarn-error.log*
 # IDE folders
 .vscode/
 .idea/
+
+# QA harness files (temporary)
+_*.html
