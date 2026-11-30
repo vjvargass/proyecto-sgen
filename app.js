@@ -2305,8 +2305,22 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     document.querySelectorAll('[data-sankey-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         STATE.sankeyFilter = btn.dataset.sankeyFilter;
-        document.querySelectorAll('[data-sankey-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        // El filtro y el resaltado de proceso no deben combinarse: al filtrar se limpia el resaltado
+        STATE.sankeyHighlight = null;
+        document.querySelectorAll('[data-sankey-filter]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
         renderSankey();
+        const inspector = document.getElementById('sankey-inspector');
+        if (inspector) {
+          const labels = { all: 'Todos los flujos', electricity: 'Solo electricidad', gas: 'Solo gas natural', losses: 'Solo pérdidas' };
+          inspector.innerHTML = `
+            <span class="mono inspector-tag">FILTRO ACTIVO</span>
+            <p class="inspector-text">${esc(labels[btn.dataset.sankeyFilter] || 'Todos los flujos')} · pasa el cursor sobre una banda para ver su caudal energético.</p>
+          `;
+        }
       });
     });
   };

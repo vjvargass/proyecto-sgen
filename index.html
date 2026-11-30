@@ -304,11 +304,11 @@
               <button type="button" class="info-badge" data-info-tip="Traza los flujos energéticos desde entrada hasta trabajo útil y pérdidas. Pasa el cursor o haz clic sobre cualquier banda." aria-label="Ayuda Sankey">ⓘ</button>
             </h3>
           </div>
-          <div class="sankey-controls">
-            <button type="button" class="btn btn-sm btn-ghost is-active" data-sankey-filter="all">Todos</button>
-            <button type="button" class="btn btn-sm btn-ghost" data-sankey-filter="electricity">⚡ Electricidad</button>
-            <button type="button" class="btn btn-sm btn-ghost" data-sankey-filter="gas">🔥 Gas Natural</button>
-            <button type="button" class="btn btn-sm btn-ghost" data-sankey-filter="losses">⚠️ Pérdidas</button>
+          <div class="segmented-control sankey-segmented" role="group" aria-label="Filtrar flujos del diagrama Sankey">
+            <button type="button" class="seg-btn is-active" data-sankey-filter="all" aria-pressed="true">Todos</button>
+            <button type="button" class="seg-btn" data-sankey-filter="electricity" aria-pressed="false">⚡ Electricidad</button>
+            <button type="button" class="seg-btn" data-sankey-filter="gas" aria-pressed="false">🔥 Gas</button>
+            <button type="button" class="seg-btn" data-sankey-filter="losses" aria-pressed="false">⚠️ Pérdidas</button>
           </div>
         </div>
         <div class="card sankey-card">

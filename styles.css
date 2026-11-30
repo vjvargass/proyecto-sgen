@@ -1478,6 +1478,20 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 
+.sankey-segmented {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.sankey-segmented .seg-btn {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  padding: 0.4rem 0.66rem;
+}
+
 .sankey-card { padding: 0.95rem; }
 .sankey-stage { width: 100%; overflow-x: auto; }
 .sankey-stage svg { display: block; width: 100%; min-width: 820px; height: auto; }
