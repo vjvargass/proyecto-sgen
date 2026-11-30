@@ -1007,6 +1007,8 @@
       renderHeroLiveStats();
       renderConfiguratorLiveFooter();
       renderCaseProfile();
+      renderPlantSchematics();
+      renderProcessesGrid();
       renderEnergyMatrix();
       renderSankey();
       renderPareto();
@@ -1323,6 +1325,7 @@
     bindHeroActions();
     renderCaseConfigurator();
     renderCaseProfile();
+    renderPlantSchematics();
     renderProcessesGrid();
     renderEnergyMatrix();
     renderSankey();
@@ -1995,28 +1998,916 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     });
   };
 
+  /* ------------------------------------------------------------------------
+     SECTION 1.3: INTERACTIVE ACADEMIC SVG SCHEMATICS + PROCESS CARDS
+     Diagram A (#plant-layout-schematic) + Diagram B (#use-equipment-schematic)
+     + Bidirectional Cross-Highlighting with #processes-grid
+  ------------------------------------------------------------------------ */
+  const PROCESS_META = {
+    corte_prensado: {
+      code: 'P1',
+      icon: '🔧',
+      shortTitle: 'Corte y Prensado',
+      accent: 'cobalt',
+      vectors: [
+        { cls: 'pill-cobalt', label: '⚡ Eléc' },
+        { cls: 'pill-violet', label: '💨 Aire' }
+      ],
+      inputCompact: '⚡ Eléc · 💨 Aire'
+    },
+    soldadura: {
+      code: 'P2',
+      icon: '🤖',
+      shortTitle: 'Soldadura Autom.',
+      accent: 'cobalt',
+      vectors: [
+        { cls: 'pill-cobalt', label: '⚡ Eléc' },
+        { cls: 'pill-violet', label: '💨 Aire' }
+      ],
+      inputCompact: '⚡ Eléc · 💨 Aire'
+    },
+    tratamiento_termico: {
+      code: 'P3',
+      icon: '🔥',
+      shortTitle: 'Tratamiento Térmico',
+      accent: 'amber',
+      vectors: [
+        { cls: 'pill-amber', label: '🔥 Gas' },
+        { cls: 'pill-cobalt', label: '⚡ Aux' }
+      ],
+      inputCompact: '🔥 Gas · ⚡ Aux'
+    },
+    aire_comprimido: {
+      code: 'U1',
+      icon: '💨',
+      shortTitle: 'Aire Comprimido',
+      accent: 'violet',
+      vectors: [
+        { cls: 'pill-cobalt', label: '⚡ Eléc' },
+        { cls: 'pill-violet', label: '💨 Red' }
+      ],
+      inputCompact: '⚡ Eléc → 💨 Red'
+    },
+    ensamble_embalaje: {
+      code: 'P4',
+      icon: '📦',
+      shortTitle: 'Ensamble y Embalaje',
+      accent: 'emerald',
+      vectors: [
+        { cls: 'pill-cobalt', label: '⚡ Eléc' },
+        { cls: 'pill-violet', label: '💨 Aire' }
+      ],
+      inputCompact: '⚡ Eléc · 💨 Aire'
+    }
+  };
+
+  const USE_PROC_IDS = ['tratamiento_termico', 'soldadura', 'aire_comprimido', 'corte_prensado'];
+
+  const getProcessDetailedMetrics = (procId) => {
+    const base = getProcessMetrics(procId);
+    const links = (DATA.sankeyModel && DATA.sankeyModel.links) || [];
+    const inLinks = links.filter((l) => l.target === base.nodeId);
+    const elecMJ = inLinks.filter((l) => l.carrier === 'electricity').reduce((s, l) => s + toNum(l.value), 0);
+    const gasMJ = inLinks.filter((l) => l.carrier === 'gas').reduce((s, l) => s + toNum(l.value), 0);
+    const elecKwh = Math.round(elecMJ / 3.6);
+    const gasM3 = Math.round(gasMJ / 37.26);
+    const kwhEq = Math.round(base.mj / 3.6);
+    const usefulPct = base.mj > 0 ? (base.useful / base.mj) * 100 : 0;
+    const lossPct = base.mj > 0 ? (base.losses / base.mj) * 100 : 0;
+    return {
+      ...base,
+      elecMJ,
+      gasMJ,
+      elecKwh,
+      gasM3,
+      kwhEq,
+      usefulPct,
+      lossPct
+    };
+  };
+
+  const getUseRanking = () => {
+    const metrics = {};
+    Object.keys(PROCESS_META).forEach((id) => {
+      metrics[id] = getProcessDetailedMetrics(id);
+    });
+    const rankedUse = [...USE_PROC_IDS].sort((a, b) => metrics[b].mj - metrics[a].mj);
+    const rankMap = {};
+    rankedUse.forEach((id, idx) => {
+      rankMap[id] = idx + 1;
+    });
+    const useTotalPct = USE_PROC_IDS.reduce((s, id) => s + (metrics[id]?.pct || 0), 0);
+    return { metrics, rankMap, useTotalPct };
+  };
+
+  const getUseClassification = (procId, rankMap) => {
+    const r = rankMap[procId];
+    if (!r) {
+      return {
+        shortBadge: 'Auxiliar',
+        cardBadge: 'No USE · Auxiliar',
+        pillClass: 'pill-neutral',
+        isUse: false
+      };
+    }
+    const isCritical = r <= 3;
+    return {
+      shortBadge: `USE #${r}`,
+      cardBadge: `USE #${r} · ${isCritical ? 'Crítico' : 'Alto'}`,
+      pillClass: isCritical ? 'pill-crimson' : 'pill-amber',
+      isUse: true,
+      rank: r
+    };
+  };
+
+  const setHoveredProcess = (procId) => {
+    const containers = [
+      document.getElementById('plant-layout-schematic'),
+      document.getElementById('use-equipment-schematic'),
+      document.getElementById('processes-grid')
+    ].filter(Boolean);
+
+    containers.forEach((box) => {
+      box.classList.remove('has-proc-hover');
+      box.querySelectorAll('.is-proc-hovered').forEach((node) => node.classList.remove('is-proc-hovered'));
+    });
+
+    if (!procId) return;
+
+    containers.forEach((box) => {
+      const matches = box.querySelectorAll(`[data-proc-id="${procId}"]`);
+      if (matches.length) {
+        box.classList.add('has-proc-hover');
+        matches.forEach((node) => node.classList.add('is-proc-hovered'));
+      }
+    });
+  };
+
+  const buildProcessTooltip = (procId, ranking) => {
+    const proc = (DATA.caseStudy.processes || []).find((p) => p.id === procId);
+    const meta = PROCESS_META[procId] || { code: 'P', icon: '⚙️', shortTitle: procId };
+    const m = (ranking && ranking.metrics[procId]) || getProcessDetailedMetrics(procId);
+    const cls = getUseClassification(procId, (ranking && ranking.rankMap) || {});
+    const title = `[${meta.code}] ${proc ? proc.name : meta.shortTitle} · ${cls.shortBadge}`;
+    const carrierBits = [];
+    if (m.gasM3 > 0) carrierBits.push(`🔥 ${fmtNum(m.gasM3)} m³ gas`);
+    if (m.elecKwh > 0) carrierBits.push(`⚡ ${fmtNum(m.elecKwh)} kWh eléc`);
+    const bodyHtml = `
+      <div class="mono"><strong>${fmtNum(m.mj)} MJ/mes</strong> (${fmtPct(m.pct, 1)} · ${fmtNum(m.kwhEq)} kWh-eq)</div>
+      ${carrierBits.length ? `<div class="mono" style="opacity:0.86">${carrierBits.join(' + ')}</div>` : ''}
+      <div class="mono" style="margin-top:0.2rem">
+        <span style="color:#34d399">Útil: ${fmtNum(m.useful)} MJ (${fmtPct(m.usefulPct, 0)})</span> ·
+        <span style="color:#fb7185">Pérd.: ${fmtNum(m.losses)} MJ (${fmtPct(m.lossPct, 0)})</span>
+      </div>
+      <div style="margin-top:0.25rem;opacity:0.8;font-size:0.72rem">Clic para abrir Ficha Energética y resaltar flujo en Sankey</div>
+    `;
+    return { title, bodyHtml };
+  };
+
+  const bindInteractiveProcessNodes = (container, ranking, withTooltip = true) => {
+    if (!container) return;
+    container.querySelectorAll('[data-proc-id]').forEach((node) => {
+      const procId = node.dataset.procId;
+      node.addEventListener('mouseenter', (e) => {
+        setHoveredProcess(procId);
+        if (withTooltip) {
+          const tip = buildProcessTooltip(procId, ranking);
+          showTooltip(e, tip.title, tip.bodyHtml);
+        }
+      });
+      if (withTooltip) {
+        node.addEventListener('mousemove', (e) => moveTooltip(e));
+      }
+      node.addEventListener('mouseleave', () => {
+        setHoveredProcess(null);
+        if (withTooltip) hideTooltip();
+      });
+      node.addEventListener('focus', (e) => {
+        setHoveredProcess(procId);
+        if (withTooltip) {
+          const tip = buildProcessTooltip(procId, ranking);
+          showTooltip(e, tip.title, tip.bodyHtml);
+        }
+      });
+      node.addEventListener('blur', () => {
+        setHoveredProcess(null);
+        if (withTooltip) hideTooltip();
+      });
+      node.addEventListener('click', () => {
+        hideTooltip();
+        openProcessDrawer(procId);
+      });
+      if (node.tagName.toLowerCase() !== 'button') {
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            hideTooltip();
+            openProcessDrawer(procId);
+          }
+        });
+      }
+    });
+  };
+
+  const renderPlantLayoutSchematic = (ranking) => {
+    const container = document.getElementById('plant-layout-schematic');
+    if (!container) return;
+
+    const p = STATE.caseParams;
+    const kwhMonth = toNum(p.kwhMonth, 38000);
+    const gasM3Month = toNum(p.gasM3Month, 2500);
+    const elecMJ = Math.round(kwhMonth * 3.6);
+    const gasMJ = Math.round(gasM3Month * 37.26);
+    const totalMJ = elecMJ + gasMJ;
+    const effPct = DATA.sankeyModel?.totals?.overallEfficiencyPct ?? 58.2;
+
+    const metaChip = document.getElementById('schematic-a-meta');
+    if (metaChip) metaChip.textContent = `${fmtNum(totalMJ)} MJ/mes`;
+
+    const mP1 = ranking.metrics.corte_prensado;
+    const mP2 = ranking.metrics.soldadura;
+    const mP3 = ranking.metrics.tratamiento_termico;
+    const mU1 = ranking.metrics.aire_comprimido;
+    const mP4 = ranking.metrics.ensamble_embalaje;
+
+    const clsP1 = getUseClassification('corte_prensado', ranking.rankMap);
+    const clsP2 = getUseClassification('soldadura', ranking.rankMap);
+    const clsP3 = getUseClassification('tratamiento_termico', ranking.rankMap);
+    const clsU1 = getUseClassification('aire_comprimido', ranking.rankMap);
+    const clsP4 = getUseClassification('ensamble_embalaje', ranking.rankMap);
+
+    const drawProcessCard = ({ id, x, code, title, inputStr, m, cls, headerFill, accentStroke, iconSvg }) => {
+      const y = 228;
+      const w = 144;
+      const h = 138;
+      const barW = 124;
+      const usefulW = Math.max(4, Math.round((m.usefulPct / 100) * barW));
+      const lossW = Math.max(0, barW - usefulW);
+      const badgeFill = cls.isUse
+        ? (cls.rank <= 3 ? 'var(--crimson-soft)' : 'var(--amber-soft)')
+        : 'var(--emerald-soft)';
+      const badgeStroke = cls.isUse
+        ? (cls.rank <= 3 ? 'var(--crimson)' : 'var(--amber)')
+        : 'var(--emerald)';
+      const badgeText = cls.isUse
+        ? (cls.rank <= 3 ? 'var(--crimson)' : 'var(--amber)')
+        : 'var(--emerald)';
+
+      return `
+        <g class="sch-interactive" data-proc-id="${id}" tabindex="0" role="button" aria-label="${esc(`[${code}] ${title}: ${fmtNum(m.mj)} MJ/mes (${fmtPct(m.pct, 1)}). Abrir ficha energética.`)}">
+          <rect class="sch-card-frame" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>
+          <path d="M ${x + 7} ${y} H ${x + w - 7} Q ${x + w} ${y} ${x + w} ${y + 7} V ${y + 21} H ${x} V ${y + 7} Q ${x} ${y} ${x + 7} ${y} Z" fill="${headerFill}"/>
+          <line x1="${x}" y1="${y + 21}" x2="${x + w}" y2="${y + 21}" stroke="${accentStroke}" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="${x + 8}" y="${y + 14.5}" fill="${accentStroke}" font-family="var(--font-mono)" font-size="9.2" font-weight="700">[${code}]</text>
+          <rect x="${x + w - 54}" y="${y + 4}" width="47" height="13.5" rx="6.75" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="0.8"/>
+          <text x="${x + w - 30.5}" y="${y + 13.5}" text-anchor="middle" fill="${badgeText}" font-family="var(--font-mono)" font-size="7.6" font-weight="700">${esc(cls.shortBadge)}</text>
+
+          <!-- Equipment vector line-art -->
+          <g transform="translate(${x + 32}, ${y + 27})">${iconSvg}</g>
+
+          <!-- Process Title & Live Telemetry -->
+          <text x="${x + w / 2}" y="${y + 84}" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-display)" font-size="10.2" font-weight="700">${esc(title)}</text>
+          <text x="${x + w / 2}" y="${y + 98}" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="8.2" font-weight="600">${esc(inputStr)}</text>
+          <text x="${x + w / 2}" y="${y + 114}" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="9.2" font-weight="700">${fmtNum(m.mj)} MJ · ${fmtPct(m.pct, 1)}</text>
+
+          <!-- Mini Useful vs. Loss Bar -->
+          <rect x="${x + 10}" y="${y + 122}" width="${barW}" height="6" rx="3" fill="var(--sch-bar-track)"/>
+          <rect x="${x + 10}" y="${y + 122}" width="${usefulW}" height="6" rx="3" fill="var(--emerald)"/>
+          ${lossW > 0 ? `<rect x="${x + 10 + usefulW}" y="${y + 122}" width="${lossW}" height="6" rx="1.5" fill="var(--crimson)"/>` : ''}
+        </g>
+      `;
+    };
+
+    const iconPress = `
+      <rect x="10" y="2" width="60" height="8" rx="1.5" fill="var(--sch-equip-fill)" stroke="var(--cobalt)" stroke-width="1.5"/>
+      <line x1="15" y1="10" x2="15" y2="39" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
+      <line x1="65" y1="10" x2="65" y2="39" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
+      <rect x="33" y="10" width="14" height="10" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
+      <polygon points="24,20 56,20 50,27 30,27" fill="var(--sch-equip-fill)" stroke="var(--sch-equip-stroke)" stroke-width="1.3"/>
+      <line x1="20" y1="32" x2="60" y2="32" stroke="var(--emerald)" stroke-width="2.2"/>
+      <rect x="22" y="34" width="36" height="6" rx="1" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.3"/>
+      <line x1="8" y1="40" x2="72" y2="40" stroke="var(--sch-equip-stroke)" stroke-width="1.6"/>
+    `;
+
+    const iconWeld = `
+      <rect x="6" y="16" width="18" height="23" rx="2" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.4"/>
+      <path d="M 11 22 H 19 M 11 27 H 19 M 11 32 H 19" stroke="var(--cobalt)" stroke-width="1.1"/>
+      <path d="M 24 34 L 36 14 L 54 16 L 59 25" fill="none" stroke="var(--sch-equip-stroke)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="36" cy="14" r="2.8" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.4"/>
+      <circle cx="54" cy="16" r="2.5" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.4"/>
+      <polygon points="60,26 63,31 58,30 61,35 55,31 59,30" fill="var(--amber)" stroke="var(--amber)" stroke-width="0.6"/>
+      <rect x="44" y="34" width="28" height="6" rx="1" fill="var(--sch-equip-fill)" stroke="var(--emerald)" stroke-width="1.4"/>
+    `;
+
+    const iconFurnace = `
+      <rect x="10" y="12" width="44" height="28" rx="3" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+      <rect x="15" y="17" width="34" height="18" rx="2" fill="var(--sch-node-bg)" stroke="var(--sch-equip-stroke)" stroke-width="1.1" stroke-dasharray="3 2"/>
+      <path d="M 27 32 C 25 26 29 22 32 19 C 35 22 39 26 37 32 C 35 34 29 34 27 32 Z" fill="var(--amber)" fill-opacity="0.88"/>
+      <path d="M 30 32 C 29 29 31 26 32 24 C 33 26 35 29 34 32 Z" fill="#fef3c7"/>
+      <rect x="56" y="4" width="10" height="36" rx="1.5" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
+      <line x1="54" y1="22" x2="56" y2="22" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
+      <path d="M 61 2 C 63 -2 58 -4 61 -7" fill="none" stroke="var(--crimson)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 65 2 C 67 -1 63 -3 65 -6" fill="none" stroke="var(--crimson)" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+    `;
+
+    const iconAssembly = `
+      <line x1="10" y1="28" x2="70" y2="28" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
+      <line x1="10" y1="36" x2="70" y2="36" stroke="var(--sch-equip-stroke)" stroke-width="1.6"/>
+      <circle cx="18" cy="32" r="3.4" fill="var(--sch-node-bg)" stroke="var(--emerald)" stroke-width="1.4"/>
+      <circle cx="40" cy="32" r="3.4" fill="var(--sch-node-bg)" stroke="var(--emerald)" stroke-width="1.4"/>
+      <circle cx="62" cy="32" r="3.4" fill="var(--sch-node-bg)" stroke="var(--emerald)" stroke-width="1.4"/>
+      <rect x="18" y="13" width="18" height="14" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.4"/>
+      <line x1="27" y1="13" x2="27" y2="27" stroke="var(--emerald)" stroke-width="1" stroke-dasharray="2 2"/>
+      <rect x="44" y="15" width="16" height="12" rx="1.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.4"/>
+      <path d="M 32 4 H 48 L 44 9 H 36 Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2"/>
+    `;
+
+    const u1UsefulW = Math.max(6, Math.round((mU1.usefulPct / 100) * 150));
+
+    container.innerHTML = `
+      <svg class="schematic-svg" viewBox="0 0 680 400" role="img" aria-label="Figura 1.1: Diagrama de bloques energético-productivo y flujo de planta">
+        <defs>
+          <pattern id="schA-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--sch-grid)" stroke-width="0.6"/>
+          </pattern>
+          <pattern id="schA-grid-major" width="80" height="80" patternUnits="userSpaceOnUse">
+            <path d="M 80 0 L 0 0 0 80" fill="none" stroke="var(--sch-grid-major)" stroke-width="0.9"/>
+          </pattern>
+          <marker id="arr-cobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--cobalt)"/>
+          </marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--amber)"/>
+          </marker>
+          <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--violet)"/>
+          </marker>
+          <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--emerald)"/>
+          </marker>
+          <marker id="arr-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--crimson)"/>
+          </marker>
+        </defs>
+
+        <!-- Blueprint Canvas & SGEn Boundary Frame -->
+        <rect x="0" y="0" width="680" height="400" fill="var(--sch-bg)"/>
+        <rect x="0" y="0" width="680" height="400" fill="url(#schA-grid)"/>
+        <rect x="0" y="0" width="680" height="400" fill="url(#schA-grid-major)"/>
+        <rect x="8" y="8" width="664" height="384" rx="6" fill="none" stroke="var(--sch-frame)" stroke-width="1" stroke-dasharray="6 4"/>
+
+        <!-- TOP PRIMARY ENERGY HEADERS -->
+        <!-- Electric Busbar Header Box -->
+        <g>
+          <rect x="18" y="14" width="318" height="23" rx="4" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.3"/>
+          <rect x="18" y="14" width="4.5" height="23" rx="2" fill="var(--cobalt)"/>
+          <text x="29" y="29" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">⚡ BUS ELÉCTRICO · ${fmtNum(kwhMonth)} kWh/mes (${fmtNum(elecMJ)} MJ)</text>
+        </g>
+
+        <!-- Gas Natural Header Box -->
+        <g>
+          <rect x="344" y="14" width="318" height="23" rx="4" fill="var(--sch-node-bg)" stroke="var(--amber)" stroke-width="1.3"/>
+          <rect x="344" y="14" width="4.5" height="23" rx="2" fill="var(--amber)"/>
+          <text x="355" y="29" fill="var(--amber)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">🔥 CABEZAL GAS NATURAL · ${fmtNum(gasM3Month)} m³/mes (${fmtNum(gasMJ)} MJ)</text>
+        </g>
+
+        <!-- MAIN ELECTRIC BUSBAR + MANHATTAN FEEDERS -->
+        <line x1="176" y1="37" x2="176" y2="48" stroke="var(--cobalt)" stroke-width="2.2"/>
+        <line x1="52" y1="48" x2="644" y2="48" stroke="var(--cobalt)" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Tap Junction Dots -->
+        <circle cx="52" cy="48" r="2.8" fill="var(--cobalt)"/>
+        <circle cx="152" cy="48" r="2.8" fill="var(--cobalt)"/>
+        <circle cx="340" cy="48" r="2.8" fill="var(--cobalt)"/>
+        <circle cx="386" cy="48" r="2.8" fill="var(--cobalt)"/>
+        <circle cx="644" cy="48" r="2.8" fill="var(--cobalt)"/>
+
+        <!-- Electric Feeder Drops -->
+        <path d="M 52 48 L 52 223" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arr-cobalt)"/>
+        <path d="M 152 48 L 152 63" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arr-cobalt)"/>
+        <path d="M 340 48 L 340 207 L 236 207 L 236 223" fill="none" stroke="var(--cobalt)" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-cobalt)"/>
+        <path d="M 386 48 L 386 223" fill="none" stroke="var(--cobalt)" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-cobalt)"/>
+        <path d="M 644 48 L 644 223" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arr-cobalt)"/>
+
+        <!-- GAS NATURAL MAIN FEEDER TO P3 -->
+        <path d="M 456 37 L 456 223" fill="none" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+        <!-- Industrial Shutoff Valve Symbol on Gas Line -->
+        <g transform="translate(456, 114)">
+          <polygon points="-6,-6 6,-6 0,0" fill="var(--sch-node-bg)" stroke="var(--amber)" stroke-width="1.3"/>
+          <polygon points="-6,6 6,6 0,0" fill="var(--sch-node-bg)" stroke="var(--amber)" stroke-width="1.3"/>
+          <line x1="0" y1="0" x2="9" y2="0" stroke="var(--amber)" stroke-width="1.3"/>
+          <line x1="9" y1="-4" x2="9" y2="4" stroke="var(--amber)" stroke-width="1.5"/>
+        </g>
+
+        <!-- INTERNAL UTILITY BLOCK [U1] AIRE COMPRIMIDO 40 HP -->
+        <g class="sch-interactive" data-proc-id="aire_comprimido" tabindex="0" role="button" aria-label="${esc(`[U1] Generación Aire Comprimido 40 HP: ${fmtNum(mU1.mj)} MJ/mes (${fmtPct(mU1.pct, 1)}). Abrir ficha energética.`)}">
+          <rect class="sch-card-frame" x="72" y="66" width="256" height="94" rx="7"/>
+          <path d="M 79 66 H 321 Q 328 66 328 73 V 86 H 72 V 73 Q 72 66 79 66 Z" fill="var(--violet-soft)"/>
+          <line x1="72" y1="86" x2="328" y2="86" stroke="var(--violet)" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="80" y="79.5" fill="var(--violet)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">[U1] AIRE COMPRIMIDO · 40 HP</text>
+          <rect x="275" y="69.5" width="46" height="13" rx="6.5" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="0.8"/>
+          <text x="298" y="78.8" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.5" font-weight="700">${esc(clsU1.shortBadge)}</text>
+
+          <!-- Vector Compressor + Air Receiver Tank -->
+          <g transform="translate(80, 93)">
+            <!-- Screw Compressor Stage -->
+            <circle cx="19" cy="24" r="14" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.6"/>
+            <path d="M 12 18 L 28 21 M 12 30 L 28 27" stroke="var(--sch-equip-stroke)" stroke-width="1.4" stroke-linecap="round"/>
+            <text x="19" y="47" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7">COMP</text>
+            <!-- Pipe to Receiver -->
+            <line x1="33" y1="24" x2="46" y2="24" stroke="var(--violet)" stroke-width="1.8"/>
+            <!-- Vertical Air Receiver Tank -->
+            <rect x="46" y="7" width="20" height="33" rx="9" fill="var(--sch-equip-fill)" stroke="var(--violet)" stroke-width="1.6"/>
+            <line x1="56" y1="7" x2="56" y2="1" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
+            <circle cx="56" cy="-2" r="4.5" fill="var(--sch-node-bg)" stroke="var(--violet)" stroke-width="1.2"/>
+            <line x1="56" y1="-2" x2="58.5" y2="-4" stroke="var(--crimson)" stroke-width="1.1"/>
+            <text x="56" y="47" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7">PULMÓN</text>
+          </g>
+
+          <!-- Live Telemetry & Crimson Leak Callout -->
+          <text x="162" y="102" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="9.8" font-weight="700">${fmtNum(mU1.mj)} MJ/mes (${fmtPct(mU1.pct, 1)})</text>
+          <text x="162" y="115" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.3" font-weight="600">⚡ ${fmtNum(mU1.elecKwh)} kWh/mes · Útil ${fmtPct(mU1.usefulPct, 0)}</text>
+
+          <!-- Mini Bar -->
+          <rect x="162" y="120" width="150" height="5" rx="2.5" fill="var(--sch-bar-track)"/>
+          <rect x="162" y="120" width="${u1UsefulW}" height="5" rx="2.5" fill="var(--emerald)"/>
+          <rect x="${162 + u1UsefulW}" y="120" width="${150 - u1UsefulW}" height="5" rx="1.5" fill="var(--crimson)"/>
+
+          <!-- Crimson Loss Pill -->
+          <rect x="162" y="132" width="156" height="19" rx="3.5" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
+          <text x="240" y="144.5" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">⚠ Fugas 28% / Sobrepresión</text>
+        </g>
+
+        <!-- VIOLET DASHED PNEUMATIC DISTRIBUTION HEADER (90-110 PSI) -->
+        <path d="M 116 160 L 116 223" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+        <line x1="116" y1="186" x2="574" y2="186" stroke="var(--violet)" stroke-width="2.1" stroke-dasharray="6 3.5"/>
+        <circle cx="116" cy="186" r="2.8" fill="var(--violet)"/>
+        <circle cx="290" cy="186" r="2.8" fill="var(--violet)"/>
+        <circle cx="574" cy="186" r="2.8" fill="var(--violet)"/>
+        <path d="M 290 186 L 290 223" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+        <path d="M 574 186 L 574 223" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+
+        <!-- Pneumatic Header Tag Pill -->
+        <rect x="131" y="176" width="146" height="19" rx="9.5" fill="var(--sch-bg)" stroke="var(--violet)" stroke-width="1.2"/>
+        <text x="204" y="188.5" text-anchor="middle" fill="var(--violet)" font-family="var(--font-mono)" font-size="7.9" font-weight="700">💨 RED NEUMÁTICA 90–110 PSI</text>
+
+        <!-- LIVE PLANT BALANCE SUMMARY TELEMETRY BOX (Upper Right) -->
+        <g transform="translate(480, 66)">
+          <rect x="0" y="0" width="148" height="94" rx="6" fill="var(--sch-node-bg)" stroke="var(--sch-frame)" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="10" y="16" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">BALANCE PLANTA (LIVE)</text>
+          <line x1="10" y1="22" x2="138" y2="22" stroke="var(--sch-frame)" stroke-width="0.8"/>
+          <text x="10" y="36" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Entrada:</text>
+          <text x="138" y="36" text-anchor="end" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtNum(totalMJ)} MJ</text>
+          <text x="10" y="51" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Efic. útil:</text>
+          <text x="138" y="51" text-anchor="end" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(effPct, 1)}</text>
+          <text x="10" y="66" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Pérdidas:</text>
+          <text x="138" y="66" text-anchor="end" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(100 - effPct, 1)}</text>
+          <text x="10" y="81" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Peso 4 USE:</text>
+          <text x="138" y="81" text-anchor="end" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(ranking.useTotalPct, 1)}</text>
+        </g>
+
+        <!-- MAIN MATERIAL & PROCESS CHAIN (P1 -> P2 -> P3 -> P4) -->
+        ${drawProcessCard({
+          id: 'corte_prensado',
+          x: 18,
+          code: 'P1',
+          title: 'Corte y Prensado',
+          inputStr: '⚡ Eléc + 💨 Aire',
+          m: mP1,
+          cls: clsP1,
+          headerFill: 'var(--cobalt-soft)',
+          accentStroke: 'var(--cobalt)',
+          iconSvg: iconPress
+        })}
+        ${drawProcessCard({
+          id: 'soldadura',
+          x: 184,
+          code: 'P2',
+          title: 'Soldadura Autom.',
+          inputStr: '⚡ Eléc + 💨 Aire',
+          m: mP2,
+          cls: clsP2,
+          headerFill: 'var(--cobalt-soft)',
+          accentStroke: 'var(--cobalt)',
+          iconSvg: iconWeld
+        })}
+        ${drawProcessCard({
+          id: 'tratamiento_termico',
+          x: 350,
+          code: 'P3',
+          title: 'Tratamiento Térmico',
+          inputStr: '🔥 Gas + ⚡ Aux',
+          m: mP3,
+          cls: clsP3,
+          headerFill: 'var(--amber-soft)',
+          accentStroke: 'var(--amber)',
+          iconSvg: iconFurnace
+        })}
+        ${drawProcessCard({
+          id: 'ensamble_embalaje',
+          x: 516,
+          code: 'P4',
+          title: 'Ensamble y Embalaje',
+          inputStr: '⚡ Eléc + 💨 Aire',
+          m: mP4,
+          cls: clsP4,
+          headerFill: 'var(--emerald-soft)',
+          accentStroke: 'var(--emerald)',
+          iconSvg: iconAssembly
+        })}
+
+        <!-- EMERALD INTER-PROCESS MATERIAL FLOW ARROWS -->
+        <line x1="163" y1="296" x2="180" y2="296" stroke="var(--emerald)" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+        <line x1="329" y1="296" x2="346" y2="296" stroke="var(--emerald)" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+        <line x1="495" y1="296" x2="512" y2="296" stroke="var(--emerald)" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+
+        <!-- BOTTOM MATERIAL FLOW RAIL -->
+        <rect x="18" y="372" width="644" height="16" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-opacity="0.35" stroke-width="0.9"/>
+        <text x="340" y="383" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">
+          FLUJO MATERIAL:  Lámina MP ──▶ [P1] Estampado ──▶ [P2] Soldadura ──▶ [P3] Templado ──▶ [P4] Empaque ──▶ Autoparte
+        </text>
+      </svg>
+    `;
+
+    bindInteractiveProcessNodes(container, ranking, true);
+  };
+
+  const renderUseEquipmentSchematic = (ranking) => {
+    const container = document.getElementById('use-equipment-schematic');
+    if (!container) return;
+
+    const metaChip = document.getElementById('schematic-b-meta');
+    if (metaChip) metaChip.textContent = `USE = ${fmtPct(ranking.useTotalPct, 1)}`;
+
+    const mQ1 = ranking.metrics.tratamiento_termico;
+    const mQ2 = ranking.metrics.soldadura;
+    const mQ3 = ranking.metrics.aire_comprimido;
+    const mQ4 = ranking.metrics.corte_prensado;
+
+    const cQ1 = getUseClassification('tratamiento_termico', ranking.rankMap);
+    const cQ2 = getUseClassification('soldadura', ranking.rankMap);
+    const cQ3 = getUseClassification('aire_comprimido', ranking.rankMap);
+    const cQ4 = getUseClassification('corte_prensado', ranking.rankMap);
+
+    const drawQuadrant = ({ id, x, y, title, m, cls, accentColor, headerBg, instrTag, diagramSvg }) => {
+      const w = 324;
+      const h = 184;
+      const barW = 304;
+      const usefulW = Math.max(12, Math.round((m.usefulPct / 100) * barW));
+      const lossW = Math.max(0, barW - usefulW);
+      const badgeFill = cls.rank <= 3 ? 'var(--crimson-soft)' : 'var(--amber-soft)';
+      const badgeColor = cls.rank <= 3 ? 'var(--crimson)' : 'var(--amber)';
+
+      return `
+        <g class="sch-interactive" data-proc-id="${id}" transform="translate(${x}, ${y})" tabindex="0" role="button" aria-label="${esc(`${cls.shortBadge} ${title}: ${fmtNum(m.mj)} MJ/mes (${fmtPct(m.pct, 1)}). Abrir ficha energética.`)}">
+          <rect class="sch-card-frame" x="0" y="0" width="${w}" height="${h}" rx="8"/>
+          <!-- Quadrant Header -->
+          <path d="M 8 0 H ${w - 8} Q ${w} 0 ${w} 8 V 27 H 0 V 8 Q 0 0 8 0 Z" fill="${headerBg}"/>
+          <line x1="0" y1="27" x2="${w}" y2="27" stroke="${accentColor}" stroke-opacity="0.42" stroke-width="1"/>
+
+          <!-- USE Pill + Title + Live Readout -->
+          <rect x="8" y="6" width="44" height="15" rx="7.5" fill="${badgeFill}" stroke="${badgeColor}" stroke-width="0.9"/>
+          <text x="30" y="16.2" text-anchor="middle" fill="${badgeColor}" font-family="var(--font-mono)" font-size="7.8" font-weight="700">${esc(cls.shortBadge)}</text>
+          <text x="58" y="17" fill="var(--sch-ink)" font-family="var(--font-display)" font-size="9.8" font-weight="700">${esc(title)}</text>
+          <text x="${w - 8}" y="16.8" text-anchor="end" fill="${accentColor}" font-family="var(--font-mono)" font-size="8.6" font-weight="700">${fmtNum(m.mj)} MJ (${fmtPct(m.pct, 1)})</text>
+
+          <!-- Central Equipment Schematic -->
+          <g transform="translate(0, 28)">${diagramSvg}</g>
+
+          <!-- Diagnostic Instrumentation Tag -->
+          <rect x="10" y="136" width="304" height="17" rx="3.5" fill="var(--sch-tag-bg)" stroke="var(--sch-frame)" stroke-width="0.9"/>
+          <text x="16" y="147.5" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">INSTR:</text>
+          <text x="51" y="147.5" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="7.6" font-weight="600">${esc(instrTag)}</text>
+
+          <!-- Useful vs. Losses Energy Split Bar + Clean Labels -->
+          <rect x="10" y="158" width="${barW}" height="7" rx="3.5" fill="var(--sch-bar-track)"/>
+          <rect x="10" y="158" width="${usefulW}" height="7" rx="3.5" fill="var(--emerald)"/>
+          ${lossW > 0 ? `<rect x="${10 + usefulW}" y="158" width="${lossW}" height="7" rx="2" fill="var(--crimson)"/>` : ''}
+          <text x="10" y="176" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.7" font-weight="700">● Útil ${fmtPct(m.usefulPct, 0)} · ${fmtNum(m.useful)} MJ</text>
+          <text x="${w - 10}" y="176" text-anchor="end" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.7" font-weight="700">● Pérd. ${fmtPct(m.lossPct, 0)} · ${fmtNum(m.losses)} MJ</text>
+        </g>
+      `;
+    };
+
+    // Q1: Hornos de Tratamiento Térmico
+    const q1Diagram = `
+      <!-- Gas Supply Pipe & Burner Nozzle -->
+      <path d="M 10 60 L 76 60" fill="none" stroke="var(--amber)" stroke-width="2.4" marker-end="url(#arrB-amber)"/>
+      <text x="10" y="45" fill="var(--amber)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">🔥 ${fmtNum(mQ1.gasM3)} m³</text>
+      <text x="10" y="54" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.8">Gas / mes</text>
+      <text x="10" y="76" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.2">⚡ ${fmtNum(mQ1.elecKwh)} kWh</text>
+
+      <!-- Refractory Furnace Cross-Section -->
+      <rect x="82" y="22" width="110" height="72" rx="4" fill="url(#schB-hatch)" stroke="var(--amber)" stroke-width="1.7"/>
+      <rect x="91" y="31" width="92" height="54" rx="2.5" fill="var(--sch-node-bg)" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
+
+      <!-- Burner Flame Inside Chamber -->
+      <polygon points="82,54 93,56 93,64 82,66" fill="var(--sch-equip-stroke)"/>
+      <path d="M 93 60 C 101 52 113 54 120 60 C 113 66 101 68 93 60 Z" fill="var(--amber)" fill-opacity="0.9"/>
+      <path d="M 95 60 C 100 56 107 57 111 60 C 107 63 100 64 95 60 Z" fill="#fef3c7"/>
+
+      <!-- Steel Automotive Charge + Useful Thermal Transfer -->
+      <rect x="125" y="49" width="48" height="9" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.3"/>
+      <rect x="125" y="61" width="48" height="9" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.3"/>
+      <line x1="121" y1="74" x2="177" y2="74" stroke="var(--sch-equip-stroke)" stroke-width="1.8"/>
+      <text x="148" y="43" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">Carga · Útil ${fmtPct(mQ1.usefulPct, 0)}</text>
+
+      <!-- Flue Gas Chimney Stack -->
+      <rect x="192" y="46" width="14" height="10" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
+      <rect x="206" y="16" width="18" height="78" rx="2" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
+      <path d="M 215 44 L 215 8" fill="none" stroke="var(--crimson)" stroke-width="2" marker-end="url(#arrB-crimson)"/>
+
+      <!-- ISA Probe Bubble O2/T -->
+      <line x1="224" y1="32" x2="240" y2="32" stroke="var(--cobalt)" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <circle cx="253" cy="32" r="13" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
+      <text x="253" y="34.5" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">O₂/T</text>
+
+      <!-- Crimson Chimney Loss Callout -->
+      <rect x="230" y="58" width="84" height="36" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
+      <text x="272" y="71" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚠ Chimenea</text>
+      <text x="272" y="81.5" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">y paredes</text>
+      <text x="272" y="91" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8" font-weight="700">${fmtPct(mQ1.lossPct, 0)}</text>
+    `;
+
+    // Q2: Celdas de Soldadura MIG/MAG
+    const q2Diagram = `
+      <!-- 3-Phase Supply & PQ Analyzer -->
+      <path d="M 10 42 L 62 42 M 10 50 L 62 50 M 10 58 L 62 58" fill="none" stroke="var(--cobalt)" stroke-width="1.5"/>
+      <text x="10" y="21" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">3Φ · ${fmtNum(mQ2.elecKwh)} kWh/mes</text>
+      <line x1="36" y1="58" x2="36" y2="73" stroke="var(--cobalt)" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <circle cx="36" cy="84" r="11.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
+      <text x="36" y="86.8" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">PQ</text>
+
+      <!-- Rectifier / Inverter Unit -->
+      <rect x="64" y="32" width="54" height="44" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.6"/>
+      <text x="91" y="48" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8" font-weight="700">INV MIG</text>
+      <text x="91" y="60" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.3">AC → DC</text>
+      <line x1="72" y1="67" x2="110" y2="67" stroke="var(--cobalt)" stroke-width="1.1" stroke-dasharray="3 2"/>
+
+      <!-- Robotic Arm + Welding Arc -->
+      <path d="M 118 54 L 136 54 L 154 30 L 182 34 L 188 52" fill="none" stroke="var(--sch-equip-stroke)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="154" cy="30" r="3.4" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.5"/>
+      <circle cx="182" cy="34" r="3.2" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.5"/>
+      <!-- Welding Arc Flash -->
+      <polygon points="189,55 193,62 186,61 190,69 182,62 187,60" fill="var(--amber)" stroke="var(--amber)" stroke-width="0.7"/>
+      <circle cx="188" cy="61" r="9" fill="var(--amber)" fill-opacity="0.22"/>
+      <!-- Workpiece & Fixture Table -->
+      <rect x="150" y="70" width="64" height="10" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.4"/>
+      <line x1="142" y1="81" x2="220" y2="81" stroke="var(--sch-equip-stroke)" stroke-width="1.8"/>
+      <text x="182" y="95" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">Arco Útil ${fmtPct(mQ2.usefulPct, 0)}</text>
+
+      <!-- Distorted Harmonic Scope + Crimson Loss Box -->
+      <rect x="224" y="10" width="90" height="42" rx="4" fill="var(--sch-node-bg)" stroke="var(--crimson)" stroke-width="1"/>
+      <text x="269" y="20" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7" font-weight="700">THD 18% · FP 0,48</text>
+      <line x1="230" y1="37" x2="308" y2="37" stroke="var(--sch-frame)" stroke-width="0.8"/>
+      <path d="M 231 37 L 236 29 L 240 34 L 244 28 L 250 45 L 254 41 L 258 46 L 264 37 L 269 29 L 273 34 L 277 28 L 283 45 L 287 41 L 291 46 L 297 37 L 302 30 L 306 37" fill="none" stroke="var(--crimson)" stroke-width="1.5" stroke-linejoin="round"/>
+
+      <rect x="224" y="58" width="90" height="36" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
+      <text x="269" y="72" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚠ Reactiva / THD</text>
+      <text x="269" y="85" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">Pérdida ${fmtPct(mQ2.lossPct, 0)}</text>
+    `;
+
+    // Q3: Compresor de Tornillo 40 HP y Red
+    const q3Diagram = `
+      <!-- Electric Feeder + VFD Block -->
+      <path d="M 10 54 L 30 54" fill="none" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#arrB-cobalt)"/>
+      <text x="10" y="24" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚡ ${fmtNum(mQ3.elecKwh)}</text>
+      <text x="10" y="33" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.8">kWh/mes</text>
+      <rect x="34" y="38" width="32" height="32" rx="3.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.4"/>
+      <text x="50" y="53" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">VFD</text>
+      <text x="50" y="63" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.4">40 HP</text>
+
+      <!-- Air Intake Filter -> Rotary Screw Stage -->
+      <rect x="84" y="10" width="28" height="14" rx="2" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
+      <text x="98" y="19.5" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.2" font-weight="700">FILTRO</text>
+      <line x1="98" y1="24" x2="98" y2="37" stroke="var(--sch-equip-stroke)" stroke-width="1.3"/>
+      <line x1="66" y1="54" x2="80" y2="54" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
+      <circle cx="98" cy="54" r="17" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.6"/>
+      <path d="M 88 46 L 109 50 M 88 62 L 109 58" stroke="var(--sch-equip-stroke)" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="98" y="83" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7">TORNILLO</text>
+
+      <!-- Dryer + Receiver Tank + PT Sensor -->
+      <line x1="115" y1="54" x2="132" y2="54" stroke="var(--violet)" stroke-width="1.8"/>
+      <rect x="132" y="39" width="32" height="30" rx="3" fill="var(--sch-equip-fill)" stroke="var(--violet)" stroke-width="1.4"/>
+      <text x="148" y="56.5" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="6.7" font-weight="700">SECAD.</text>
+      <line x1="164" y1="54" x2="178" y2="54" stroke="var(--violet)" stroke-width="1.8"/>
+
+      <rect x="178" y="28" width="28" height="52" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.7"/>
+      <text x="192" y="53" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="6.6" font-weight="700">110→90</text>
+      <text x="192" y="63" text-anchor="middle" fill="var(--violet)" font-family="var(--font-mono)" font-size="6.5" font-weight="700">PSI</text>
+      <!-- ISA PT Sensor -->
+      <line x1="192" y1="28" x2="192" y2="20" stroke="var(--cobalt)" stroke-width="1.2"/>
+      <circle cx="192" cy="13" r="8.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.2"/>
+      <text x="192" y="15.8" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7" font-weight="700">PT</text>
+
+      <!-- Distribution Line: Useful Work vs Ultrasonic Leak Callout -->
+      <path d="M 206 42 L 246 42" fill="none" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="5 2.5" marker-end="url(#arrB-emerald)"/>
+      <rect x="250" y="27" width="64" height="28" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1"/>
+      <text x="282" y="39" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">Red Útil</text>
+      <text x="282" y="49.5" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8" font-weight="700">${fmtPct(mQ3.usefulPct, 0)}</text>
+
+      <!-- Ultrasonic Leak Branch -->
+      <path d="M 222 42 L 222 76 L 236 76" fill="none" stroke="var(--crimson)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arrB-crimson)"/>
+      <rect x="240" y="61" width="74" height="35" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
+      <text x="277" y="74" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚠ Fugas 28%</text>
+      <text x="277" y="86.5" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">Pérd. ${fmtPct(mQ3.lossPct, 0)}</text>
+    `;
+
+    // Q4: Prensas Mecánicas/Hidráulicas CNC
+    const q4Diagram = `
+      <!-- Electric Feeder + CT Sensor + IE Motor -->
+      <path d="M 10 48 L 44 48" fill="none" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#arrB-cobalt)"/>
+      <text x="10" y="21" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">⚡ ${fmtNum(mQ4.elecKwh)} kWh/mes</text>
+      <line x1="26" y1="48" x2="26" y2="66" stroke="var(--cobalt)" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <circle cx="26" cy="78" r="11" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
+      <text x="26" y="80.8" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">CT</text>
+
+      <!-- Induction Motor + Flywheel -->
+      <rect x="48" y="30" width="44" height="36" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.6"/>
+      <text x="70" y="46" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">M 3Φ</text>
+      <text x="70" y="57" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="6.8" font-weight="700">IE1→IE3</text>
+      <line x1="92" y1="48" x2="108" y2="48" stroke="var(--sch-equip-stroke)" stroke-width="2.2"/>
+      <ellipse cx="111" cy="48" rx="4.5" ry="18" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
+      <line x1="116" y1="48" x2="130" y2="48" stroke="var(--sch-equip-stroke)" stroke-width="1.8"/>
+
+      <!-- CNC Stamping Press Frame + Hydraulic Ram + Dies -->
+      <rect x="130" y="16" width="76" height="12" rx="2" fill="var(--sch-equip-fill)" stroke="var(--cobalt)" stroke-width="1.6"/>
+      <line x1="138" y1="28" x2="138" y2="84" stroke="var(--sch-equip-stroke)" stroke-width="2.4"/>
+      <line x1="198" y1="28" x2="198" y2="84" stroke="var(--sch-equip-stroke)" stroke-width="2.4"/>
+      <!-- Ram & Die -->
+      <rect x="159" y="28" width="18" height="16" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
+      <polygon points="148,44 188,44 181,56 155,56" fill="var(--sch-equip-fill)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
+      <!-- Sheet Metal Blank -->
+      <line x1="126" y1="63" x2="210" y2="63" stroke="var(--emerald)" stroke-width="2.6"/>
+      <rect x="148" y="66" width="40" height="11" rx="1.5" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
+      <line x1="126" y1="84" x2="210" y2="84" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
+      <text x="168" y="96" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">Troquel · Útil ${fmtPct(mQ4.usefulPct, 0)}</text>
+
+      <!-- Load Factor & Idle Loss Indicator -->
+      <rect x="220" y="14" width="94" height="36" rx="4" fill="var(--sch-node-bg)" stroke="var(--sch-frame)" stroke-width="1"/>
+      <text x="267" y="26" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7" font-weight="700">CICLO CARGA</text>
+      <rect x="228" y="32" width="50" height="10" rx="2" fill="var(--emerald)" fill-opacity="0.85"/>
+      <rect x="278" y="32" width="28" height="10" rx="2" fill="var(--crimson)" fill-opacity="0.85"/>
+      <text x="253" y="39.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="6.5" font-weight="700">65%</text>
+      <text x="292" y="39.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="6.5" font-weight="700">35%</text>
+
+      <rect x="220" y="56" width="94" height="38" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
+      <text x="267" y="70" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">⚠ Marcha vacío 35%</text>
+      <text x="267" y="83" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8" font-weight="700">Pérdida ${fmtPct(mQ4.lossPct, 0)}</text>
+    `;
+
+    container.innerHTML = `
+      <svg class="schematic-svg" viewBox="0 0 680 400" role="img" aria-label="Figura 1.2: Esquema técnico e instrumentación de los 4 equipos críticos (USE)">
+        <defs>
+          <pattern id="schB-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--sch-grid)" stroke-width="0.6"/>
+          </pattern>
+          <pattern id="schB-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="var(--amber)" stroke-opacity="0.32" stroke-width="2"/>
+          </pattern>
+          <marker id="arrB-cobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--cobalt)"/>
+          </marker>
+          <marker id="arrB-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--amber)"/>
+          </marker>
+          <marker id="arrB-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--emerald)"/>
+          </marker>
+          <marker id="arrB-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--crimson)"/>
+          </marker>
+        </defs>
+
+        <!-- Blueprint Canvas -->
+        <rect x="0" y="0" width="680" height="400" fill="var(--sch-bg)"/>
+        <rect x="0" y="0" width="680" height="400" fill="url(#schB-grid)"/>
+
+        ${drawQuadrant({
+          id: 'tratamiento_termico',
+          x: 12,
+          y: 12,
+          title: 'Hornos Trat. Térmico',
+          m: mQ1,
+          cls: cQ1,
+          accentColor: 'var(--amber)',
+          headerBg: 'var(--amber-soft)',
+          instrTag: 'Analizador %O₂ · Tiro · Ajuste ASNM',
+          diagramSvg: q1Diagram
+        })}
+
+        ${drawQuadrant({
+          id: 'soldadura',
+          x: 344,
+          y: 12,
+          title: 'Celdas Soldadura MIG/MAG',
+          m: mQ2,
+          cls: cQ2,
+          accentColor: 'var(--cobalt)',
+          headerBg: 'var(--cobalt-soft)',
+          instrTag: 'Analizador True-RMS: FP 0,48 · THD 18%',
+          diagramSvg: q2Diagram
+        })}
+
+        ${drawQuadrant({
+          id: 'aire_comprimido',
+          x: 12,
+          y: 204,
+          title: 'Compresor 40 HP y Red',
+          m: mQ3,
+          cls: cQ3,
+          accentColor: 'var(--violet)',
+          headerBg: 'var(--violet-soft)',
+          instrTag: 'Control VFD · 110→90 PSI · Ultrasonido',
+          diagramSvg: q3Diagram
+        })}
+
+        ${drawQuadrant({
+          id: 'corte_prensado',
+          x: 344,
+          y: 204,
+          title: 'Prensas Mec./Hidr. CNC',
+          m: mQ4,
+          cls: cQ4,
+          accentColor: 'var(--cobalt)',
+          headerBg: 'var(--cobalt-soft)',
+          instrTag: 'Sensor carga · 35% vacío · Carga <80%',
+          diagramSvg: q4Diagram
+        })}
+      </svg>
+    `;
+
+    bindInteractiveProcessNodes(container, ranking, true);
+  };
+
+  const renderPlantSchematics = () => {
+    const ranking = getUseRanking();
+    renderPlantLayoutSchematic(ranking);
+    renderUseEquipmentSchematic(ranking);
+  };
+
   const renderProcessesGrid = () => {
     const el = document.getElementById('processes-grid');
     if (!el) return;
-    const procIcons = ['🔧', '🤖', '🔥', '💨', '📦'];
+    const ranking = getUseRanking();
 
-    el.innerHTML = DATA.caseStudy.processes.map((proc, idx) => `
-      <button type="button" class="process-card" data-open-process="${esc(proc.id)}">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem">
-          <span class="process-icon-badge">${procIcons[idx % procIcons.length]}</span>
-          <span class="pill ${/gas/i.test(proc.mainEnergy) ? 'pill-amber' : 'pill-cobalt'}">${/gas/i.test(proc.mainEnergy) ? '🔥 Gas+Eléc' : '⚡ Eléctrico'}</span>
-        </div>
-        <h4 class="process-name">${esc(proc.name)}</h4>
-        <div class="process-issue-tags">
-          ${proc.keyIssues.slice(0, 3).map((iss) => `<div class="issue-micro">${esc(iss)}</div>`).join('')}
-        </div>
-        <div class="process-foot">Ver ficha energética →</div>
-      </button>
-    `).join('');
+    el.innerHTML = DATA.caseStudy.processes.map((proc) => {
+      const meta = PROCESS_META[proc.id] || {
+        code: 'P',
+        icon: '⚙️',
+        accent: 'cobalt',
+        vectors: [{ cls: 'pill-cobalt', label: '⚡ Eléc' }]
+      };
+      const m = ranking.metrics[proc.id] || getProcessDetailedMetrics(proc.id);
+      const cls = getUseClassification(proc.id, ranking.rankMap);
+      const chipAccent = meta.accent === 'cobalt' ? '' : ` is-${meta.accent}`;
+      const usefulPct = Math.round(m.usefulPct);
+      const lossPct = Math.max(0, 100 - usefulPct);
 
-    el.querySelectorAll('[data-open-process]').forEach((btn) => {
-      btn.addEventListener('click', () => openProcessDrawer(btn.dataset.openProcess));
-    });
+      return `
+        <button type="button" class="process-card" data-proc-id="${esc(proc.id)}" data-open-process="${esc(proc.id)}">
+          <div class="process-card-top">
+            <span class="process-code-chip${chipAccent}">
+              <span>${esc(meta.code)}</span>
+              <span aria-hidden="true">${meta.icon}</span>
+            </span>
+            <span class="pill ${cls.pillClass} mono">${esc(cls.cardBadge)}</span>
+          </div>
+
+          <div class="process-vector-row">
+            ${meta.vectors.map((v) => `<span class="pill ${v.cls}">${v.label}</span>`).join('')}
+          </div>
+
+          <h4 class="process-name">${esc(proc.name)}</h4>
+
+          <div class="process-energy-readout mono">
+            <span class="process-energy-val">${fmtNum(m.mj)} MJ/mes</span>
+            <span class="process-energy-pct">${fmtPct(m.pct, 1)}</span>
+          </div>
+
+          <div class="proc-eff-wrap" aria-label="Energía útil ${usefulPct}% frente a pérdidas ${lossPct}%">
+            <div class="proc-eff-bar">
+              <div class="proc-eff-useful" style="width:${usefulPct}%"></div>
+              <div class="proc-eff-loss" style="width:${lossPct}%"></div>
+            </div>
+            <div class="proc-eff-labels mono">
+              <span class="text-emerald">Útil ${usefulPct}%</span>
+              <span class="text-crimson">Pérd. ${lossPct}%</span>
+            </div>
+          </div>
+
+          <div class="process-issue-tags">
+            ${proc.keyIssues.slice(0, 3).map((iss) => `<div class="issue-micro">${esc(capFirst(iss))}</div>`).join('')}
+          </div>
+
+          <div class="process-foot">
+            <span>Abrir ficha energética</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    bindInteractiveProcessNodes(el, ranking, false);
   };
 
 

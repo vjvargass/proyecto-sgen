@@ -224,49 +224,85 @@
       </div>
 
       <!-- 1.3 Mapeo Visual de Procesos + Equipos Críticos -->
-      <div class="section-block mb-lg">
+      <div class="section-block mb-lg" id="section-plant-schematics">
         <div class="section-head">
           <div>
-            <span class="eyebrow mono">PLANTA PRODUCTIVA Y FOCOS TÉCNICOS</span>
+            <span class="eyebrow mono">PLANTA PRODUCTIVA Y FOCOS TÉCNICOS · ISO 50001 / 50002</span>
             <h3 class="section-title">
               Procesos y Equipos Clave
-              <button type="button" class="info-badge" data-info-tip="Haz clic en cualquier proceso para abrir sus términos normativos vinculados en la Vista 2." aria-label="Ayuda de procesos">ⓘ</button>
+              <button type="button" class="info-badge" data-info-tip="Esquemas técnicos sincronizados en vivo con el configurador. Pasa el cursor para cruzar procesos entre las figuras y tarjetas, o haz clic para abrir la Ficha Energética y resaltar su flujo en el Sankey." aria-label="Ayuda de procesos y esquemas técnicos">ⓘ</button>
             </h3>
           </div>
         </div>
 
+        <!-- Academic Vector & Symbol Legend Bar -->
+        <div class="schematic-legend-bar mb-md" role="region" aria-label="Leyenda de vectores energéticos y simbología técnica">
+          <span class="schematic-legend-title mono">SIMBOLOGÍA</span>
+          <div class="schematic-legend-items">
+            <span class="sch-leg-item">
+              <i class="sch-line sch-line-cobalt" aria-hidden="true"></i>
+              <span><strong>Electricidad</strong> <small>(Primario)</small></span>
+            </span>
+            <span class="sch-leg-item">
+              <i class="sch-line sch-line-amber" aria-hidden="true"></i>
+              <span><strong>Gas Natural</strong> <small>(Térmico)</small></span>
+            </span>
+            <span class="sch-leg-item">
+              <i class="sch-line sch-line-violet-dashed" aria-hidden="true"></i>
+              <span><strong>Aire Comprimido</strong> <small>(Vector Sec.)</small></span>
+            </span>
+            <span class="sch-leg-item">
+              <i class="sch-line sch-line-emerald" aria-hidden="true"></i>
+              <span><strong>Flujo Productivo / Útil</strong></span>
+            </span>
+            <span class="sch-leg-item">
+              <i class="sch-line sch-line-crimson" aria-hidden="true"></i>
+              <span><strong>Pérdidas / Ineficiencias</strong></span>
+            </span>
+          </div>
+          <span class="sch-use-legend-badge mono" title="Uso Significativo de Energía según ISO 50001:2018 (cláusula 3.5.6)">
+            <span class="pill pill-crimson mono">USE</span>
+            <span>Uso Significativo de Energía</span>
+          </span>
+        </div>
+
         <div class="plant-visuals-duo mb-md">
-          <figure class="visual-showcase-card">
-            <img
-              src="assets/img/plant-processes.jpg"
-              alt="Diagrama isométrico de los 5 procesos productivos de la planta"
-              loading="lazy"
-              data-fallback-label="Mapa Isométrico de Procesos"
-              data-fallback-icon="🏗️"
-            />
-            <figcaption class="visual-caption">
-              <span class="pill pill-cobalt mono">LAYOUT DE PLANTA</span>
-              <span>Flujo operativo: Corte · Soldadura · Hornos · Aire Comprimido · Ensamble</span>
+          <figure class="schematic-figure-card">
+            <div class="schematic-card-head">
+              <div class="schematic-card-title-wrap">
+                <span class="pill pill-cobalt mono">FIGURA 1.1</span>
+                <h4 class="schematic-card-title">Diagrama de Bloques Energético-Productivo y Flujo de Planta</h4>
+              </div>
+              <span class="schematic-live-chip mono" id="schematic-a-meta">229.950 MJ/mes</span>
+            </div>
+            <div class="schematic-svg-stage" id="plant-layout-schematic">
+              <!-- Live interactive SVG rendered by app.js -->
+            </div>
+            <figcaption class="schematic-card-foot">
+              <span class="mono">Frontera SGEn · Portadores primarios, red neumática interna [U1] y cadena productiva [P1→P4]</span>
             </figcaption>
           </figure>
-          <figure class="visual-showcase-card">
-            <img
-              src="assets/img/equipment-grid.jpg"
-              alt="Equipos industriales críticos: hornos, compresor, soldadura y prensas"
-              loading="lazy"
-              data-fallback-label="4 Equipos Críticos (USE)"
-              data-fallback-icon="⚙️"
-            />
-            <figcaption class="visual-caption">
-              <span class="pill pill-amber mono">4 USE PRINCIPALES</span>
-              <span>Hornos Gas · Compresor 40 HP · Celdas MIG/MAG · Prensas CNC</span>
+
+          <figure class="schematic-figure-card">
+            <div class="schematic-card-head">
+              <div class="schematic-card-title-wrap">
+                <span class="pill pill-amber mono">FIGURA 1.2</span>
+                <h4 class="schematic-card-title">Esquema Técnico e Instrumentación de los 4 Equipos Críticos</h4>
+              </div>
+              <span class="schematic-live-chip schematic-live-chip-use mono" id="schematic-b-meta">USE = 92,4%</span>
+            </div>
+            <div class="schematic-svg-stage" id="use-equipment-schematic">
+              <!-- Live interactive SVG rendered by app.js -->
+            </div>
+            <figcaption class="schematic-card-foot">
+              <span class="mono">Diagnóstico ISO 50002 · Instrumentación de campo, energía útil vs. focos de pérdida por USE</span>
             </figcaption>
           </figure>
         </div>
 
         <div class="processes-hint">
           <span class="processes-hint-icon" aria-hidden="true">👆</span>
-          <span>Clic en un proceso → filtra términos ISO</span>
+          <span>Interactúa con los esquemas o tarjetas: pasa el cursor para cruzar variables y haz clic para abrir la Ficha Energética del proceso y resaltar su flujo en el Sankey</span>
         </div>
 
         <div class="grid-processes" id="processes-grid">

@@ -56,6 +56,24 @@
   --glow-1: rgba(14, 165, 233, 0.12);
   --glow-2: rgba(16, 185, 129, 0.08);
 
+  /* Technical Schematic Palette (Dark Industrial Blueprint) */
+  --sch-bg: #08101e;
+  --sch-grid: rgba(148, 163, 184, 0.08);
+  --sch-grid-major: rgba(148, 163, 184, 0.16);
+  --sch-frame: rgba(148, 163, 184, 0.24);
+  --sch-node-bg: #0f1a2e;
+  --sch-node-bg-hover: #152542;
+  --sch-node-head: #132138;
+  --sch-node-stroke: rgba(148, 163, 184, 0.34);
+  --sch-ink: #f1f5f9;
+  --sch-ink-sub: #cbd5e1;
+  --sch-ink-muted: #94a3b8;
+  --sch-equip-stroke: #cbd5e1;
+  --sch-equip-fill: rgba(56, 189, 248, 0.09);
+  --sch-tag-bg: rgba(9, 16, 30, 0.92);
+  --sch-bar-track: rgba(148, 163, 184, 0.16);
+  --sch-hover-glow: rgba(56, 189, 248, 0.34);
+
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.58);
   --shadow-lg: 0 24px 60px -16px rgba(0, 0, 0, 0.78);
@@ -115,6 +133,24 @@
   --grid-dot: rgba(15, 23, 42, 0.06);
   --glow-1: rgba(3, 105, 161, 0.05);
   --glow-2: rgba(4, 120, 87, 0.04);
+
+  /* Technical Schematic Palette (Light Academic Paper Blueprint) */
+  --sch-bg: #fafcff;
+  --sch-grid: rgba(15, 23, 42, 0.055);
+  --sch-grid-major: rgba(15, 23, 42, 0.11);
+  --sch-frame: rgba(15, 23, 42, 0.22);
+  --sch-node-bg: #ffffff;
+  --sch-node-bg-hover: #f0f9ff;
+  --sch-node-head: #f1f5f9;
+  --sch-node-stroke: rgba(15, 23, 42, 0.22);
+  --sch-ink: #0f172a;
+  --sch-ink-sub: #334155;
+  --sch-ink-muted: #475569;
+  --sch-equip-stroke: #1e293b;
+  --sch-equip-fill: rgba(2, 132, 199, 0.07);
+  --sch-tag-bg: rgba(255, 255, 255, 0.96);
+  --sch-bar-track: rgba(15, 23, 42, 0.1);
+  --sch-hover-glow: rgba(2, 132, 199, 0.26);
 
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 10px 26px -10px rgba(15, 23, 42, 0.11);
@@ -697,19 +733,19 @@ select:focus-visible {
 }
 
 .processes-hint {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin: 0 0 0.7rem;
-  padding: 0.34rem 0.72rem;
-  border-radius: var(--radius-pill);
+  gap: 0.55rem;
+  margin: 0 0 0.85rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
   background: var(--cobalt-soft);
   border: 1px solid var(--cobalt-border);
   color: var(--cobalt);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.38;
 }
 
 .processes-hint-icon {
@@ -1301,55 +1337,229 @@ select:focus-visible {
   padding-top: 0.1rem;
 }
 
-/* Plant Visual Duo (plant-processes.jpg & equipment-grid.jpg) */
+/* Academic Vector & Symbol Legend Bar (Section 1.3) */
+.schematic-legend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.schematic-legend-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.schematic-legend-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  flex: 1 1 auto;
+}
+
+.sch-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.sch-leg-item strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.sch-leg-item small {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.sch-line {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 2.5px solid currentColor;
+  border-radius: 2px;
+  position: relative;
+}
+
+.sch-line-cobalt { color: var(--cobalt); }
+.sch-line-amber { color: var(--amber); }
+.sch-line-violet-dashed {
+  color: var(--violet);
+  border-top-style: dashed;
+}
+.sch-line-emerald { color: var(--emerald); }
+.sch-line-crimson { color: var(--crimson); }
+
+.sch-use-legend-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--border-hairline);
+}
+
+/* Interactive Academic Technical Schematics Duo (Section 1.3) */
 .plant-visuals-duo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.visual-showcase-card {
-  position: relative;
+.schematic-figure-card {
   margin: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
   background: var(--bg-surface);
-  aspect-ratio: 16 / 9;
   box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.visual-showcase-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 350ms ease;
+.schematic-figure-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
-.visual-showcase-card:hover img {
-  transform: scale(1.03);
-}
-
-.visual-caption {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: 0.65rem 0.9rem;
-  background: linear-gradient(to top, rgba(7, 11, 19, 0.94) 0%, rgba(7, 11, 19, 0.72) 70%, transparent 100%);
-  color: #f1f5f9;
-  font-size: 0.78rem;
+.schematic-card-head {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.68rem 0.9rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-hairline);
   flex-wrap: wrap;
 }
 
-/* Process Cards (5 processes) */
+.schematic-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.schematic-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.schematic-live-chip {
+  padding: 0.18rem 0.52rem;
+  border-radius: var(--radius-xs);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+  color: var(--cobalt);
+  font-size: 0.71rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.schematic-live-chip-use {
+  background: var(--crimson-soft);
+  border-color: var(--crimson-border);
+  color: var(--crimson);
+}
+
+.schematic-svg-stage {
+  position: relative;
+  width: 100%;
+  background: var(--sch-bg);
+  overflow: hidden;
+}
+
+.schematic-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.schematic-card-foot {
+  padding: 0.48rem 0.9rem;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* SVG Technical Schematic Interactivity & Cross-Highlighting */
+.sch-interactive {
+  cursor: pointer;
+  transition: opacity var(--transition-fast), transform var(--transition-fast), filter var(--transition-fast);
+  outline: none;
+}
+
+.sch-interactive .sch-card-frame {
+  fill: var(--sch-node-bg);
+  stroke: var(--sch-node-stroke);
+  stroke-width: 1.4;
+  transition: fill var(--transition-fast), stroke var(--transition-fast), stroke-width var(--transition-fast);
+}
+
+.sch-interactive:focus-visible .sch-card-frame {
+  stroke: var(--cobalt);
+  stroke-width: 2.4;
+}
+
+.schematic-svg-stage.has-proc-hover .sch-interactive:not(.is-proc-hovered) {
+  opacity: 0.48;
+}
+
+.sch-interactive.is-proc-hovered {
+  filter: drop-shadow(0 0 8px var(--sch-hover-glow));
+}
+
+.sch-interactive.is-proc-hovered .sch-card-frame {
+  fill: var(--sch-node-bg-hover);
+  stroke: var(--cobalt);
+  stroke-width: 2.2;
+}
+
+.sch-interactive[data-proc-id="tratamiento_termico"].is-proc-hovered .sch-card-frame {
+  stroke: var(--amber);
+}
+
+.sch-interactive[data-proc-id="aire_comprimido"].is-proc-hovered .sch-card-frame {
+  stroke: var(--violet);
+}
+
+.sch-interactive[data-proc-id="ensamble_embalaje"].is-proc-hovered .sch-card-frame {
+  stroke: var(--emerald);
+}
+
+/* Upgraded Process Cards (5 processes) */
 .grid-processes {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.8rem;
+  gap: 0.85rem;
+}
+
+.grid-processes.has-proc-hover .process-card:not(.is-proc-hovered) {
+  opacity: 0.62;
 }
 
 .process-card {
@@ -1359,51 +1569,170 @@ select:focus-visible {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  padding: 0.9rem;
+  padding: 0.85rem;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast), background-color var(--transition-fast);
   text-align: left;
   color: inherit;
+  position: relative;
 }
 
-.process-card:hover {
+.process-card:hover,
+.process-card.is-proc-hovered {
   border-color: var(--cobalt-border);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: var(--bg-elevated);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px -10px var(--sch-hover-glow), var(--shadow-md);
 }
 
-.process-icon-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--cobalt-soft);
-  border: 1px solid var(--cobalt-border);
+.process-card[data-proc-id="tratamiento_termico"]:hover,
+.process-card[data-proc-id="tratamiento_termico"].is-proc-hovered {
+  border-color: var(--amber-border);
+}
+
+.process-card[data-proc-id="aire_comprimido"]:hover,
+.process-card[data-proc-id="aire_comprimido"].is-proc-hovered {
+  border-color: var(--violet-border);
+}
+
+.process-card[data-proc-id="ensamble_embalaje"]:hover,
+.process-card[data-proc-id="ensamble_embalaje"].is-proc-hovered {
+  border-color: var(--emerald-border);
+}
+
+.process-card:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.process-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.process-code-chip {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
+  gap: 0.3rem;
+  padding: 0.2rem 0.46rem;
+  border-radius: 7px;
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+  color: var(--cobalt);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.process-code-chip.is-amber {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber-bright);
+}
+
+.process-code-chip.is-violet {
+  background: var(--violet-soft);
+  border-color: var(--violet-border);
+  color: var(--violet);
+}
+
+.process-code-chip.is-emerald {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald-bright);
+}
+
+.process-vector-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.process-vector-row .pill {
+  font-size: 0.65rem;
+  padding: 0.12rem 0.42rem;
 }
 
 .process-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.22;
+  color: var(--text-primary);
+}
+
+.process-energy-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.34rem 0.48rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.72rem;
+}
+
+.process-energy-val {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.process-energy-pct {
+  font-weight: 600;
+  color: var(--cobalt);
+  font-size: 0.69rem;
+}
+
+.proc-eff-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.proc-eff-bar {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--sch-bar-track);
+}
+
+.proc-eff-useful {
+  background: var(--emerald);
+  height: 100%;
+  transition: width var(--transition-med);
+}
+
+.proc-eff-loss {
+  background: var(--crimson);
+  height: 100%;
+  transition: width var(--transition-med);
+}
+
+.proc-eff-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  font-weight: 600;
 }
 
 .process-issue-tags {
   display: flex;
   flex-direction: column;
-  gap: 0.26rem;
+  gap: 0.24rem;
 }
 
 .issue-micro {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
-  padding-left: 0.55rem;
-  border-left: 2px solid var(--amber-border);
-  line-height: 1.3;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--crimson-border);
+  line-height: 1.28;
 }
 
 .process-foot {
@@ -1413,6 +1742,9 @@ select:focus-visible {
   font-size: 0.72rem;
   color: var(--cobalt);
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* Dual Energy Matrix */
@@ -3428,11 +3760,17 @@ select:focus-visible {
   .glossary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+@media (max-width: 1120px) {
+  .plant-visuals-duo { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 900px) {
   .header-inner { flex-direction: column; align-items: flex-start; }
   .hero-banner { grid-template-columns: 1fr; }
   .grid-asymmetric-2 { grid-template-columns: 1fr; }
   .plant-visuals-duo { grid-template-columns: 1fr; }
+  .schematic-legend-title { border-right: none; padding-right: 0; }
+  .sch-use-legend-badge { border-left: none; padding-left: 0; }
   .grid-processes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .charts-lab-grid { grid-template-columns: 1fr; }
   .pdca-banner-content { grid-template-columns: 1fr; }
@@ -3486,6 +3824,17 @@ select:focus-visible {
     --text-dim: #64748b;
     --border-hairline: #cbd5e1;
     --border-strong: #94a3b8;
+    --sch-bg: #ffffff;
+    --sch-grid: rgba(15, 23, 42, 0.05);
+    --sch-grid-major: rgba(15, 23, 42, 0.1);
+    --sch-node-bg: #ffffff;
+    --sch-node-head: #f1f5f9;
+    --sch-node-stroke: #94a3b8;
+    --sch-ink: #0f172a;
+    --sch-ink-sub: #334155;
+    --sch-ink-muted: #475569;
+    --sch-equip-stroke: #1e293b;
+    --sch-tag-bg: #f8fafc;
   }
 
   .bg-grid,
