@@ -2254,13 +2254,13 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         <g class="sankey-nodes">
           ${Object.values(nodeMap).map((n) => {
             const lx = n.x + n.w + 8;
-            const pct = ((n.value / Math.max(1, model.totalMJ)) * 100).toFixed(1);
+            const pct = fmtPct((n.value / Math.max(1, model.totalMJ)) * 100, 1);
             const shortLbl = n.label.length > 34 ? `${n.label.slice(0, 32)}…` : n.label;
             return `
               <g class="sankey-node ${STATE.sankeyHighlight === n.id ? 'is-highlighted' : ''}" data-node-id="${esc(n.id)}">
                 <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="3" fill="${n.color}" stroke="${STATE.sankeyHighlight === n.id ? '#f8fafc' : 'transparent'}" stroke-width="2" />
                 <text x="${lx}" y="${n.y + Math.min(n.h / 2 - 1, 13)}" text-anchor="start" fill="var(--text-primary)" font-family="var(--font-sans)" font-size="10.8" font-weight="700">${esc(shortLbl)}</text>
-                <text x="${lx}" y="${n.y + Math.min(n.h / 2 + 12, 26)}" text-anchor="start" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.6">${fmtNum(n.value)} MJ (${pct}%)</text>
+                <text x="${lx}" y="${n.y + Math.min(n.h / 2 + 12, 26)}" text-anchor="start" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.6">${fmtNum(n.value)} MJ (${pct})</text>
               </g>
             `;
           }).join('')}
@@ -2274,12 +2274,22 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     linkEls.forEach((pathEl) => {
       const lk = renderedLinks.find((x) => x.idx === Number(pathEl.dataset.linkIdx));
       if (!lk) return;
-      const pct = ((lk.value / Math.max(1, model.totalMJ)) * 100).toFixed(1);
+      const pctNum = (lk.value / Math.max(1, model.totalMJ)) * 100;
+      const pct = `${fmtNum(pctNum, 1)} %`;
       const kwhEq = Math.round(lk.value / 3.6);
+      const eqPct = `${fmtNum(lk.value)} ÷ ${fmtNum(model.totalMJ)} = ${pct}`;
+      const eqKwh = `${fmtNum(lk.value)} ÷ 3,6 = ${fmtNum(kwhEq)} kWh-eq`;
 
       pathEl.addEventListener('mouseenter', (e) => {
         linkEls.forEach((p) => p.setAttribute('stroke-opacity', p === pathEl ? '0.9' : '0.12'));
-        showTooltip(e, `${lk.srcLabel} → ${lk.tgtLabel}`, `<div class="mono"><strong>${fmtNum(lk.value)} MJ/mes</strong> (${pct}% · ${fmtNum(kwhEq)} kWh-eq)</div><div>${esc(lk.note)}</div>`);
+        showTooltip(
+          e,
+          `${lk.srcLabel} → ${lk.tgtLabel}`,
+          `<div class="mono"><strong>${fmtNum(lk.value)} MJ/mes</strong> · ${pct} del balance</div>
+           <div class="mono" style="color:var(--text-muted)">${eqPct}</div>
+           <div class="mono" style="color:var(--text-muted)">${eqKwh}</div>
+           <div>${esc(lk.note)}</div>`
+        );
       });
       pathEl.addEventListener('mousemove', moveTooltip);
       pathEl.addEventListener('mouseleave', () => {
@@ -2293,7 +2303,15 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         if (!inspector) return;
         inspector.innerHTML = `
           <span class="mono inspector-tag">${lk.isLoss ? '⚠️ PÉRDIDA' : '⚡ FLUJO ÚTIL'}</span>
-          <p class="inspector-text"><strong>${esc(lk.srcLabel)} → ${esc(lk.tgtLabel)}:</strong> <span class="mono">${fmtNum(lk.value)} MJ/mes</span> (<span class="mono">${pct}%</span> · <span class="mono">${fmtNum(kwhEq)} kWh-eq</span>) · ${esc(lk.note)}</p>
+          <p class="inspector-text">
+            <strong>${esc(lk.srcLabel)} → ${esc(lk.tgtLabel)}:</strong>
+            <span class="mono">${fmtNum(lk.value)} MJ/mes</span>
+          </p>
+          <div class="inspector-eq mono">
+            <span>${eqPct}</span>
+            <span>${eqKwh}</span>
+          </div>
+          <p class="inspector-note">${esc(lk.note)}</p>
         `;
       });
     });
@@ -2301,8 +2319,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     stage.querySelectorAll('.sankey-node').forEach((nodeEl) => {
       const n = nodeMap[nodeEl.dataset.nodeId];
       if (!n) return;
-      const pct = ((n.value / Math.max(1, model.totalMJ)) * 100).toFixed(1);
-      nodeEl.addEventListener('mouseenter', (e) => showTooltip(e, n.label, `<div class="mono">${fmtNum(n.value)} MJ/mes (${pct}%)</div><div>${esc(n.sub)}</div>`));
+      const pct = `${fmtNum((n.value / Math.max(1, model.totalMJ)) * 100, 1)} %`;
+      nodeEl.addEventListener('mouseenter', (e) => showTooltip(
+        e,
+        n.label,
+        `<div class="mono"><strong>${fmtNum(n.value)} MJ/mes</strong> · ${pct} del balance</div>
+         <div class="mono" style="color:var(--text-muted)">${fmtNum(n.value)} ÷ ${fmtNum(model.totalMJ)} = ${pct}</div>
+         <div>${esc(n.sub)}</div>`
+      ));
       nodeEl.addEventListener('mousemove', moveTooltip);
       nodeEl.addEventListener('mouseleave', hideTooltip);
     });

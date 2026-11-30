@@ -1544,6 +1544,27 @@ select:focus-visible {
   color: var(--text-secondary);
 }
 
+.inspector-eq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.75rem;
+  color: var(--cobalt);
+}
+
+.inspector-eq span::before {
+  content: '›';
+  margin-right: 0.35rem;
+  opacity: 0.6;
+}
+
+.inspector-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
 /* ==========================================================================
    VISTA 2: ULTRA-COMPACT VISUAL TERM TILES & SLIDE-OVER DRAWER
    ========================================================================== */

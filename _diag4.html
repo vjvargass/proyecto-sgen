@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGEn · ISO 50001:2018 &amp; ISO 50002:2014 — Plataforma Interactiva</title>
+  <meta name="description" content="Plataforma visual e interactiva SGEn: simulador de caso industrial, 55 términos ISO 50001/50002, laboratorio cuantitativo (Pareto, LBEn, IB100, CUSUM), checklist de brechas interactivo, planes de acción y manual guiado." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       TOP HEADER (COMPACT & TECHNICAL)
+  ========================================================= -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <div class="header-brand">
+        <div class="course-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span>Doctorado en Ingeniería · SGEn · ISO 50001:2018 &amp; ISO 50002:2014</span>
+        </div>
+        <h1 class="site-title">Plataforma Analítica <span class="title-accent">SGEn</span></h1>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-start-tour-header" title="Iniciar tour guiado interactivo">
+          <span>🧭</span>
+          <span>Tour</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-shortcuts-modal" aria-label="Atajos de teclado" title="Atajos de teclado (?)">
+          <kbd class="kbd-chip">?</kbd>
+          <span class="hide-sm">Atajos</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-ribbon" aria-expanded="true" aria-controls="telemetry-ribbon" title="Mostrar u ocultar barra de telemetría">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span class="hide-sm">Telemetría</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-theme-toggle" aria-label="Cambiar tema visual" title="Alternar tema (tecla T)">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label" class="hide-sm">Papel Claro</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" id="btn-print" title="Imprimir o guardar como PDF">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span class="hide-sm">PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LIVE PLANT TELEMETRY RIBBON -->
+    <div class="telemetry-ribbon" id="telemetry-ribbon">
+      <div class="container">
+        <div class="telemetry-grid" id="telemetry-grid"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       6-VIEW PRIMARY NAVIGATION TABS (STICKY BAR)
+  ========================================================= -->
+  <nav class="primary-nav" aria-label="Vistas principales de la plataforma SGEn">
+    <div class="container">
+      <div class="nav-tabs" role="tablist" id="main-tablist">
+        <button type="button" class="nav-tab is-active" role="tab" id="tab-vista-1" aria-selected="true" aria-controls="vista-1" data-view="vista-1">
+          <span class="tab-index mono">01</span>
+          <span class="tab-text">
+            <span class="tab-title">Caso y Balance</span>
+            <span class="tab-sub">Simulador · Sankey</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" role="tab" id="tab-vista-2" aria-selected="false" aria-controls="vista-2" data-view="vista-2">
+          <span class="tab-index mono">02</span>
+          <span class="tab-text">
+            <span class="tab-title">Definiciones</span>
+            <span class="tab-sub">55 Términos · Mapa</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" role="tab" id="tab-vista-3" aria-selected="false" aria-controls="vista-3" data-view="vista-3">
+          <span class="tab-index mono">03</span>
+          <span class="tab-text">
+            <span class="tab-title">Laboratorio</span>
+            <span class="tab-sub">Pareto · LBEn · CUSUM</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" role="tab" id="tab-vista-4" aria-selected="false" aria-controls="vista-4" data-view="vista-4">
+          <span class="tab-index mono">04</span>
+          <span class="tab-text">
+            <span class="tab-title">Checklist Brechas</span>
+            <span class="tab-sub">27 Cláusulas · PHVA</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" role="tab" id="tab-vista-5" aria-selected="false" aria-controls="vista-5" data-view="vista-5">
+          <span class="tab-index mono">05</span>
+          <span class="tab-text">
+            <span class="tab-title">Top 3 &amp; UPME</span>
+            <span class="tab-sub">Planes · Fugas · ROI</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" role="tab" id="tab-vista-6" aria-selected="false" aria-controls="vista-6" data-view="vista-6">
+          <span class="tab-index mono">06</span>
+          <span class="tab-text">
+            <span class="tab-title">Manual</span>
+            <span class="tab-sub">Guía · Glosario · Tour</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MAIN WORKSPACE (6 VIEWS)
+  ========================================================= -->
+  <main class="main-content container">
+    <div class="alert-banner is-hidden" id="data-status-banner" role="alert"></div>
+
+    <!-- =======================================================
+         VISTA 1: HERO, CONFIGURADOR INTERACTIVO & BALANCE
+    ======================================================= -->
+    <section class="view-panel is-active" id="vista-1" role="tabpanel" aria-labelledby="tab-vista-1">
+      <!-- 1.0 Hero Visual Banner -->
+      <div class="hero-banner mb-lg" id="hero-banner">
+        <img
+          src="assets/img/hero-plant.jpg"
+          alt="Planta industrial automotriz con flujos energéticos"
+          class="hero-bg-img"
+          loading="eager"
+          data-fallback-label="Planta Industrial SGEn"
+          data-fallback-icon="🏭"
+        />
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-top-chips">
+            <span class="pill pill-cobalt mono">ISO 50001:2018 ↔ ISO 50002:2014</span>
+            <span class="pill pill-emerald mono">RECIEE–UPME</span>
+          </div>
+          <h2 class="hero-title">Sistema de Gestión de la Energía <span class="title-accent">(SGEn)</span></h2>
+          <p class="hero-subtitle">Planta Automotriz · Simulación en vivo de matriz energética, Pareto USE, LBEn, brechas y planes de acción.</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-hero-simulate">
+              <span>🎛️</span>
+              <span>Comenzar Simulación</span>
+            </button>
+            <button type="button" class="btn btn-hero-ghost btn-lg" id="btn-hero-tour">
+              <span>🧭</span>
+              <span>Tour Guiado (6 pasos)</span>
+            </button>
+          </div>
+        </div>
+        <div class="hero-live-stats" id="hero-live-stats">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </div>
+
+      <!-- 1.1 Interactive Case Configurator Panel -->
+      <div class="section-block mb-lg" id="case-configurator-section">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">SIMULADOR EN VIVO · PROPAGACIÓN AUTOMÁTICA</span>
+            <h3 class="section-title">
+              Configurador Interactivo del Caso de Estudio
+              <button type="button" class="info-badge" data-info-tip="Cada ajuste recalcula instantáneamente la matriz física/económica, el Sankey, el Pareto USE, la LBEn, el diagnóstico de brechas y los ahorros UPME." aria-label="Información del configurador">ⓘ</button>
+            </h3>
+          </div>
+          <div class="config-action-row">
+            <button type="button" class="btn btn-sm btn-accent-violet" id="btn-random-case">
+              <span>🎲</span>
+              <span>Generar Caso Aleatorio</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-case">
+              <span>↺</span>
+              <span>Restablecer Caso Base</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card configurator-card">
+          <div class="presets-bar" id="simulation-presets-bar">
+            <!-- Preset chips rendered by app.js -->
+          </div>
+          <div class="config-sliders-grid" id="config-sliders-grid">
+            <!-- 8 parameter cards rendered by app.js -->
+          </div>
+          <div class="config-live-footer" id="config-live-footer">
+            <!-- Live computed KPIs rendered by app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Ficha Compacta + Visual de Procesos y Equipos -->
+      <div class="grid-asymmetric-2 mb-lg" id="case-profile-container">
+        <!-- Rendered by app.js -->
+      </div>
+
+      <!-- 1.3 Mapeo Visual de Procesos + Equipos Críticos -->
+      <div class="section-block mb-lg">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">PLANTA PRODUCTIVA Y FOCOS TÉCNICOS</span>
+            <h3 class="section-title">
+              Procesos y Equipos Clave
+              <button type="button" class="info-badge" data-info-tip="Haz clic en cualquier proceso para abrir sus términos normativos vinculados en la Vista 2." aria-label="Ayuda de procesos">ⓘ</button>
+            </h3>
+          </div>
+        </div>
+
+        <div class="plant-visuals-duo mb-md">
+          <figure class="visual-showcase-card">
+            <img
+              src="assets/img/plant-processes.jpg"
+              alt="Diagrama isométrico de los 5 procesos productivos de la planta"
+              loading="lazy"
+              data-fallback-label="Mapa Isométrico de Procesos"
+              data-fallback-icon="🏗️"
+            />
+            <figcaption class="visual-caption">
+              <span class="pill pill-cobalt mono">LAYOUT DE PLANTA</span>
+              <span>Flujo operativo: Corte · Soldadura · Hornos · Aire Comprimido · Ensamble</span>
+            </figcaption>
+          </figure>
+          <figure class="visual-showcase-card">
+            <img
+              src="assets/img/equipment-grid.jpg"
+              alt="Equipos industriales críticos: hornos, compresor, soldadura y prensas"
+              loading="lazy"
+              data-fallback-label="4 Equipos Críticos (USE)"
+              data-fallback-icon="⚙️"
+            />
+            <figcaption class="visual-caption">
+              <span class="pill pill-amber mono">4 USE PRINCIPALES</span>
+              <span>Hornos Gas · Compresor 40 HP · Celdas MIG/MAG · Prensas CNC</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="processes-hint">
+          <span class="processes-hint-icon" aria-hidden="true">👆</span>
+          <span>Clic en un proceso → filtra términos ISO</span>
+        </div>
+
+        <div class="grid-processes" id="processes-grid">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+
+      <!-- 1.4 Matriz Dual: Energía Física (MJ) vs Costo Económico (COP) -->
+      <div class="section-block mb-lg">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">BALANCE FÍSICO Y ECONÓMICO POR PORTADOR</span>
+            <h3 class="section-title">
+              Matriz Energética Dual: <span class="mono">MJ</span> vs. <span class="mono">COP</span>
+              <button type="button" class="info-badge" data-info-tip="Contrasta la participación física (MJ/mes) frente al impacto económico (COP/mes) para revelar qué energético domina el gasto." aria-label="Información matriz dual">ⓘ</button>
+            </h3>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><i class="swatch swatch-cobalt"></i>⚡ Electricidad</span>
+            <span class="legend-item"><i class="swatch swatch-amber"></i>🔥 Gas Natural</span>
+          </div>
+        </div>
+        <div class="card" id="energy-matrix-container">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+
+      <!-- 1.5 Diagrama Sankey Energético-Productivo -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">FLUJOS, TRANSFORMACIÓN INTERNA Y PÉRDIDAS</span>
+            <h3 class="section-title">
+              Diagrama Sankey Interactivo (<span class="mono">MJ/mes</span>)
+              <button type="button" class="info-badge" data-info-tip="Traza los flujos energéticos desde entrada hasta trabajo útil y pérdidas. Pasa el cursor o haz clic sobre cualquier banda." aria-label="Ayuda Sankey">ⓘ</button>
+            </h3>
+          </div>
+          <div class="segmented-control sankey-segmented" role="group" aria-label="Filtrar flujos del diagrama Sankey">
+            <button type="button" class="seg-btn is-active" data-sankey-filter="all" aria-pressed="true">Todos</button>
+            <button type="button" class="seg-btn" data-sankey-filter="electricity" aria-pressed="false">⚡ Electricidad</button>
+            <button type="button" class="seg-btn" data-sankey-filter="gas" aria-pressed="false">🔥 Gas</button>
+            <button type="button" class="seg-btn" data-sankey-filter="losses" aria-pressed="false">⚠️ Pérdidas</button>
+          </div>
+        </div>
+        <div class="card sankey-card">
+          <div class="sankey-stage" id="sankey-diagram-stage"></div>
+          <div class="sankey-inspector" id="sankey-inspector">
+            <span class="mono inspector-tag">INSPECTOR</span>
+            <p class="inspector-text">Haz clic sobre cualquier banda para ver caudal (<span class="mono">MJ/mes</span>), equivalencia (<span class="mono">kWh-eq</span>) y foco de mejora.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VISTA 2: DEFINICIONES ULTRA-COMPACTAS Y VISUALES
+    ======================================================= -->
+    <section class="view-panel" id="vista-2" role="tabpanel" aria-labelledby="tab-vista-2">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow mono">ACTIVIDAD 1 · VOCABULARIO NORMATIVO VISUAL</span>
+          <h2 class="view-title">
+            Definiciones Clave: ISO 50001 vs. ISO 50002
+            <button type="button" class="info-badge" data-info-tip="Haz clic en cualquier ficha visual para abrir el análisis doctoral completo, comparación normativa, aplicación al caso y guía de debate." aria-label="Ayuda definiciones">ⓘ</button>
+          </h2>
+          <p class="view-lead">55 fichas visuales escaneables (41 ISO 50001 · 14 ISO 50002). Clic en una tarjeta para análisis profundo.</p>
+        </div>
+        <div class="view-meta-pill">
+          <span class="mono" id="terms-total-pill">55 Términos · 5 Categorías</span>
+        </div>
+      </div>
+
+      <!-- 2.1 Category Filter Pills/Cards -->
+      <div class="category-cards-grid mb-md" id="category-cards-grid"></div>
+
+      <!-- 2.2 Multi-Filter Control Deck -->
+      <div class="filter-deck card mb-md">
+        <div class="filter-row filter-row-top">
+          <div class="search-box">
+            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="terms-search" class="input-search" placeholder="Buscar código (3.4.9), término, palabra clave..." autocomplete="off" />
+            <button type="button" class="btn-clear-search is-hidden" id="btn-clear-terms-search" aria-label="Limpiar búsqueda">×</button>
+          </div>
+
+          <div class="segmented-control" id="standard-filter-pills" role="group" aria-label="Filtrar por norma">
+            <button type="button" class="seg-btn is-active" data-standard="all">Todos (<span id="count-std-all">55</span>)</button>
+            <button type="button" class="seg-btn" data-standard="ISO 50001:2018">50001 (<span id="count-std-50001">41</span>)</button>
+            <button type="button" class="seg-btn" data-standard="ISO 50002:2014">50002 (<span id="count-std-50002">14</span>)</button>
+          </div>
+        </div>
+
+        <div class="filter-row filter-row-bottom">
+          <div class="filter-selects">
+            <label class="select-field">
+              <span class="field-label">Categoría</span>
+              <select id="filter-term-category" class="select-input">
+                <option value="all">Todas</option>
+              </select>
+            </label>
+
+            <label class="select-field">
+              <span class="field-label">Relación</span>
+              <select id="filter-term-relation" class="select-input">
+                <option value="all">Todas</option>
+              </select>
+            </label>
+
+            <label class="select-field">
+              <span class="field-label">Proceso</span>
+              <select id="filter-term-process" class="select-input">
+                <option value="all">Todos</option>
+              </select>
+            </label>
+
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-term-filters">↺ Limpiar</button>
+          </div>
+
+          <div class="view-mode-switch" role="group" aria-label="Modo de visualización de definiciones">
+            <button type="button" class="mode-btn is-active" data-term-mode="cards">🧩 Mosaico Visual</button>
+            <button type="button" class="mode-btn" data-term-mode="table">📑 Tabla Rápida</button>
+            <button type="button" class="mode-btn" data-term-mode="map">🗺️ Mapa Conceptual</button>
+          </div>
+        </div>
+
+        <div class="filter-status-bar">
+          <span id="terms-count-status" class="mono">Mostrando 55 de 55 términos</span>
+          <span id="terms-active-filters" class="active-filter-chips"></span>
+        </div>
+      </div>
+
+      <!-- 2.3 Terms Explorer Container (Visual Tiles or Compact Table) -->
+      <div id="terms-explorer-container" class="mb-lg"></div>
+
+      <!-- 2.4 Interactive SVG Concept Map -->
+      <div class="section-block mb-lg" id="concept-map-section">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">FAMILIA ISO 50000 · ILUSTRACIÓN 46 RECIEE</span>
+            <h3 class="section-title">
+              Mapa Conceptual Interactivo
+              <button type="button" class="info-badge" data-info-tip="Pasa el cursor sobre un nodo para ver su concepto rápido; haz clic para resaltar sus vínculos y explorar definiciones." aria-label="Ayuda mapa conceptual">ⓘ</button>
+            </h3>
+          </div>
+          <span class="section-hint">Hover = concepto rápido · Clic = vínculos PHVA</span>
+        </div>
+        <div class="card concept-map-layout">
+          <div class="concept-map-canvas" id="concept-map-svg-container"></div>
+          <aside class="concept-map-sidebar" id="concept-map-inspector"></aside>
+        </div>
+      </div>
+
+      <!-- 2.5 5 Hallazgos Epistemológicos (Compact Accordion Cards) -->
+      <div class="section-block" id="epistemological-section">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">SÍNTESIS DOCTRINAL</span>
+            <h3 class="section-title">5 Hallazgos Epistemológicos Clave</h3>
+          </div>
+          <span class="section-hint">Haz clic en cualquier hallazgo para desplegar la tesis y pregunta de seminario</span>
+        </div>
+        <div class="epistemological-grid" id="epistemological-grid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VISTA 3: LABORATORIO CUANTITATIVO INTERACTIVO
+    ======================================================= -->
+    <section class="view-panel" id="vista-3" role="tabpanel" aria-labelledby="tab-vista-3">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow mono">ISO 50001 (6.3–6.5) · ISO 50006 · RECIEE</span>
+          <h2 class="view-title">
+            Laboratorio SGEn: Pareto, LBEn, IB<sub>100</sub> &amp; CUSUM
+            <button type="button" class="info-badge" data-info-tip="Sincronizado en tiempo real con los parámetros configurados en la Vista 1. Incluye generador Monte Carlo de series históricas." aria-label="Información del laboratorio">ⓘ</button>
+          </h2>
+          <p class="view-lead">Identificación de USE (Pareto 80/20) y simulación paramétrica de desempeño energético normalizado.</p>
+        </div>
+        <div class="view-meta-pill">
+          <span class="mono" id="lab-case-context-pill">38.000 kWh · 2.500 m³</span>
+        </div>
+      </div>
+
+      <!-- 3.1 Censo de Cargas & Pareto 80/20 -->
+      <div class="section-block mb-lg">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">RECIEE TABLA 2 · ILUSTRACIÓN 11</span>
+            <h3 class="section-title">
+              Censo de Cargas &amp; Pareto 80/20 (USE)
+              <button type="button" class="info-badge" data-info-tip="Las barras verdes identifican los Usos Significativos de la Energía (USE) que concentran ≥80% del consumo total." aria-label="Ayuda Pareto">ⓘ</button>
+            </h3>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><i class="swatch swatch-emerald"></i>USE (≤80%)</span>
+            <span class="legend-item"><i class="swatch swatch-slate"></i>No USE</span>
+            <span class="legend-item"><i class="swatch swatch-amber"></i>% Acumulado</span>
+          </div>
+        </div>
+        <div class="pareto-grid">
+          <div class="card pareto-chart-card">
+            <div class="svg-chart-stage" id="pareto-svg-container"></div>
+          </div>
+          <div class="card pareto-table-card">
+            <div class="table-wrap" id="pareto-table-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Simulador Interactivo LBEn, Línea Meta, IB100 y CUSUM -->
+      <div class="section-block" id="lab-simulator-section">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">MODELO E = m·P + E₀ · CONTROL ESTADÍSTICO</span>
+            <h3 class="section-title">
+              Simulador LBEn, Línea Meta, <span class="mono">IB<sub>100</sub></span> &amp; CUSUM
+              <button type="button" class="info-badge" data-info-tip="Ajusta la producción P, la reducción de carga base ΔE₀ y pendiente Δm, o genera series aleatorias Monte Carlo (±10–18%)." aria-label="Ayuda simulador">ⓘ</button>
+            </h3>
+          </div>
+          <div class="lab-toolbar-right">
+            <div class="segmented-control" id="carrier-toggle" role="group" aria-label="Seleccionar energético">
+              <button type="button" class="seg-btn is-active" data-carrier="electricity">⚡ Electricidad</button>
+              <button type="button" class="seg-btn" data-carrier="naturalGas">🔥 Gas Natural</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-accent-violet" id="btn-monte-carlo" title="Aleatorizar 12 puntos históricos (±10–18%) alrededor de la LBEn">
+              <span>🎲</span>
+              <span>Monte Carlo (±10–18%)</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost is-hidden" id="btn-reset-monte-carlo" title="Restaurar serie histórica base">
+              <span>↺</span>
+              <span>Serie Base</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card sim-control-card mb-md">
+          <div class="sim-controls-grid">
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="slider-prod" class="slider-label">
+                  Producción (<span class="mono" id="lbl-prod-var">P<sub>eq</sub></span>)
+                  <button type="button" class="info-badge" data-info-tip="Variable relevante de producción del mes de evaluación." aria-label="Info producción">ⓘ</button>
+                </label>
+                <span class="slider-value mono" id="val-prod">125 t</span>
+              </div>
+              <input type="range" id="slider-prod" class="range-slider" min="60" max="180" step="2" value="125" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="slider-e0" class="slider-label">
+                  Reducción Carga Base (<span class="mono">ΔE₀</span>)
+                  <button type="button" class="info-badge" data-info-tip="Control de fugas neumáticas, marcha en vacío y pérdidas en standby." aria-label="Info carga base">ⓘ</button>
+                </label>
+                <span class="slider-value mono text-emerald" id="val-e0">-20%</span>
+              </div>
+              <input type="range" id="slider-e0" class="range-slider range-emerald" min="0" max="40" step="1" value="20" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="slider-m" class="slider-label">
+                  Mejora Pendiente (<span class="mono">Δm</span>)
+                  <button type="button" class="info-badge" data-info-tip="Optimización de combustión, filtrado armónico y eficiencia de ciclo." aria-label="Info pendiente">ⓘ</button>
+                </label>
+                <span class="slider-value mono text-cobalt" id="val-m">-8%</span>
+              </div>
+              <input type="range" id="slider-m" class="range-slider range-cobalt" min="0" max="25" step="1" value="8" />
+            </div>
+
+            <div class="sim-actions">
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-sim-baseline">Escenario 0%</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-sim-target">Meta SGEn</button>
+            </div>
+          </div>
+
+          <div class="sim-kpi-strip" id="sim-kpi-strip"></div>
+        </div>
+
+        <div class="charts-lab-grid">
+          <div class="card chart-card chart-card-wide">
+            <div class="chart-card-head">
+              <div>
+                <h4 class="chart-title" id="scatter-chart-title">⚡ Dispersión Energética: LBEn vs. Línea Meta</h4>
+                <p class="chart-sub" id="scatter-equation-sub">E_LB = m·P + E₀</p>
+              </div>
+              <div class="legend-inline">
+                <span class="legend-item"><i class="swatch swatch-cobalt"></i>LBEn</span>
+                <span class="legend-item"><i class="swatch swatch-emerald"></i>Línea Meta</span>
+                <span class="legend-item"><i class="swatch swatch-amber"></i>Punto P</span>
+              </div>
+            </div>
+            <div class="svg-chart-stage" id="chart-lben-scatter"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h4 class="chart-title">Indicador Base 100 (<span class="mono">IB<sub>100</sub></span>)</h4>
+                <p class="chart-sub">&gt;100% = mejora verificada · &lt;100% = desviación</p>
+              </div>
+            </div>
+            <div class="svg-chart-stage" id="chart-ib100"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h4 class="chart-title">Suma Acumulada (<span class="mono">CUSUM</span>)</h4>
+                <p class="chart-sub">Curva &lt;0 = ahorro acumulado frente a LBEn</p>
+              </div>
+            </div>
+            <div class="svg-chart-stage" id="chart-cusum"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VISTA 4: CHECKLIST DE BRECHAS INTERACTIVO
+    ======================================================= -->
+    <section class="view-panel" id="vista-4" role="tabpanel" aria-labelledby="tab-vista-4">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow mono">ACTIVIDAD 2 · RE-EVALUACIÓN INTERACTIVA EN VIVO</span>
+          <h2 class="view-title">
+            Checklist de Brechas: ISO 50001 ↔ ISO 50002
+            <button type="button" class="info-badge" data-info-tip="Haz clic sobre las etiquetas de Aplicación (Sí/Parcial/No) o Cumplimiento en cualquier cláusula para re-evaluar en vivo el radar, las barras y el CSV." aria-label="Ayuda checklist">ⓘ</button>
+          </h2>
+          <p class="view-lead">Clic en el estado de cualquier cláusula (4.1–10.2) para simular el avance del SGEn en tiempo real.</p>
+        </div>
+        <div class="view-header-actions">
+          <span class="pill pill-cobalt mono" id="vista4-context-pill">38.000 kWh · 2.500 m³</span>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-restore-gaps">
+            <span>↺</span>
+            <span>Restaurar Evaluación Inicial</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-export-csv">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Exportar CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4.1 Summary Metrics -->
+      <div class="kpi-summary-row mb-md" id="gaps-kpi-row"></div>
+
+      <!-- 4.2 PDCA Visual Banner + Radar + Chapter Bars -->
+      <div class="pdca-visual-banner mb-md">
+        <img
+          src="assets/img/pdca-cycle.jpg"
+          alt="Ciclo PHVA de mejora continua del SGEn ISO 50001"
+          class="pdca-banner-img"
+          loading="lazy"
+          data-fallback-label="Ciclo PHVA ISO 50001"
+          data-fallback-icon="🔄"
+        />
+        <div class="pdca-banner-overlay"></div>
+        <div class="pdca-banner-content">
+          <div>
+            <span class="eyebrow mono">MADUREZ DEL CICLO PHVA · NTC-ISO 50001:2019</span>
+            <h3 class="section-title">Desempeño por Fase (Planear · Hacer · Verificar · Actuar)</h3>
+          </div>
+          <div class="pdca-strip pdca-strip-overlay" id="pdca-summary-strip"></div>
+        </div>
+      </div>
+
+      <div class="maturity-dashboard-grid mb-lg">
+        <div class="card maturity-radar-card">
+          <div class="chart-card-head">
+            <div>
+              <span class="eyebrow mono">RADAR DE MADUREZ</span>
+              <h3 class="chart-title">Capítulos 4 a 10</h3>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-item"><i class="swatch swatch-cobalt"></i>Actual</span>
+              <span class="legend-item"><i class="swatch swatch-emerald"></i>Meta 100%</span>
+            </div>
+          </div>
+          <div id="maturity-radar-svg"></div>
+        </div>
+
+        <div class="card maturity-bars-card">
+          <div class="chart-card-head">
+            <div>
+              <span class="eyebrow mono">CUMPLIMIENTO POR CAPÍTULO</span>
+              <h3 class="chart-title">Desglose Interactivo</h3>
+            </div>
+            <span class="section-hint">Clic en un capítulo para filtrar</span>
+          </div>
+          <div id="maturity-bars-container"></div>
+        </div>
+      </div>
+
+      <!-- 4.3 Checklist Filters -->
+      <div class="filter-deck card mb-md">
+        <div class="filter-row filter-row-top">
+          <div class="search-box">
+            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="gaps-search" class="input-search" placeholder="Buscar cláusula (6.3), hallazgo, acción o evidencia..." autocomplete="off" />
+            <button type="button" class="btn-clear-search is-hidden" id="btn-clear-gaps-search" aria-label="Limpiar búsqueda">×</button>
+          </div>
+
+          <div class="view-mode-switch" role="group" aria-label="Formato de vista del checklist">
+            <button type="button" class="mode-btn is-active" data-gap-mode="table">📑 Tabla Interactiva</button>
+            <button type="button" class="mode-btn" data-gap-mode="cards">🧩 Tarjetas</button>
+          </div>
+        </div>
+
+        <div class="filter-row filter-row-bottom">
+          <div class="filter-selects">
+            <label class="select-field">
+              <span class="field-label">Capítulo</span>
+              <select id="filter-gap-chapter" class="select-input"><option value="all">Todos (4–10)</option></select>
+            </label>
+            <label class="select-field">
+              <span class="field-label">PHVA</span>
+              <select id="filter-gap-pdca" class="select-input"><option value="all">Todas</option></select>
+            </label>
+            <label class="select-field">
+              <span class="field-label">Cumplimiento</span>
+              <select id="filter-gap-compliance" class="select-input"><option value="all">Todos</option></select>
+            </label>
+            <label class="select-field">
+              <span class="field-label">Aplicación</span>
+              <select id="filter-gap-application" class="select-input"><option value="all">Todos</option></select>
+            </label>
+            <label class="select-field">
+              <span class="field-label">Prioridad</span>
+              <select id="filter-gap-priority" class="select-input"><option value="all">Todas</option></select>
+            </label>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-gap-filters">↺ Filtros</button>
+          </div>
+        </div>
+
+        <div class="filter-status-bar">
+          <span id="gaps-count-status" class="mono">Mostrando 27 de 27 requisitos</span>
+          <span class="mono text-cobalt" id="gaps-edit-status">Modo interactivo activo · Clic en estado para alternar</span>
+        </div>
+      </div>
+
+      <!-- 4.4 Gap Checklist Container -->
+      <div id="gaps-checklist-container"></div>
+    </section>
+
+    <!-- =======================================================
+         VISTA 5: TOP 3 BRECHAS, TIMELINE PLANES & VIABILIDAD UPME
+    ======================================================= -->
+    <section class="view-panel" id="vista-5" role="tabpanel" aria-labelledby="tab-vista-5">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow mono">ACTIVIDAD 2 · PLAN DE ACCIÓN Y VIABILIDAD</span>
+          <h2 class="view-title">Top 3 Brechas, Hoja de Ruta &amp; Incentivos UPME</h2>
+          <p class="view-lead">Planes de acción visuales en 5 pasos (Tabla 12 RECIEE), calculadora de fugas y beneficios Ley 1715.</p>
+        </div>
+        <div class="view-header-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-all-gaps" aria-pressed="false">
+            <span>Ver las 3 Brechas Juntas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5.1 Executive Synthesis Banner -->
+      <div class="card executive-banner mb-lg" id="top3-executive-banner"></div>
+
+      <!-- 5.2 Top 3 Gaps Selector & Visual Timeline Dossiers -->
+      <div class="top3-selector mb-md" id="top3-tabs" role="tablist" aria-label="Seleccionar brecha prioritaria"></div>
+      <div id="top3-dossier-container" class="mb-lg"></div>
+
+      <!-- 5.3 Compressed Air Leak Calculator -->
+      <div class="section-block mb-lg">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">GUÍA RECIEE · ILUSTRACIÓN 37 (CASO NEXANS)</span>
+            <h3 class="section-title">
+              Calculadora de Fugas de Aire Comprimido
+              <button type="button" class="info-badge" data-info-tip="Sincronizada con la tarifa eléctrica y régimen de turnos del configurador (Vista 1). Modelo C_d=0.65, η=0.20 kW/CFM." aria-label="Ayuda calculadora fugas">ⓘ</button>
+            </h3>
+          </div>
+          <span class="section-hint">Impacto directo en kWh, COP y CO₂</span>
+        </div>
+
+        <div class="card leak-calc-grid">
+          <div class="leak-inputs">
+            <div class="form-grid-2">
+              <label class="select-field">
+                <span class="field-label">Orificio (mm)</span>
+                <select id="leak-orifice" class="select-input mono">
+                  <option value="0.8">0.8 mm (1/32" · Microfuga)</option>
+                  <option value="1.5">1.5 mm (1/16" · Pequeña)</option>
+                  <option value="3.0" selected>3.0 mm (1/8" · Media)</option>
+                  <option value="4.5">4.5 mm (3/16" · Severa)</option>
+                  <option value="6.0">6.0 mm (1/4" · Acople roto)</option>
+                  <option value="9.0">9.0 mm (3/8" · Crítica)</option>
+                </select>
+              </label>
+
+              <label class="select-field">
+                <span class="field-label">Presión (PSI)</span>
+                <select id="leak-pressure" class="select-input mono">
+                  <option value="70">70 PSI (4.8 bar)</option>
+                  <option value="90">90 PSI (6.2 bar)</option>
+                  <option value="100" selected>100 PSI (6.9 bar)</option>
+                  <option value="120">120 PSI (8.3 bar)</option>
+                </select>
+              </label>
+
+              <label class="select-field">
+                <span class="field-label">N° de Fugas</span>
+                <input type="number" id="leak-count" class="select-input mono" min="1" max="50" value="5" />
+              </label>
+
+              <label class="select-field">
+                <span class="field-label">Horas / Mes</span>
+                <input type="number" id="leak-hours" class="select-input mono" min="50" max="730" step="10" value="416" />
+              </label>
+
+              <label class="select-field form-span-2">
+                <span class="field-label">Tarifa Eléctrica (COP / kWh)</span>
+                <input type="number" id="leak-tariff" class="select-input mono" min="200" max="2000" step="10" value="680" />
+              </label>
+            </div>
+
+            <div class="leak-formula-note mono">
+              C<sub>d</sub> = 0.65 · η = 0.20 kW/CFM · Factor emisión UPME = 0.164 kgCO₂/kWh
+            </div>
+          </div>
+
+          <div class="leak-results" id="leak-results-panel"></div>
+        </div>
+      </div>
+
+      <!-- 5.4 UPME Tax Incentives -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">LEY 1715 · LEY 2099 · RES. UPME 463-2018</span>
+            <h3 class="section-title">Incentivos Tributarios GEE (Colombia)</h3>
+          </div>
+          <span class="section-hint">Apalancamiento CAPEX para proyectos SGEn</span>
+        </div>
+        <div class="card" id="upme-incentives-container"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VISTA 6: MANUAL DE USUARIO & GLOSARIO VISUAL
+    ======================================================= -->
+    <section class="view-panel" id="vista-6" role="tabpanel" aria-labelledby="tab-vista-6">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow mono">GUÍA INTERACTIVA · AUTOAPRENDIZAJE SGEn</span>
+          <h2 class="view-title">Manual de Usuario y Glosario Visual</h2>
+          <p class="view-lead">Domina los 6 módulos interactivos en minutos con el recorrido guiado y las tarjetas conceptuales.</p>
+        </div>
+        <div class="view-header-actions">
+          <button type="button" class="btn btn-primary" id="btn-start-tour-manual">
+            <span>🚀</span>
+            <span>Iniciar Tour Interactivo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6.1 Guided Walkthrough Cards (6 Steps) -->
+      <div class="section-block mb-lg">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">PASO A PASO · 6 MÓDULOS</span>
+            <h3 class="section-title">Recorrido Rápido por la Plataforma</h3>
+          </div>
+          <span class="section-hint">Cada tarjeta enlaza directamente a su módulo</span>
+        </div>
+        <div class="manual-steps-grid" id="manual-steps-grid">
+          <!-- Populated by app.js from userManual -->
+        </div>
+      </div>
+
+      <!-- 6.2 Quick Visual Glossary (10 Cards) -->
+      <div class="section-block mb-lg">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">CONCEPTOS NÚCLEO · ISO 50001 &amp; RECIEE</span>
+            <h3 class="section-title">
+              Glosario Visual Rápido (10 Claves)
+              <button type="button" class="info-badge" data-info-tip="Haz clic en cualquier concepto para consultar su ficha normativa completa en el explorador de términos." aria-label="Ayuda glosario">ⓘ</button>
+            </h3>
+          </div>
+          <span class="section-hint">Clic en un concepto → ficha completa</span>
+        </div>
+        <div class="glossary-grid" id="quick-glossary-grid">
+          <!-- Populated by app.js from quickGlossary -->
+        </div>
+      </div>
+
+      <!-- 6.3 Resources & Documentation Cards -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">ENTREGABLES Y ARQUITECTURA</span>
+            <h3 class="section-title">Documentación y Código Fuente</h3>
+          </div>
+        </div>
+        <div class="resources-grid">
+          <article class="card resource-card resource-accent-emerald">
+            <div class="resource-icon">📄</div>
+            <div class="resource-body">
+              <span class="pill pill-emerald mono">INFORME COMPLETO · MARKDOWN</span>
+              <h4 class="resource-title">Informe Técnico Actividades 1 y 2</h4>
+              <p class="resource-desc">Documento consolidado con el análisis normativo de los 55 términos, diagnóstico de brechas (27 cláusulas) y planes de acción UPME.</p>
+              <div class="resource-actions">
+                <a href="docs/INFORME_COMPLETO_ACTIVIDADES_1_Y_2.md" download="INFORME_COMPLETO_ACTIVIDADES_1_Y_2.md" class="btn btn-primary btn-sm">
+                  <span>⬇️</span>
+                  <span>Descargar Informe Completo</span>
+                </a>
+                <a href="docs/INFORME_COMPLETO_ACTIVIDADES_1_Y_2.md" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+                  <span>↗</span>
+                  <span>Abrir en Pestaña</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card resource-card resource-accent-cobalt">
+            <div class="resource-icon">💻</div>
+            <div class="resource-body">
+              <span class="pill pill-cobalt mono">ZERO-BUILD · VANILLA ES6+</span>
+              <h4 class="resource-title">Ver Repositorio / Código Fuente</h4>
+              <p class="resource-desc">Arquitectura modular sin dependencias externas: <code>index.html</code>, <code>styles.css</code>, <code>app.js</code> y datasets en <code>data/</code>.</p>
+              <div class="resource-tags">
+                <span class="pill pill-neutral mono">data/terms-data.js</span>
+                <span class="pill pill-neutral mono">data/gaps-and-engineering-data.js</span>
+                <span class="pill pill-neutral mono">SVG Nativo</span>
+              </div>
+              <div class="resource-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-open-shortcuts-from-manual">
+                  <kbd class="kbd-chip">?</kbd>
+                  <span>Ver Atajos de Teclado</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-print-from-manual">
+                  <span>🖨️</span>
+                  <span>Exportar Vista a PDF</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-title">Plataforma Analítica SGEn · ISO 50001:2018 &amp; ISO 50002:2014</p>
+        <p class="footer-meta">Doctorado en Ingeniería · Referencias: NTC-ISO 50001:2019, ISO 50002:2014, Guía RECIEE–UPME.</p>
+      </div>
+      <div class="footer-right mono">
+        <span>Atajos: <kbd class="kbd-chip">1–6</kbd> vistas · <kbd class="kbd-chip">T</kbd> tema · <kbd class="kbd-chip">?</kbd> ayuda</span>
+        <span>·</span>
+        <a href="#top" class="footer-link">Arriba ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       SLIDE-OVER DRAWER: TERM DEEP ANALYSIS (VISTA 2)
+  ========================================================= -->
+  <div class="drawer-backdrop is-hidden" id="term-drawer-backdrop" aria-hidden="true">
+    <aside class="term-drawer" id="term-drawer" role="dialog" aria-modal="true" aria-labelledby="term-drawer-title">
+      <div class="drawer-header" id="term-drawer-header"></div>
+      <div class="drawer-body" id="term-drawer-body"></div>
+      <div class="drawer-footer" id="term-drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- =========================================================
+       SLIDE-OVER DRAWER: PROCESS ENERGY PROFILE (VISTA 1)
+  ========================================================= -->
+  <div class="drawer-backdrop is-hidden" id="process-drawer-backdrop" aria-hidden="true">
+    <aside class="term-drawer process-drawer" id="process-drawer" role="dialog" aria-modal="true" aria-labelledby="process-drawer-title">
+      <div class="drawer-header" id="process-drawer-header"></div>
+      <div class="drawer-body" id="process-drawer-body"></div>
+      <div class="drawer-footer" id="process-drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- =========================================================
+       MODAL: KEYBOARD SHORTCUTS HELPER (?)
+  ========================================================= -->
+  <div class="modal-backdrop is-hidden" id="shortcuts-modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow mono">PRODUCTIVIDAD</span>
+          <h3 class="modal-title" id="shortcuts-modal-title">Atajos de Teclado</h3>
+        </div>
+        <button type="button" class="btn-icon-close" id="btn-close-shortcuts" aria-label="Cerrar modal">×</button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd class="kbd-chip">1</kbd> – <kbd class="kbd-chip">6</kbd></span><span>Cambiar directamente entre Vistas 1 a 6</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd class="kbd-chip">T</kbd></span><span>Alternar tema Oscuro Industrial / Papel Claro</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd class="kbd-chip">?</kbd></span><span>Abrir o cerrar esta ventana de atajos</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd class="kbd-chip">Esc</kbd></span><span>Cerrar ficha de término, tour guiado o modal</span></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-start-tour-from-modal">🧭 Iniciar Tour Guiado</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-ok-shortcuts">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GUIDED INTERACTIVE TOUR POPOVER
+  ========================================================= -->
+  <div class="tour-popover is-hidden" id="tour-popover" role="dialog" aria-label="Tour guiado interactivo">
+    <div class="tour-head">
+      <span class="pill pill-cobalt mono" id="tour-step-badge">PASO 1 / 6</span>
+      <button type="button" class="btn-icon-close" id="btn-tour-close" aria-label="Cerrar tour">×</button>
+    </div>
+    <h4 class="tour-title" id="tour-title">Título del paso</h4>
+    <p class="tour-desc" id="tour-desc">Descripción breve del módulo.</p>
+    <div class="tour-progress-bar"><div class="tour-progress-fill" id="tour-progress-fill"></div></div>
+    <div class="tour-actions">
+      <button type="button" class="btn btn-sm btn-ghost" id="btn-tour-prev">← Anterior</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-tour-next">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Floating Tooltip for Interactive SVGs & Info Badges -->
+  <div id="svg-tooltip" class="svg-tooltip is-hidden" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Data & Application Scripts (strict loading order) -->
+  <script src="data/terms-data.js"></script>
+  <script src="data/gaps-and-engineering-data.js"></script>
+  <script src="app.js"></script>
+  <div id="diag" style="position:fixed;left:0;bottom:0;z-index:9999;background:#000;color:#0f0;font:10px monospace;padding:6px;max-width:100%"></div>
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const paths = Array.from(document.querySelectorAll('#sankey-diagram-stage .sankey-link'));
+        const rows = [];
+        paths.slice(0, 6).forEach(p => {
+          p.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: 300, clientY: 300 }));
+        });
+        document.getElementById('diag').textContent = 'links=' + paths.length + ' | smoke ok';
+      }, 300);
+    });
+  </script>
+</body>
+</html>
