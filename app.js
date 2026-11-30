@@ -2256,11 +2256,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             const lx = n.x + n.w + 8;
             const pct = fmtPct((n.value / Math.max(1, model.totalMJ)) * 100, 1);
             const shortLbl = n.label.length > 34 ? `${n.label.slice(0, 32)}…` : n.label;
+            // Etapa 2 (procesos y conversión): se omiten las etiquetas de texto para no
+            // superponerlas sobre las bandas; el nombre y el valor siguen en el tooltip.
+            const hideLabel = n.col === 1;
             return `
               <g class="sankey-node ${STATE.sankeyHighlight === n.id ? 'is-highlighted' : ''}" data-node-id="${esc(n.id)}">
                 <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="3" fill="${n.color}" stroke="${STATE.sankeyHighlight === n.id ? '#f8fafc' : 'transparent'}" stroke-width="2" />
-                <text x="${lx}" y="${n.y + Math.min(n.h / 2 - 1, 13)}" text-anchor="start" fill="var(--text-primary)" font-family="var(--font-sans)" font-size="10.8" font-weight="700">${esc(shortLbl)}</text>
-                <text x="${lx}" y="${n.y + Math.min(n.h / 2 + 12, 26)}" text-anchor="start" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.6">${fmtNum(n.value)} MJ (${pct})</text>
+                ${hideLabel ? '' : `<text x="${lx}" y="${n.y + Math.min(n.h / 2 - 1, 13)}" text-anchor="start" fill="var(--text-primary)" font-family="var(--font-sans)" font-size="10.8" font-weight="700">${esc(shortLbl)}</text>
+                <text x="${lx}" y="${n.y + Math.min(n.h / 2 + 12, 26)}" text-anchor="start" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.6">${fmtNum(n.value)} MJ (${pct})</text>`}
               </g>
             `;
           }).join('')}
