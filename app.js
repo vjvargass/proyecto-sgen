@@ -708,6 +708,8 @@
     caseParams: { ...BASE_PARAMS },
     randomSeed: 2026,
     sankeyFilter: 'all',
+    sankeyHighlight: null,
+    activeProcessId: null,
 
     // Vista 2: Terms Explorer & Drawer
     termSearch: '',
@@ -1092,6 +1094,7 @@
     const nextShow = show !== undefined ? show : isHidden;
     backdrop.classList.toggle('is-hidden', !nextShow);
     backdrop.setAttribute('aria-hidden', String(!nextShow));
+    syncOverlayLock();
   };
 
   const initKeyboardShortcuts = () => {
@@ -1101,6 +1104,7 @@
 
       if (e.key === 'Escape') {
         closeTermDrawer();
+        closeProcessDrawer();
         toggleShortcutsModal(false);
         stopGuidedTour();
         return;
@@ -1740,13 +1744,281 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     `;
   };
 
+  /* ------------------------------------------------------------------------
+     PROCESO → PERFIL ENERGÉTICO (drawer) + RESALTADO EN SANKEY
+  ------------------------------------------------------------------------ */
+  const PROC_SANKEY_NODE = {
+    corte_prensado: 'prensas',
+    soldadura: 'soldadura',
+    tratamiento_termico: 'hornos',
+    aire_comprimido: 'aireComprimido',
+    ensamble_embalaje: 'ensamble'
+  };
+
+  const PROCESS_PROFILES = {
+    corte_prensado: {
+      icon: '🔧',
+      variables: ['Tiempo en vacío entre lotes', 'Presión hidráulica de trabajo', 'Ciclos por hora y carga por golpe', 'Estado de aceite y sellos'],
+      opportunities: [
+        { name: 'Apagado automático en vacío > 10 min', pct: 12 },
+        { name: 'Redimensionar motores sobredimensionados a IE3/IE4', pct: 6 },
+        { name: 'Mantenimiento hidráulico y corrección de fugas', pct: 3 }
+      ]
+    },
+    soldadura: {
+      icon: '🤖',
+      variables: ['Factor de potencia (cos φ)', 'Distorsión armónica (THD)', 'Duty cycle y tiempo de arco', 'Presión de aire en soplete'],
+      opportunities: [
+        { name: 'Banco de condensadores + filtro de armónicos', pct: 8 },
+        { name: 'Optimizar aire de soplete y eliminar goteo', pct: 3 },
+        { name: 'Apagado de fuentes en pausas y cambios de lote', pct: 2 }
+      ]
+    },
+    tratamiento_termico: {
+      icon: '🔥',
+      variables: ['%O₂ en gases de chimenea', 'Tiro del horno (in H₂O)', 'Temperatura de carga y consigna', 'Densidad de carga por lote'],
+      opportunities: [
+        { name: 'Ajuste de combustión y exceso de aire', pct: 7 },
+        { name: 'Recuperación de calor de gases (recuperador)', pct: 6 },
+        { name: 'Mejora de aislamiento refractario y sellado de puertas', pct: 4 },
+        { name: 'Programación de lotes para evitar marcha en vacío', pct: 3 }
+      ]
+    },
+    aire_comprimido: {
+      icon: '💨',
+      variables: ['Presión de descarga (bar)', 'Caudal y horas de operación', 'Temperatura de admisión', 'Nivel de fugas de la red'],
+      opportunities: [
+        { name: 'Campaña de detección y reparación de fugas', pct: 10 },
+        { name: 'Reducir presión de descarga (110 → 90 psi)', pct: 4 },
+        { name: 'Control VFD por presión y apagado sin demanda', pct: 5 }
+      ]
+    },
+    ensamble_embalaje: {
+      icon: '📦',
+      variables: ['Horas de línea y paradas', 'Iluminación por zonas y horario', 'Uso de aire en soplado/limpieza', 'Cargas de transporte interno'],
+      opportunities: [
+        { name: 'Sectorización de iluminación y sensores de presencia', pct: 4 },
+        { name: 'Sustituir soplado neumático por boquillas eficientes', pct: 3 },
+        { name: 'Apagado de bandas y montacargas en pausas', pct: 2 }
+      ]
+    }
+  };
+
+  const getProcessMetrics = (procId) => {
+    const model = DATA.sankeyModel || { nodes: [], links: [], totalMJ: 1 };
+    const nodeId = PROC_SANKEY_NODE[procId];
+    const node = (model.nodes || []).find((n) => n.id === nodeId);
+    const mj = node ? toNum(node.value) : 0;
+    const total = toNum(model.totalMJ, 1) || 1;
+    const pct = (mj / total) * 100;
+    const outLinks = (model.links || []).filter((l) => l.source === nodeId);
+    const useful = outLinks.filter((l) => !l.isLoss).reduce((s, l) => s + toNum(l.value), 0);
+    const losses = outLinks.filter((l) => l.isLoss).reduce((s, l) => s + toNum(l.value), 0);
+    const elecRow = (DATA.energyMatrix || []).find((r) => r.id === 'electricity');
+    const gasRow = (DATA.energyMatrix || []).find((r) => r.id === 'naturalGas');
+    const costPerMJ = procId === 'tratamiento_termico'
+      ? (gasRow && gasRow.energyMJ ? gasRow.costCOP / gasRow.energyMJ : 58)
+      : (elecRow && elecRow.energyMJ ? elecRow.costCOP / elecRow.energyMJ : 189);
+    return { nodeId, mj, pct, useful, losses, costPerMJ };
+  };
+
+  const capFirst = (s) => {
+    const str = String(s || '');
+    return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
+  };
+
+  const setSankeyHighlight = (nodeId, label, opts = {}) => {
+    STATE.sankeyHighlight = nodeId || null;
+    renderSankey();
+    const inspector = document.getElementById('sankey-inspector');
+    if (inspector) {
+      if (!nodeId) {
+        inspector.innerHTML = `
+          <span class="mono inspector-tag">INSPECTOR DE FLUJO</span>
+          <p class="inspector-text">Pasa el cursor o haz clic sobre cualquier banda del diagrama para inspeccionar su caudal energético, equivalencia eléctrica y diagnóstico de ingeniería.</p>
+        `;
+      } else {
+        const m = getProcessMetrics(STATE.activeProcessId);
+        inspector.innerHTML = `
+          <span class="mono inspector-tag">🎯 PROCESO RESALTADO</span>
+          <p class="inspector-text"><strong>${esc(label || nodeId)}</strong> · <span class="mono">${fmtNum(m.mj)} MJ/mes</span> (<span class="mono">${fmtPct(m.pct, 1)}</span>) · Útil <span class="mono">${fmtNum(m.useful)} MJ</span> · Pérdidas <span class="mono">${fmtNum(m.losses)} MJ</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-sankey-hl" style="margin-left:0.5rem">Quitar resaltado</button>
+          </p>
+        `;
+        document.getElementById('btn-clear-sankey-hl')?.addEventListener('click', () => setSankeyHighlight(null));
+      }
+    }
+    if (nodeId && opts.scroll !== false) {
+      document.getElementById('sankey-diagram-stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const openProcessDrawer = (procId) => {
+    const proc = (DATA.caseStudy.processes || []).find((p) => p.id === procId)
+      || (DATA.caseStudy.processes || [])[0];
+    if (!proc) return;
+    const profile = PROCESS_PROFILES[proc.id] || PROCESS_PROFILES.corte_prensado;
+    const m = getProcessMetrics(proc.id);
+    const isUse = m.pct >= 10;
+    const useLabel = isUse ? `USE · ${fmtPct(m.pct, 1)} del balance` : `No USE · ${fmtPct(m.pct, 1)} del balance`;
+    const totalSavingPct = profile.opportunities.reduce((s, o) => s + o.pct, 0);
+
+    STATE.activeProcessId = proc.id;
+
+    const backdrop = document.getElementById('process-drawer-backdrop');
+    const head = document.getElementById('process-drawer-header');
+    const body = document.getElementById('process-drawer-body');
+    const foot = document.getElementById('process-drawer-footer');
+    if (!backdrop || !head || !body || !foot) return;
+
+    head.innerHTML = `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.6rem">
+        <div>
+          <span class="term-section-label">Ficha energética del proceso</span>
+          <h3 id="process-drawer-title" style="margin:0;font-family:var(--font-display);font-size:1.15rem;line-height:1.25">
+            <span aria-hidden="true">${profile.icon}</span> ${esc(proc.name)}
+          </h3>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.45rem">
+            <span class="pill ${/gas/i.test(proc.mainEnergy) ? 'pill-amber' : 'pill-cobalt'}">${esc(proc.mainEnergy)}</span>
+            <span class="pill ${isUse ? 'pill-crimson' : 'pill-neutral'} mono">${esc(useLabel)}</span>
+          </div>
+        </div>
+        <button type="button" class="btn-icon-close" id="btn-close-process-drawer" aria-label="Cerrar ficha del proceso">×</button>
+      </div>
+    `;
+
+    body.innerHTML = `
+      <div class="proc-stat-grid">
+        <div class="proc-stat">
+          <span class="proc-stat-k">Consumo</span>
+          <span class="proc-stat-v mono">${fmtNum(m.mj)} <small>MJ/mes</small></span>
+        </div>
+        <div class="proc-stat">
+          <span class="proc-stat-k">Participación</span>
+          <span class="proc-stat-v mono text-cobalt">${fmtPct(m.pct, 1)}</span>
+        </div>
+        <div class="proc-stat">
+          <span class="proc-stat-k">Energía útil</span>
+          <span class="proc-stat-v mono text-emerald">${fmtNum(m.useful)} <small>MJ</small></span>
+        </div>
+        <div class="proc-stat">
+          <span class="proc-stat-k">Pérdidas</span>
+          <span class="proc-stat-v mono text-crimson">${fmtNum(m.losses)} <small>MJ</small></span>
+        </div>
+      </div>
+
+      <div class="drawer-block">
+        <span class="term-section-label">Variables relevantes a controlar</span>
+        <ul class="proc-list">${profile.variables.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
+      </div>
+
+      <div class="drawer-block">
+        <span class="term-section-label">Ineficiencias detectadas</span>
+        <ul class="proc-list proc-list-warn">${proc.keyIssues.map((k) => `<li>${esc(capFirst(k))}</li>`).join('')}</ul>
+      </div>
+
+      <div class="drawer-block drawer-block-highlight">
+        <span class="term-section-label">Oportunidades y ahorro estimado</span>
+        <div class="proc-opp-list">
+          ${profile.opportunities.map((o) => {
+            const saveMJ = m.mj * (o.pct / 100);
+            const saveCOP = saveMJ * m.costPerMJ;
+            return `
+              <div class="proc-opp">
+                <div class="proc-opp-main">
+                  <span class="proc-opp-name">${esc(o.name)}</span>
+                  <span class="proc-opp-tag mono">-${o.pct}%</span>
+                </div>
+                <div class="proc-opp-sub mono">${fmtNum(saveMJ)} MJ/mes · ${fmtCOP(saveCOP, true)}/mes</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="proc-opp-total mono">
+          Potencial agregado: ${fmtPct(totalSavingPct, 0)} del proceso ≈ ${fmtNum(m.mj * (totalSavingPct / 100))} MJ/mes
+        </div>
+      </div>
+    `;
+
+    foot.innerHTML = `
+      <button type="button" class="btn btn-sm btn-primary" id="btn-process-highlight">
+        🎯 Resaltar en Sankey
+      </button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btn-process-terms">
+        Ver términos ISO →
+      </button>
+    `;
+
+    backdrop.classList.remove('is-hidden');
+    backdrop.setAttribute('aria-hidden', 'false');
+    syncOverlayLock();
+
+    document.getElementById('btn-close-process-drawer')?.addEventListener('click', closeProcessDrawer);
+    document.getElementById('btn-process-highlight')?.addEventListener('click', () => {
+      setSankeyHighlight(m.nodeId, proc.name);
+      closeProcessDrawer();
+    });
+    document.getElementById('btn-process-terms')?.addEventListener('click', () => {
+      closeProcessDrawer();
+      jumpToTermsForProcess(proc.name);
+    });
+
+    // Resaltado automático del flujo correspondiente (sin desplazar la página bajo el panel)
+    setSankeyHighlight(m.nodeId, proc.name, { scroll: false });
+  };
+
+  const closeProcessDrawer = () => {
+    const backdrop = document.getElementById('process-drawer-backdrop');
+    if (!backdrop) return;
+    backdrop.classList.add('is-hidden');
+    backdrop.setAttribute('aria-hidden', 'true');
+    STATE.activeProcessId = null;
+    syncOverlayLock();
+  };
+
+  const syncOverlayLock = () => {
+    const ids = ['term-drawer-backdrop', 'process-drawer-backdrop', 'shortcuts-modal-backdrop'];
+    const anyOpen = ids.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('is-hidden');
+    });
+    document.body.classList.toggle('has-overlay', anyOpen);
+  };
+
+  const bindProcessDrawerBackdrop = () => {
+    document.getElementById('process-drawer-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'process-drawer-backdrop') closeProcessDrawer();
+    });
+  };
+
+  const jumpToTermsForProcess = (procName) => {
+    switchView('vista-2', true);
+    const sel = document.getElementById('filter-term-process');
+    if (sel) {
+      const token = procName.toLowerCase().split(' ')[0];
+      const match = Array.from(sel.options).find(
+        (o) => o.value !== 'all' && (o.value.toLowerCase().includes(token) || procName.toLowerCase().includes(o.value.toLowerCase().split('_')[0]))
+      );
+      if (match) {
+        sel.value = match.value;
+        STATE.termProcess = match.value;
+      } else {
+        STATE.termSearch = procName.split(' ')[0];
+        const searchInput = document.getElementById('terms-search');
+        if (searchInput) searchInput.value = STATE.termSearch;
+      }
+      renderTermsExplorer();
+      showToast(`Filtrando términos vinculados a: ${procName}`);
+    }
+  };
+
   const renderProcessesGrid = () => {
     const el = document.getElementById('processes-grid');
     if (!el) return;
     const procIcons = ['🔧', '🤖', '🔥', '💨', '📦'];
 
     el.innerHTML = DATA.caseStudy.processes.map((proc, idx) => `
-      <button type="button" class="process-card" data-jump-process="${esc(proc.name)}">
+      <button type="button" class="process-card" data-open-process="${esc(proc.id)}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem">
           <span class="process-icon-badge">${procIcons[idx % procIcons.length]}</span>
           <span class="pill ${/gas/i.test(proc.mainEnergy) ? 'pill-amber' : 'pill-cobalt'}">${/gas/i.test(proc.mainEnergy) ? '🔥 Gas+Eléc' : '⚡ Eléctrico'}</span>
@@ -1755,34 +2027,15 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         <div class="process-issue-tags">
           ${proc.keyIssues.slice(0, 3).map((iss) => `<div class="issue-micro">${esc(iss)}</div>`).join('')}
         </div>
-        <div class="process-foot">Términos ISO →</div>
+        <div class="process-foot">Ver ficha energética →</div>
       </button>
     `).join('');
 
-    el.querySelectorAll('[data-jump-process]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const procName = btn.dataset.jumpProcess;
-        switchView('vista-2', true);
-        const sel = document.getElementById('filter-term-process');
-        if (sel) {
-          const token = procName.toLowerCase().split(' ')[0];
-          const match = Array.from(sel.options).find(
-            (o) => o.value !== 'all' && (o.value.toLowerCase().includes(token) || procName.toLowerCase().includes(o.value.toLowerCase().split('_')[0]))
-          );
-          if (match) {
-            sel.value = match.value;
-            STATE.termProcess = match.value;
-          } else {
-            STATE.termSearch = procName.split(' ')[0];
-            const searchInput = document.getElementById('terms-search');
-            if (searchInput) searchInput.value = STATE.termSearch;
-          }
-          renderTermsExplorer();
-          showToast(`Filtrando términos vinculados a: ${procName}`);
-        }
-      });
+    el.querySelectorAll('[data-open-process]').forEach((btn) => {
+      btn.addEventListener('click', () => openProcessDrawer(btn.dataset.openProcess));
     });
   };
+
 
   const buildDonutSvg = (slices, centerTop, centerBottom) => {
     const r = 60;
@@ -1977,6 +2230,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         (STATE.sankeyFilter === 'gas' && lk.carrier === 'gas') ||
         (STATE.sankeyFilter === 'losses' && lk.isLoss);
 
+      const hl = STATE.sankeyHighlight;
+      const connected = !hl || lk.source === hl || lk.target === hl;
+
       return {
         ...lk,
         idx,
@@ -1985,7 +2241,11 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         strokeColor,
         srcLabel: src.label,
         tgtLabel: tgt.label,
-        opacity: matches ? (lk.isLoss ? 0.56 : 0.44) : 0.08
+        opacity: matches
+          ? (hl
+              ? (connected ? (lk.isLoss ? 0.82 : 0.7) : 0.05)
+              : (lk.isLoss ? 0.56 : 0.44))
+          : 0.08
       };
     }).filter(Boolean);
 
@@ -2014,8 +2274,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             const pct = ((n.value / Math.max(1, model.totalMJ)) * 100).toFixed(1);
             const shortLbl = n.label.length > 34 ? `${n.label.slice(0, 32)}…` : n.label;
             return `
-              <g class="sankey-node" data-node-id="${esc(n.id)}">
-                <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="3" fill="${n.color}" />
+              <g class="sankey-node ${STATE.sankeyHighlight === n.id ? 'is-highlighted' : ''}" data-node-id="${esc(n.id)}">
+                <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="3" fill="${n.color}" stroke="${STATE.sankeyHighlight === n.id ? '#f8fafc' : 'transparent'}" stroke-width="2" />
                 <text x="${lx}" y="${n.y + Math.min(n.h / 2 - 1, 13)}" text-anchor="start" fill="var(--text-primary)" font-family="var(--font-sans)" font-size="10.8" font-weight="700">${esc(shortLbl)}</text>
                 <text x="${lx}" y="${n.y + Math.min(n.h / 2 + 12, 26)}" text-anchor="start" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.6">${fmtNum(n.value)} MJ (${pct}%)</text>
               </g>
@@ -2398,6 +2658,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     backdrop.classList.remove('is-hidden');
     backdrop.setAttribute('aria-hidden', 'false');
     body.scrollTop = 0;
+    syncOverlayLock();
 
     document.getElementById('btn-close-term-drawer')?.addEventListener('click', closeTermDrawer);
     document.getElementById('btn-drawer-jump-paired')?.addEventListener('click', () => {
@@ -2424,6 +2685,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       backdrop.classList.add('is-hidden');
       backdrop.setAttribute('aria-hidden', 'true');
     }
+    syncOverlayLock();
   };
 
   const bindTermDrawerBackdrop = () => {
@@ -3962,6 +4224,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     initHeaderActions();
     initKeyboardShortcuts();
     bindTourControls();
+    bindProcessDrawerBackdrop();
 
     // Compute initial models from default caseParams before rendering
     recomputeGapMetrics();
