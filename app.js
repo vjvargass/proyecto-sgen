@@ -1944,8 +1944,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       <button type="button" class="btn btn-sm btn-primary" id="btn-process-highlight">
         🎯 Resaltar en Sankey
       </button>
-      <button type="button" class="btn btn-sm btn-ghost" id="btn-process-terms">
-        Ver términos ISO →
+      <button type="button" class="btn btn-sm btn-ghost" id="btn-close-process-drawer-foot">
+        Cerrar
       </button>
     `;
 
@@ -1954,13 +1954,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     syncOverlayLock();
 
     document.getElementById('btn-close-process-drawer')?.addEventListener('click', closeProcessDrawer);
+    document.getElementById('btn-close-process-drawer-foot')?.addEventListener('click', closeProcessDrawer);
     document.getElementById('btn-process-highlight')?.addEventListener('click', () => {
       setSankeyHighlight(m.nodeId, proc.name);
       closeProcessDrawer();
-    });
-    document.getElementById('btn-process-terms')?.addEventListener('click', () => {
-      closeProcessDrawer();
-      jumpToTermsForProcess(proc.name);
     });
 
     // Resaltado automático del flujo correspondiente (sin desplazar la página bajo el panel)
@@ -1989,27 +1986,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     document.getElementById('process-drawer-backdrop')?.addEventListener('click', (e) => {
       if (e.target.id === 'process-drawer-backdrop') closeProcessDrawer();
     });
-  };
-
-  const jumpToTermsForProcess = (procName) => {
-    switchView('vista-2', true);
-    const sel = document.getElementById('filter-term-process');
-    if (sel) {
-      const token = procName.toLowerCase().split(' ')[0];
-      const match = Array.from(sel.options).find(
-        (o) => o.value !== 'all' && (o.value.toLowerCase().includes(token) || procName.toLowerCase().includes(o.value.toLowerCase().split('_')[0]))
-      );
-      if (match) {
-        sel.value = match.value;
-        STATE.termProcess = match.value;
-      } else {
-        STATE.termSearch = procName.split(' ')[0];
-        const searchInput = document.getElementById('terms-search');
-        if (searchInput) searchInput.value = STATE.termSearch;
-      }
-      renderTermsExplorer();
-      showToast(`Filtrando términos vinculados a: ${procName}`);
-    }
   };
 
   const renderProcessesGrid = () => {
