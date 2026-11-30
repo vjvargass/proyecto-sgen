@@ -2301,17 +2301,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       });
       pathEl.addEventListener('click', () => {
         if (!inspector) return;
+        const pctCompact = `${fmtNum(pctNum, 1)}%`;
         inspector.innerHTML = `
           <span class="mono inspector-tag">${lk.isLoss ? '⚠️ PÉRDIDA' : '⚡ FLUJO ÚTIL'}</span>
-          <p class="inspector-text">
-            <strong>${esc(lk.srcLabel)} → ${esc(lk.tgtLabel)}:</strong>
-            <span class="mono">${fmtNum(lk.value)} MJ/mes</span>
-          </p>
-          <div class="inspector-eq mono">
-            <span>${eqPct}</span>
-            <span>${eqKwh}</span>
-          </div>
-          <p class="inspector-note">${esc(lk.note)}</p>
+          <p class="inspector-text"><strong>${esc(lk.srcLabel)} → ${esc(lk.tgtLabel)}:</strong> <span class="mono">${fmtNum(lk.value)} MJ/mes</span> (<span class="mono">${pctCompact}</span> · <span class="mono">${fmtNum(kwhEq)} kWh-eq</span>) · ${esc(lk.note)}</p>
         `;
       });
     });
