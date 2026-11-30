@@ -1144,17 +1144,35 @@ select:focus-visible {
 
 .live-metric-formula {
   display: block;
-  margin-top: 0.1rem;
-  padding-top: 0.3rem;
+  margin-top: 0.15rem;
+  padding-top: 0.32rem;
   border-top: 1px dashed var(--border-hairline);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-primary);
   letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.live-metric-equation {
+  display: block;
+  margin-top: 0.14rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.live-metric-formula sub,
+.live-metric-equation sub,
+.live-metric-coeffs sub {
+  font-size: 0.72em;
+  line-height: 0;
 }
 
 .live-metric-coeffs {

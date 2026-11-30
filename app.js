@@ -1496,10 +1496,11 @@
         icon: '🔋',
         label: 'Energía Total',
         value: `<span class="live-metric-v text-cobalt">${fmtNum(cs.totalMonthlyEnergyMJ)} <small>MJ/mes</small></span>`,
-        formula: 'Etotal = Σ (Cᵢ × fᵢ)',
+        formula: 'E<sub>total</sub> = Σ (C<sub>i</sub> × f<sub>i</sub>)',
+        equation: `(${fmtNum(eQty)} kWh × ${fmtNum(factE, 2)}) + (${fmtNum(gQty)} m³ × ${fmtNum(factG, 2)}) = ${fmtNum(cs.totalMonthlyEnergyMJ)} MJ`,
         coeffs: [
-          { sym: 'Cᵢ', desc: 'consumo del portador i' },
-          { sym: 'fᵢ', desc: 'factor de conversión a MJ' }
+          { sym: 'C<sub>i</sub>', desc: 'consumo del portador i' },
+          { sym: 'f<sub>i</sub>', desc: 'factor de conversión a MJ' }
         ],
         tip: `Suma de todos los portadores energéticos convertidos a una unidad común (MJ).
 
@@ -1513,9 +1514,10 @@ Factores de conversión: 1 kWh = 3,6 MJ · 1 m³ de gas natural = 37,26 MJ.`
         icon: '🔄',
         label: 'Equivalencia',
         value: `<span class="live-metric-v">${fmtNum(cs.totalMonthlyEnergyKwhEq)} <small>kWh-eq</small></span>`,
-        formula: 'Eeq = Etotal ÷ 3,6',
+        formula: 'E<sub>eq</sub> = E<sub>total</sub> ÷ 3,6',
+        equation: `${fmtNum(cs.totalMonthlyEnergyMJ)} MJ ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq`,
         coeffs: [
-          { sym: 'Etotal', desc: 'energía total en MJ' },
+          { sym: 'E<sub>total</sub>', desc: 'energía total en MJ' },
           { sym: '3,6', desc: 'MJ que equivale a 1 kWh' }
         ],
         tip: `Expresa la energía total en kilovatios-hora equivalentes para comparar portadores con una misma base eléctrica.
@@ -1529,10 +1531,11 @@ Equivalencia termodinámica: 1 kWh = 3,6 MJ.`
         icon: '💰',
         label: 'Costo Mensual',
         value: `<span class="live-metric-v text-amber">${fmtCOP(cs.totalMonthlyCostCOP, true)}</span>`,
-        formula: 'C = Σ (Cᵢ × tarifaᵢ)',
+        formula: 'C = Σ (C<sub>i</sub> × tarifa<sub>i</sub>)',
+        equation: `(${fmtNum(eQty)} kWh × $${fmtNum(eTar)}) + (${fmtNum(gQty)} m³ × $${fmtNum(gTar)}) = ${fmtCOP(cs.totalMonthlyCostCOP, true)}`,
         coeffs: [
-          { sym: 'Cᵢ', desc: 'consumo del portador i' },
-          { sym: 'tarifaᵢ', desc: 'precio unitario del portador i' }
+          { sym: 'C<sub>i</sub>', desc: 'consumo del portador i' },
+          { sym: 'tarifa<sub>i</sub>', desc: 'precio unitario del portador i' }
         ],
         tip: `Facturación energética mensual sumando cada portador por su tarifa.
 
@@ -1546,9 +1549,10 @@ Las tarifas se pueden ajustar en los controles del configurador.`
         icon: '📐',
         label: 'Intensidad Área',
         value: `<span class="live-metric-v text-emerald">${fmtNum(intensity, 1)} <small>kWh-eq/m²</small></span>`,
-        formula: 'I = Eeq ÷ Área',
+        formula: 'I = E<sub>eq</sub> ÷ Área',
+        equation: `${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq ÷ ${fmtNum(cs.areaM2)} m² = ${fmtNum(intensity, 1)} kWh-eq/m²`,
         coeffs: [
-          { sym: 'Eeq', desc: 'energía equivalente en kWh-eq' },
+          { sym: 'E<sub>eq</sub>', desc: 'energía equivalente en kWh-eq' },
           { sym: 'Área', desc: 'superficie construida en m²' }
         ],
         tip: `Densidad energética por metro cuadrado construido.
@@ -1562,11 +1566,12 @@ Permite comparar la demanda energética entre plantas de similar actividad.`
         icon: '🌍',
         label: 'Huella de Carbono',
         value: `<span class="live-metric-v text-crimson">${fmtNum(totalCO2, 2)} <small>tCO₂e/mes</small></span>`,
-        formula: 'HC = Σ (Cᵢ × FEᵢ) ÷ 1000',
+        formula: 'HC = Σ (C<sub>i</sub> × FE<sub>i</sub>) ÷ 1.000',
+        equation: `(${fmtNum((elec ? elec.co2TonsMonth * 1000 : 0))} + ${fmtNum((gas ? gas.co2TonsMonth * 1000 : 0))}) kg ÷ 1.000 = ${fmtNum(totalCO2, 2)} t`,
         coeffs: [
-          { sym: 'Cᵢ', desc: 'consumo del portador i' },
-          { sym: 'FEᵢ', desc: 'factor de emisión del portador i' },
-          { sym: '÷1000', desc: 'conversión de kg a toneladas' }
+          { sym: 'C<sub>i</sub>', desc: 'consumo del portador i' },
+          { sym: 'FE<sub>i</sub>', desc: 'factor de emisión del portador i' },
+          { sym: '1.000', desc: 'kg que equivalen a 1 tonelada' }
         ],
         tip: `Emisiones equivalentes de CO₂ asociadas al consumo energético mensual.
 
@@ -1580,9 +1585,10 @@ Factor de emisión de la electricidad: 0,164 kgCO₂/kWh · Factor de emisión d
         icon: '👤',
         label: 'Energía por Empleado',
         value: `<span class="live-metric-v text-violet">${fmtNum(perEmp, 0)} <small>kWh-eq/emp</small></span>`,
-        formula: 'Eemp = Eeq ÷ N',
+        formula: 'E<sub>emp</sub> = E<sub>eq</sub> ÷ N',
+        equation: `${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq ÷ ${fmtNum(cs.employees)} emp = ${fmtNum(perEmp, 0)} kWh-eq/emp`,
         coeffs: [
-          { sym: 'Eeq', desc: 'energía equivalente en kWh-eq' },
+          { sym: 'E<sub>eq</sub>', desc: 'energía equivalente en kWh-eq' },
           { sym: 'N', desc: 'número de empleados' }
         ],
         tip: `Intensidad energética por trabajador.
@@ -1601,9 +1607,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           <button type="button" class="info-badge" data-info-title="${esc(c.label)}" data-info-tip="${esc(c.tip)}" aria-label="Fórmula y detalle de ${esc(c.label)}">ⓘ</button>
         </div>
         ${c.value}
-        <code class="live-metric-formula">${esc(c.formula)}</code>
+        <div class="live-metric-formula">${c.formula}</div>
+        ${c.equation ? `<div class="live-metric-equation">${c.equation}</div>` : ''}
         <ul class="live-metric-coeffs">
-          ${c.coeffs.map((k) => `<li><b>${esc(k.sym)}</b> = ${esc(k.desc)}</li>`).join('')}
+          ${c.coeffs.map((k) => `<li><b>${k.sym}</b> = ${esc(k.desc)}</li>`).join('')}
         </ul>
       </div>
     `).join('');
@@ -1929,13 +1936,13 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
                   <span class="proc-opp-name">${esc(o.name)}</span>
                   <span class="proc-opp-tag mono">-${o.pct}%</span>
                 </div>
-                <div class="proc-opp-sub mono">${fmtNum(saveMJ)} MJ/mes · ${fmtCOP(saveCOP, true)}/mes</div>
+                <div class="proc-opp-sub mono">${o.pct}% × ${fmtNum(m.mj)} MJ = ${fmtNum(saveMJ)} MJ/mes · ${fmtCOP(saveCOP, true)}/mes</div>
               </div>
             `;
           }).join('')}
         </div>
         <div class="proc-opp-total mono">
-          Potencial agregado: ${fmtPct(totalSavingPct, 0)} del proceso ≈ ${fmtNum(m.mj * (totalSavingPct / 100))} MJ/mes
+          Potencial agregado: ${fmtPct(totalSavingPct, 0)} × ${fmtNum(m.mj)} MJ/mes = ${fmtNum(m.mj * (totalSavingPct / 100))} MJ/mes
         </div>
       </div>
     `;
