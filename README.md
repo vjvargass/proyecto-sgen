@@ -1,104 +1,112 @@
-# Plataforma Interactiva SGEn — Simulador del Caso de Estudio ISO 50001:2018 e ISO 50002:2014
+# Plataforma Interactiva SGEn
 
-Aplicación web educativa e interactiva para el **Curso de Sistemas de Gestión de la Energía (SGEn)**. Permite **configurar y simular** el caso de una planta manufacturera de componentes metálicos automotrices en Colombia, generar escenarios aleatorios, analizar el balance energético-productivo y diagnosticar la madurez del SGEn frente a **NTC-ISO 50001:2019 (ISO 50001:2018)** e **INTE-ISO 50002:2018 (ISO 50002:2014)**.
+## ¿De qué trata este proyecto?
 
-> **Objetivo pedagógico:** Que cada estudiante pueda experimentar con los datos, visualizar en tiempo real cómo se comporta el sistema bajo distintos escenarios industriales (tamaño, turnos, tarifas, consumo) y entender las herramientas de gestión energética sin necesidad de leer largos textos normativos.
+Esta es una **aplicación web educativa** creada para una actividad del curso de **Gestión de la Energía** (Doctorado en Automática, Universidad de Pamplona). Su propósito es sencillo: **explicar, de forma visual y comprensible, cómo se implementa un Sistema de Gestión de la Energía (SGEn)** siguiendo las normas **ISO 50001:2018** e **ISO 50002:2014**.
+
+En lugar de leer únicamente los documentos normativos —que suelen ser extensos y técnicos—, la aplicación te invita a **explorar un caso realista**: una planta manufacturera que fabrica componentes metálicos para el sector automotriz. A partir de ese caso vas viendo, paso a paso, cómo se analiza la energía de una empresa, cómo se detectan sus debilidades y cómo se proponen mejoras.
+
+> En pocas palabras: es una guía interactiva que transforma un ejercicio académico (analizar definiciones, hacer un diagnóstico y plantear un plan de mejora) en una experiencia que se puede **tocar, recorrer y practicar**.
 
 ---
 
-## Inicio Rápido
+## ¿Por qué existe esta aplicación?
 
-### Ejecución local
-No requiere instalación ni compilación. Solo abre `index.html` en tu navegador o ejecuta:
+La Guía de Trabajo pedía tres cosas: (1) aplicar los requisitos de ISO 50001 a un caso simulado, (2) interpretar las definiciones clave de ambas normas y (3) construir un checklist de brechas con su plan de acción. Hacerlo solo con texto resultaría pesado y difícil de seguir.
+
+Por eso la aplicación se apoya en tres ideas:
+
+- **Humanizar el contenido.** Todos los textos están redactados con lenguaje claro y directo, explicando cada concepto "con nuestras propias palabras", sin jerga ni referencias que distraigan.
+- **Ver los números, no solo leerlos.** Cada dato de la planta (kWh, metros cúbicos de gas, megajulios, costos) tiene su esquema, su gráfico y, sobre todo, su **fórmula explicada** para entender de dónde sale.
+- **Permitir practicar.** Después de estudiar el caso original, el estudiante puede generar escenarios aleatorios y hacer su propio diagnóstico, comprobando si lo entendió.
+
+---
+
+## ¿Qué encuentras en cada pestaña?
+
+La aplicación está organizada en cinco pestañas que siguen, en orden, la lógica de la Guía de Trabajo.
+
+### 1 · Caso Original
+Aquí se presenta la empresa del caso: **60 empleados, 3.000 m², dos turnos (día y noche) de 6 días a la semana**, que consumen **38.000 kWh de electricidad** y **2.500 m³ de gas natural** al mes, además de aire comprimido que generan internamente.
+
+- Verás su **ficha técnica** y las **7 condiciones de partida** (por ejemplo: no hay política energética, no se identifican los usos significativos, solo se archivan facturas mensuales).
+- Un **esquema interactivo de procesos** donde, al hacer clic en cualquier proceso (corte y prensado, soldadura, tratamiento térmico, ensamble o aire comprimido), se abre una ficha con su **detalle energético**, incluidas las **fórmulas y operaciones** que explican de dónde salen los números.
+- La comparación entre **energía física** (cuánto se consume) y **costo** (cuánto se paga), y un **diagrama Sankey** que muestra cómo fluye la energía y dónde se pierde.
+
+### 2 · Definiciones Clave (Actividad 1)
+Se analizan los **55 términos** de las dos normas (41 de ISO 50001 y 14 de ISO 50002), agrupados en cinco conjuntos: *organización, sistema de gestión, requisitos, desempeño y energía*.
+
+Para cada término encontrarás, de forma clara:
+1. Una **definición con nuestras propias palabras**.
+2. Su **aplicación al caso** de la planta.
+3. La **relación o comparación** entre ISO 50001 e ISO 50002.
+4. Una **pregunta de análisis** para discutir en clase.
+
+Además hay un **mapa conceptual interactivo** que conecta la gestión continua de la energía (ISO 50001), el ciclo PHVA y la auditoría energética (ISO 50002).
+
+### 3 · Checklist de Brechas (Actividad 2 — Parte A)
+Es el **diagnóstico de la planta**: qué tan lejos está de cumplir los requisitos de ISO 50001.
+
+- Un **resumen** con el resultado general (inicialmente, un cumplimiento de solo el **5,6 %**).
+- Un **radar y barras de madurez** por capítulo (del 4 al 10) y por fase del ciclo PHVA.
+- La **tabla completa de las 27 cláusulas**, con el requisito redactado por el grupo, el nivel de aplicación (*Sí / Parcial / No*), el cumplimiento, la justificación, la acción propuesta y su relación con ISO 50002.
+- Puedes **hacer clic en el estado** de cada cláusula para simular avances y ver cómo cambia el diagnóstico, y **exportar la tabla a CSV**.
+
+### 4 · Plan de Mejora (Actividad 2 — Parte B)
+Presenta las **3 brechas principales** que explican por qué la planta gasta de más:
+
+1. Falta una revisión energética y no se conocen los usos significativos de energía.
+2. Los registros de consumo son mensuales y generales, sin medición por proceso, línea base ni indicadores.
+3. Falta política energética, capacitación del personal en los dos turnos y control operativo.
+
+Cada brecha incluye su **hallazgo**, la **acción recomendada**, su **justificación** y un **plan de actividades paso a paso** con responsables, plazos y forma de verificación.
+
+### 5 · Casos de Práctica (Generador Aleatorio)
+La parte pensada para **practicar**. Después de estudiar el caso original, esta pestaña genera **escenarios aleatorios** basados en la misma planta (cambian los consumos, los empleados, el área, los turnos y el peso de la energía en los costos), **sin alterar el caso original**.
+
+Cada escenario nuevo te muestra:
+- La **ficha del caso generado**.
+- La **distribución del consumo por procesos**, con la identificación de los usos significativos (regla 80/20).
+- Un **taller de tres retos** de autoevaluación: identificar los USE, elegir el indicador más apropiado y proponer la primera acción de mejora, con retroalimentación inmediata.
+
+---
+
+## Recorrido guiado y exportación a PDF
+
+- **Tour guiado:** la cabecera tiene un botón **🎓 Tour Completo** que recorre las 5 pestañas explicando el contexto y el trasfondo de cada actividad, y cada pestaña tiene su botón **🧭 Guía de esta Pestaña** para entender solo lo esencial de esa sección.
+- **Botón PDF:** genera un **reporte imprimible** en A4 con el Caso Original, el Checklist de Brechas, el Plan de Mejora y el Caso de Práctica, respetando márgenes y tamaños.
+
+---
+
+## Cómo ejecutarla
+
+No necesita instalación ni compilación. Solo abre `index.html` en tu navegador, o levanta un servidor local:
 
 ```bash
 python3 -m http.server 8080
-# Abre http://localhost:8080
+# Luego abre http://localhost:8080
 ```
-
-### Publicación gratuita en GitHub Pages
-```bash
-git init && git add . && git commit -m "Plataforma SGEn ISO 50001 / ISO 50002"
-git branch -M main
-git remote add origin https://github.com/<TU_USUARIO>/<REPO>.git
-git push -u origin main
-```
-En GitHub: **Settings → Pages → Deploy from a branch → `main` / `/ (root)` → Save**. En ~1 minuto estará en línea.
 
 ---
 
-## Contenido y Funcionalidades
+## Tecnología y archivos
 
-### Vista 01 — Caso de Estudio y Balance Energético-Productivo
-- **Hero ilustrado** con la planta industrial y sus flujos energéticos.
-- **Configurador interactivo del caso:** 8 deslizadores (electricidad, gas natural, empleados, área, turnos, tarifas y peso en el OPEX), 3 escenarios predefinidos y **generación aleatoria** (`🎲 Generar Caso Aleatorio`) con semilla reproducible.
-- **Propagación dinámica en tiempo real:** la matriz energética dual (`MJ` vs. `COP`), el **Digrama de Sankey**, el censo de cargas, las líneas de base y los KPIs se recalculan automáticamente.
-- Ilustraciones de procesos y equipos clave.
-
-### Vista 02 — Definiciones Clave (ISO 50001 vs. ISO 50002)
-- **55 términos normativos** (41 de ISO 50001 + 14 de ISO 50002) en tarjetas visuales ultra-compactas con ícono, código, concepto corto y referencia oficial.
-- **Panel lateral deslizante** con análisis profundo: definición normativa referenciada, reescritura propia, aplicación al caso, comparación bilateral y pregunta de discusión.
-- **Mapa conceptual interactivo** de la familia ISO 50000.
-
-### Vista 03 — Laboratorio Cuantitativo SGEn
-- **Pareto 80/20** para la identificación de los Usos Significativos de la Energía (USE).
-- **Simulador de Línea de Base Energética (`E = m·P + E₀`), Línea Meta, `IB100` y `CUSUM`** para electricidad y gas natural.
-- Generador de datos históricos aleatorios (**Monte Carlo ±10–18%**).
-
-### Vista 04 — Checklist de Brechas Interactivo
-- **27 cláusulas** de ISO 50001 (4.1–10.2) cruzadas con ISO 50002.
-- **Radar de madurez** y barras por capítulo dentro del ciclo PHVA.
-- **Re-evaluación en vivo:** clic en cualquier cláusula para alternar `Sí / Parcial / No` y observar instantáneamente cómo cambian los KPIs, el radar y el índice global.
-- Exportación del checklist a CSV.
-
-### Vista 05 — Top 3 Brechas, Planes de Acción y Viabilidad UPME
-- **3 brechas prioritarias** con diagnóstico, justificación técnica e impacto financiero/energético.
-- **Planes de acción en timeline visual de 5 pasos** (responsable, plazo, presupuesto, verificación e IDEn).
-- **Calculadora interactiva de fugas de aire comprimido**.
-- **Incentivos tributarios** Ley 1715 / Resolución UPME 463 de 2018.
-
-### Vista 06 — Manual de Usuario Interactivo y Glosario Visual
-- **Tour guiado** paso a paso por toda la plataforma.
-- Guía visual de 6 módulos.
-- **Glosario visual** con los 10 conceptos centrales del SGEn.
-- Acceso al informe académico completo.
-
----
-
-## Archivos del Proyecto
+La aplicación es **100 % HTML, CSS y JavaScript puro** (sin dependencias ni compilación). Su contenido está separado de la lógica para que sea fácil de revisar y mantener:
 
 ```
-proyecto-sgen-iso50001-50002/
-├── index.html                          # Interfaz principal de 6 vistas
-├── styles.css                          # Sistema de diseño (tema oscuro / papel claro, responsive, impresión)
-├── app.js                              # Lógica interactiva, simuladores, gráficos SVG, tour
+Proyecto SGEn/
+├── index.html                       # Estructura de las 5 pestañas y los paneles
+├── styles.css                       # Diseño visual (tema oscuro/claro, responsive, impresión)
+├── app.js                           # Lógica, gráficos SVG, tour y generador aleatorio
 ├── data/
-│   ├── terms-data.js                   # 55 términos normativos (ISO 50001 + ISO 50002)
-│   └── gaps-and-engineering-data.js    # 27 cláusulas de brechas, 3 brechas críticas, modelos de ingeniería, presets y manual
-├── assets/img/
-│   ├── hero-plant.jpg                  # Ilustración principal de la planta
-│   ├── plant-processes.jpg             # Layout isométrico de procesos
-│   ├── equipment-grid.jpg              # Equipos industriales clave
-│   └── pdca-cycle.jpg                  # Ciclo PHVA / PDCA
-├── docs/
-│   ├── INFORME_COMPLETO_ACTIVIDADES_1_Y_2.md  # Informe académico completo
-│   └── MANUAL_DE_USUARIO.md            # Manual de usuario en Markdown
-└── README.md                           # Esta portada
+│   ├── terms-data.js                # Los 55 términos normativos y el mapa conceptual
+│   └── gaps-and-engineering-data.js # Checklist de brechas, plan de mejora y modelos
+├── assets/img/                      # Ilustraciones de la planta y los procesos
+└── docs/                            # Documentos complementarios (informe y manual)
 ```
 
 ---
 
-## Marco Normativo y Metodológico
+## Créditos
 
-- **NTC-ISO 50001:2019** — Sistemas de gestión de la energía (ISO 50001:2018).
-- **INTE-ISO 50002:2018** — Auditorías energéticas (ISO 50002:2014).
-- **Guía RECIEE – UPME – ONUDI (2019)** — Implementación de un SGEn con base en ISO 50001:2018.
-- **UPME (2007)** — Guía didáctica para el desarrollo de auditorías energéticas.
-- **BCIE / GIZ (2015)** — Manual para la preparación de auditorías energéticas y evaluación financiera.
-- **GIZ / MEN (2019)** — Guía para realizar una auditoría energética.
-
----
-
-## Licencia y Créditos
-
-Material académico desarrollado para el **Doctorado en Ingeniería — Curso de Sistemas de Gestión de la Energía (SGEn)**. Los contenidos normativos citados son propiedad de ISO e ICONTEC; este repositorio tiene fines exclusivamente educativos y de discusión académica.
+Material académico desarrollado para el curso **Gestión de la Energía** del **Doctorado en Automática** (Universidad de Pamplona), bajo la orientación del docente **PhD. Milen Balbis Morejón**. Los contenidos normativos citados (ISO 50001 e ISO 50002) se usan con fines exclusivamente educativos.

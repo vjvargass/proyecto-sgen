@@ -1,33 +1,8 @@
 /*
- * gaps-and-engineering-data.js
- * ---------------------------------------------------------------------------
- * Dataset for Activity 2 of "GUÍA DE TRABAJO.docx" — Proyecto SGEn ISO 50001 /
- * ISO 50002 (Curso_SGEn, Doctorado).
- *
- * Contents:
- *  1. summaryMetrics       — Header KPIs of the gap assessment.
- *  2. chapterMaturity      — Maturity per chapter (4–10) of NTC-ISO 50001:2019.
- *  3. gapChecklist         — 27 rows, one per subclause of NTC-ISO 50001:2019.
- *  4. topThreeGaps         — Informe breve: 3 principales brechas, acciones y
- *                            actividades (Plan de Acción, Tabla 12 Guía RECIEE p.67).
- *  5. engineeringModels    — Diagnostic & simulation models (energía, Pareto,
- *                            Sankey, regresión LBEn, incentivos UPME).
- *
- * Reference case (Ficha Técnica simulada — Planta metalmecánica de autopartes):
- *   - Energía eléctrica : 38,000 kWh/mes  = 136,800 MJ/mes  (1 kWh = 3.6 MJ)
- *   - Gas natural       :  2,500 m³/mes  =  93,150 MJ/mes  (1 m³ = 37.26 MJ PCS)
- *   - Energía total     : 229,950 MJ/mes
- *   - Producción equiv. : ~125 t/mes (rango 95–155 t/mes de componentes metálicos)
- *   - Personal          : 60 empleados en 2 turnos | Nave industrial de 3.000 m²
- *   - Tarifa eléctrica  : COP 700/kWh (con recargo por FP 0.48) | Gas COP 3,000/m³
- *   - OPEX energético   : ~COP 479 M/año (~COP 39.9 M/mes)
- *
- * Consistency invariants verified by the author:
- *   38,000 kWh × 3.6 = 136,800 MJ  and  2,500 m³ × 37.26 = 93,150 MJ
- *   136,800 + 93,150  = 229,950 MJ
- *   2,200 + 10,450 + 11,400 + 9,120 + 2,280 + 2,550 = 38,000 kWh (censo de carga)
- *   Suma de % energía total = 100.0 % (Pareto)
- * ---------------------------------------------------------------------------
+ * Datos del diagnóstico de brechas y de los modelos de ingeniería.
+ * Caso: planta metalmecánica de autopartes con 60 trabajadores, dos turnos
+ * y cuatro procesos principales: corte y prensado, soldadura automatizada,
+ * tratamiento térmico, ensamble y embalaje.
  */
 
 window.SGEN_GAPS_DATA = {
@@ -47,7 +22,7 @@ window.SGEN_GAPS_DATA = {
   },
 
   /* ======================================================================= */
-  /* 2. MADUREZ POR CAPÍTULO (4–10) DE NTC-ISO 50001:2019                    */
+  /* MADUREZ POR CAPÍTULO (4–10) */
   /* ======================================================================= */
   chapterMaturity: [
     {
@@ -57,7 +32,7 @@ window.SGEN_GAPS_DATA = {
       currentScore: 12.5,
       targetScore: 100,
       status: "Crítico",
-      summary: "La planta conoce informalmente su contexto de mercado (sector autopartista, presión por eficiencia) y sus principales equipos consumidores, pero no ha determinado de forma documentada las cuestiones internas y externas (4.1, cumplimiento parcial), ni las partes interesadas, el alcance ni el SGEn como tal (4.2–4.4 no cumplen)."
+      summary: "La planta reconoce sus procesos, equipos y necesidades de producción, pero todavía no ha documentado el contexto energético, las partes interesadas, el alcance ni la forma de operar el sistema de gestión."
     },
     {
       chapter: "5",
@@ -66,7 +41,7 @@ window.SGEN_GAPS_DATA = {
       currentScore: 0,
       targetScore: 100,
       status: "Crítico",
-      summary: "No existe política energética, ni compromiso demostrable de la alta dirección, ni roles/compromisos/responsabilidades asignados (5.1–5.3 no cumplen). La energía se gestiona de forma reactiva, limitada al pago de facturas (COP ~479 M/año) sin gobernanza."
+      summary: "La dirección aún no ha aprobado una política energética ni ha asignado responsables y recursos. La energía se atiende principalmente al pagar las facturas, sin una conducción común para los dos turnos."
     },
     {
       chapter: "6",
@@ -75,7 +50,7 @@ window.SGEN_GAPS_DATA = {
       currentScore: 8.3,
       targetScore: 100,
       status: "Crítico",
-      summary: "No hay revisión energética, balance energético, LBEn ni IDEn (6.3–6.5 no cumplen); solo existe una recopilación mensual agregada de facturas (6.6 parcial). Sin riesgos/oportunidades ni objetivos/planes de acción (6.1–6.2 no cumplen)."
+      summary: "La planta reúne consumos mensuales generales, pero no ha hecho una revisión energética por proceso ni ha definido usos significativos, indicadores, línea base, metas o planes de acción."
     },
     {
       chapter: "7",
@@ -84,7 +59,7 @@ window.SGEN_GAPS_DATA = {
       currentScore: 0,
       targetScore: 100,
       status: "Crítico",
-      summary: "Sin presupuesto específico de energía, sin matriz de competencias ni capacitación de los 60 empleados en los 2 turnos, sin toma de conciencia, comunicación energética ni control de la información documentada (7.1–7.5 no cumplen)."
+      summary: "No hay presupuesto específico, matriz de competencias ni capacitación energética para los 60 trabajadores. También faltan canales de comunicación y un control ordenado de los documentos y registros."
     },
     {
       chapter: "8",
@@ -93,7 +68,7 @@ window.SGEN_GAPS_DATA = {
       currentScore: 0,
       targetScore: 100,
       status: "Crítico",
-      summary: "No hay criterios de control operacional sobre los usos significativos (hornos, compresor con 28% de fugas, soldadura con FP 0.48/THD 18%, prensas con 35% de marcha en vacío), ni consideraciones energéticas en diseño (8.2) o compras (8.3)."
+      summary: "Los hornos, la soldadura, el aire comprimido y las prensas operan sin criterios energéticos comunes. Tampoco se incorporan condiciones de eficiencia al diseñar cambios o comprar equipos y servicios."
     },
     {
       chapter: "9",
@@ -102,7 +77,7 @@ window.SGEN_GAPS_DATA = {
       currentScore: 12.5,
       targetScore: 100,
       status: "Crítico",
-      summary: "Solo se realiza lectura mensual del medidor principal de energía y del medidor de gas (9.1.1 parcial). No hay evaluación de cumplimiento legal (9.1.2), auditoría interna del SGEn (9.2) ni revisión por la dirección (9.3)."
+      summary: "Solo se revisan mensualmente los medidores generales de electricidad y gas. No se comparan los resultados con indicadores, no se audita el sistema y la dirección aún no realiza revisiones periódicas."
     },
     {
       chapter: "10",
@@ -111,12 +86,12 @@ window.SGEN_GAPS_DATA = {
       currentScore: 0,
       targetScore: 100,
       status: "Crítico",
-      summary: "No existen procesos de no conformidad/acción correctiva ni de mejora continua; los desvíos energéticos (consumo, FP, THD) se aceptan sin análisis de causa raíz ni acciones correctivas (10.1–10.2 no cumplen)."
+      summary: "La planta no cuenta con un método para registrar desviaciones, investigar sus causas y comprobar las soluciones. Por eso los problemas operativos pueden repetirse sin un ciclo sostenido de mejora."
     }
   ],
 
   /* ======================================================================= */
-  /* 3. CHECKLIST DE BRECHAS — 27 SUBCLÁUSULAS NTC-ISO 50001:2019            */
+  /* MADUREZ POR CAPÍTULO (4–10) */
   /* ======================================================================= */
   gapChecklist: [
     /* ------------------------------ CAPÍTULO 4 --------------------------- */
@@ -126,14 +101,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "4. Contexto de la organización",
       clauseTitle: "Comprensión de la organización y de su contexto",
       pdca: "Planear",
-      groupRequirement: "La organización debe determinar las cuestiones externas e internas que son pertinentes para su propósito y que afectan su capacidad para lograr los resultados previstos del SGEn, y debe revisar esta determinación cuando existan cambios.",
+      groupRequirement: "Definir y analizar los factores internos y externos que influyen en el consumo de energía de la planta y en su sistema de gestión.",
       applicationLevel: "Parcial",
       complianceLevel: "Cumple parcialmente",
       complianceScore: 50,
-      finding: "La gerencia conoce informalmente el mercado autopartista (presión de OEM por costos y descarbonización) y dispone de un inventario de equipos (hornos, compresor 40 HP, 11 celdas de soldadura, prensas y cizallas), pero este contexto NO está documentado ni vinculado al desempeño energético. No hay análisis de variables como la tarifa con penalización por FP 0.48, la evolución del precio del gas natural o la regulación (Ley 1715/2014, Res. UPME 463/2018).",
-      actionProposal: "Elaborar una Matriz de Contexto (DOFA energética) que integre: presión de clientes OEM, marco regulatorio (Ley 1715, Res. UPME 463/2018), tecnología disponible (VFD, IE3/IE4, recuperación de calor) y el desempeño real de los 229,950 MJ/mes. Revisar la matriz al menos una vez al año o ante cambios de producción.",
-      iso50002Relation: "ISO 50002 5.3 (definición de alcance, límites y objetivos de la auditoría) y 5.4 requieren que el equipo auditor comprenda el contexto y los límites de la organización; la cláusula 4.1 del SGEn alimenta precisamente esa entrada de la auditoría energética.",
-      documentedEvidence: "Matriz DOFA energética / Análisis de contexto (Etapa 1 – Diagnóstico, Guía RECIEE-UPME-ONUDI 2019).",
+      finding: "La planta conoce de manera informal sus cuatro procesos, sus equipos principales y la presión por controlar costos, pero no ha documentado cómo estos factores afectan el consumo de electricidad y gas.",
+      actionProposal: "Realizar un análisis de contexto con producción, mantenimiento y dirección; registrar los factores que pueden cambiar el consumo y revisarlo al menos una vez al año.",
+      iso50002Relation: "Una auditoría bajo ISO 50002 comienza entendiendo el contexto y los límites del trabajo. Este análisis ayuda a enfocar la revisión energética en las condiciones reales de la planta.",
+      documentedEvidence: "Análisis de contexto energético",
       priority: "Alta"
     },
     {
@@ -142,14 +117,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "4. Contexto de la organización",
       clauseTitle: "Comprensión de las necesidades y expectativas de las partes interesadas",
       pdca: "Planear",
-      groupRequirement: "La organización debe determinar las partes interesadas pertinentes al SGEn, sus requisitos pertinentes y cuáles de ellos aborda mediante el SGEn.",
+      groupRequirement: "Identificar a las personas y grupos que influyen en la energía o esperan resultados del sistema, y dejar claros sus requisitos.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe un registro de partes interesadas. Se desconocen formalmente los requisitos energéticos de clientes OEM (exigencias de sostenibilidad y huella de carbono), de la autoridad ambiental, del operador de red (límites de FP), de los 60 empleados y de la alta dirección. Los recargos por bajo factor de potencia (FP 0.48) evidencian requisitos regulatorios incumplidos que nadie gestiona.",
-      actionProposal: "Construir un Registro de Partes Interesadas con sus requisitos (regulatorios, contractuales, internos) y priorizar los que se traducen en requisitos legales energéticos o en compromisos de cliente. Vincularlos a la matriz de cumplimiento legal (9.1.2) y al presupuesto de energía.",
-      iso50002Relation: "ISO 50002 5.2 (contacto inicial con el auditado) exige identificar a las partes y sus expectativas sobre confidencialidad, alcance y entrega de resultados; el registro de partes interesadas del SGEn facilita esta etapa.",
-      documentedEvidence: "Registro de partes interesadas y sus requisitos (formato de planificación del SGEn).",
+      finding: "No existe un registro de partes interesadas. La dirección, los trabajadores de ambos turnos, los clientes y los proveedores no tienen definidos sus compromisos o necesidades relacionadas con la energía.",
+      actionProposal: "Crear un registro sencillo de partes interesadas, sus necesidades y la manera de atenderlas; revisarlo cuando cambien los procesos o las condiciones de operación.",
+      iso50002Relation: "ISO 50002 considera las expectativas y la información que deben acordarse con la planta antes de una auditoría energética. El sistema de gestión mantiene esta relación de forma continua.",
+      documentedEvidence: "Registro de partes interesadas",
       priority: "Alta"
     },
     {
@@ -158,14 +133,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "4. Contexto de la organización",
       clauseTitle: "Determinación del alcance del sistema de gestión de la energía",
       pdca: "Planear",
-      groupRequirement: "La organización debe determinar los límites y la aplicabilidad del SGEn para establecer su alcance, y debe conservar esta información documentada; el alcance no puede excluir actividades que afecten el desempeño energético.",
+      groupRequirement: "Definir hasta dónde llega el sistema de gestión: áreas, procesos, personas, equipos y tipos de energía incluidos.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No hay SGEn, por tanto no existe alcance definido ni documentado. Tampoco se han delimitado los límites físicos (nave de 3.000 m², 2 turnos) ni los límites organizacionales del control energético. Sin alcance, no es posible delimitar los 229,950 MJ/mes que debería gobernar el sistema.",
-      actionProposal: "Definir y documentar el alcance del SGEn cubriendo la nave industrial de 3.000 m², los 2 turnos, todos los portadores (electricidad 136,800 MJ/mes y gas natural 93,150 MJ/mes) y todos los procesos productivos; declarar explícitamente cualquier exclusión justificada.",
-      iso50002Relation: "ISO 50002 5.3 (definición del alcance y los límites de la auditoría energética) es el equivalente puntual: el alcance del SGEn define los límites que la auditoría energética debe cubrir para ser útil.",
-      documentedEvidence: "Documento de alcance y límites del SGEn (con organigrama energético de procesos/áreas).",
+      finding: "No hay un alcance escrito. La planta de 3.000 m² opera en dos turnos y usa electricidad, gas natural y aire comprimido, pero esos límites no están formalmente definidos.",
+      actionProposal: "Documentar un alcance que cubra la nave, los dos turnos, los cuatro procesos principales y los consumos de electricidad y gas; justificar cualquier exclusión.",
+      iso50002Relation: "En ISO 50002 se acuerdan el alcance y los límites antes de medir. El alcance del sistema permite que la auditoría energética cubra todas las áreas que afectan el resultado.",
+      documentedEvidence: "Documento de alcance y límites del sistema",
       priority: "Alta"
     },
     {
@@ -174,14 +149,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "4. Contexto de la organización",
       clauseTitle: "Sistema de gestión de la energía",
       pdca: "Planear",
-      groupRequirement: "La organización debe establecer, implementar, mantener y mejorar continuamente un SGEn, incluidos los procesos necesarios y sus interacciones, de acuerdo con los requisitos de esta norma.",
+      groupRequirement: "Organizar un sistema de gestión que conecte la política, los datos, las responsabilidades, las acciones y la mejora del desempeño energético.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe SGEn alguno: no hay política, procedimientos, indicadores ni estructura documental. La energía se administra como gasto operativo (COP ~479 M/año) y no como recurso gestionado. El nivel de preparación global estimado es de apenas 5,6% frente a los requisitos de la norma.",
-      actionProposal: "Diseñar e implementar un SGEn por fases PHVA (Planear-Hacer-Verificar-Actuar) partiendo de la revisión energética (6.3) y de la línea base (6.5), alineado a la certificación NTC-ISO 50001:2019 y apoyado en la auditoría energética ISO 50002 como diagnóstico de arranque.",
-      iso50002Relation: "Relación indirecta: ISO 50002 es una auditoría energética puntual (no un sistema de gestión). La cláusula 4.4 del SGEn es el marco permanente dentro del cual los hallazgos de la auditoría ISO 50002 se convierten en acciones sostenibles.",
-      documentedEvidence: "Manual del SGEn y mapa de procesos PHVA (referencia: Guía RECIEE 2019, Estructura del SGEn).",
+      finding: "La planta no tiene un sistema integrado: faltan política, procedimientos, responsables, indicadores y reuniones para gestionar la energía. El gasto energético representa cerca del 15 % de los costos de operación.",
+      actionProposal: "Implementar el sistema por etapas: definir responsabilidades, revisar la energía, fijar metas, controlar la operación, medir resultados y revisar las decisiones.",
+      iso50002Relation: "ISO 50002 entrega un diagnóstico puntual; el sistema de gestión convierte sus resultados en tareas, responsables y seguimiento permanente.",
+      documentedEvidence: "Mapa de procesos del sistema de gestión",
       priority: "Crítica"
     },
 
@@ -192,14 +167,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "5. Liderazgo",
       clauseTitle: "Liderazgo y compromiso",
       pdca: "Planear",
-      groupRequirement: "La alta dirección debe demostrar liderazgo y compromiso con respecto al SGEn asegurando la integración de los requisitos en los procesos de negocio, asignando recursos y promoviendo la mejora continua del desempeño energético.",
+      groupRequirement: "La dirección debe liderar la gestión de la energía, integrar sus decisiones al negocio y asegurar tiempo, personas y presupuesto.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "La alta dirección no ha manifestado compromiso formal con la gestión de la energía: no ha aprobado política, no ha designado un representante de la dirección ni ha asignado presupuesto específico. Las decisiones energéticas se limitan al pago mensual de las facturas (electricidad y gas) sin objetivos de mejora, a pesar de un potencial de ahorro del 16.4% (~COP 78.5 M/año).",
-      actionProposal: "Lograr una carta de compromiso de la alta dirección, designar un representante de la dirección con autoridad, conformar un Comité de Energía y asignar un presupuesto inicial para el SGEn y la submedición. Presentar a gerencia el caso de negocio (ahorro 16.4%, TIR > 18%).",
-      iso50002Relation: "ISO 50002 5.2 (contacto inicial) y el principio de 4.x requieren autorización y apoyo de la alta dirección para acceder a datos y garantizar la disponibilidad del personal; el compromiso de 5.1 habilita esa colaboración.",
-      documentedEvidence: "Acta de compromiso gerencial y Acta de constitución del Comité de Energía.",
+      finding: "La dirección no ha formalizado su compromiso ni ha asignado un presupuesto para medir y mejorar. La atención se limita al pago de las facturas mensuales.",
+      actionProposal: "Emitir un compromiso escrito, nombrar a una persona coordinadora, crear un equipo de energía y aprobar recursos para medición, capacitación y mejoras.",
+      iso50002Relation: "Una auditoría ISO 50002 necesita autorización, acceso a datos y disponibilidad del personal. El liderazgo del sistema garantiza que esas condiciones se mantengan y que las acciones se ejecuten.",
+      documentedEvidence: "Acta de compromiso de la dirección",
       priority: "Crítica"
     },
     {
@@ -208,14 +183,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "5. Liderazgo",
       clauseTitle: "Política energética",
       pdca: "Planear",
-      groupRequirement: "La alta dirección debe establecer una política energética que sea apropiada al propósito de la organización, incluya el compromiso de mejora continua del desempeño energético y el cumplimiento de requisitos legales, y esté documentada y comunicada.",
+      groupRequirement: "Contar con una política energética clara, aprobada por la dirección y conocida por todo el personal, que impulse el ahorro y la mejora continua.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe política energética. En consecuencia no hay un marco de compromiso para la mejora del desempeño energético ni para el cumplimiento legal (recargo por FP 0.48, THD 18%). Los 60 empleados no conocen ningún compromiso corporativo en materia de energía.",
-      actionProposal: "Redactar, aprobar y divulgar una Política Energética que incluya compromisos medibles (reducir 16.4% el consumo, corregir FP a ≥0.92, capacitar al 100% del personal) y que sea firmada por la alta dirección y publicada en la planta.",
-      iso50002Relation: "ISO 50002 5.4 (objetivos de la auditoría) recomienda alinear los objetivos del diagnóstico con la política energética de la organización; su ausencia obliga a definir objetivos ad hoc, menos estratégicos.",
-      documentedEvidence: "Política energética documentada, firmada y difundida (cartelera, inducción).",
+      finding: "No existe una política energética. Por eso los 60 trabajadores de los dos turnos no comparten un mensaje común sobre el uso responsable de la electricidad y el gas.",
+      actionProposal: "Redactar una política breve con compromisos medibles, aprobarla, explicarla en ambos turnos y colocarla en los espacios de trabajo.",
+      iso50002Relation: "La política orienta los objetivos que se revisan durante una auditoría ISO 50002. Su aplicación cotidiana pertenece a la gestión continua de ISO 50001.",
+      documentedEvidence: "Política energética firmada y socializada",
       priority: "Crítica"
     },
     {
@@ -224,14 +199,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "5. Liderazgo",
       clauseTitle: "Roles, responsabilidades y autoridades en la organización",
       pdca: "Planear",
-      groupRequirement: "La alta dirección debe asegurar que se asignen y comuniquen las responsabilidades y autoridades para los roles pertinentes al SGEn, incluida la responsabilidad de reportar el desempeño del SGEn a la alta dirección.",
+      groupRequirement: "Asignar responsables y autoridad para cada tarea energética, desde la medición y el mantenimiento hasta el reporte a la dirección.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No hay responsables designados para la gestión energética: nadie es dueño del dato de consumo, del mantenimiento de compresores (28% de fugas) ni de la corrección del factor de potencia (FP 0.48). No existe un rol que reporte desempeño energético a la gerencia.",
-      actionProposal: "Definir una Matriz RACI energética asignando: (i) Representante de la Dirección, (ii) Coordinador de Energía, (iii) responsables de área por proceso (hornos, compresores, soldadura, prensas) y (iv) un equipo de submedición y reporte. Comunicar formalmente las autoridades.",
-      iso50002Relation: "ISO 50002 5.4 (equipo auditor y roles) y Anexo A.6 (competencia) definen roles para el diagnóstico; la cláusula 5.3 institucionaliza roles permanentes equivalentes dentro de la planta.",
-      documentedEvidence: "Matriz de roles, responsabilidades y autoridades (RACI energético) aprobada.",
+      finding: "Nadie tiene asignada formalmente la responsabilidad de los consumos, del compresor, de los hornos, de la soldadura o de las prensas; tampoco existe un reporte periódico para la dirección.",
+      actionProposal: "Crear una matriz de responsabilidades, nombrar una coordinación de energía y asignar responsables por proceso y por turno.",
+      iso50002Relation: "ISO 50002 define quién participa en la auditoría y qué información aporta. ISO 50001 mantiene esos roles para que las decisiones no dependan de una sola persona.",
+      documentedEvidence: "Matriz de roles y responsabilidades",
       priority: "Crítica"
     },
 
@@ -242,14 +217,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "6. Planificación",
       clauseTitle: "Acciones para abordar riesgos y oportunidades",
       pdca: "Planear",
-      groupRequirement: "La organización debe determinar los riesgos y oportunidades relacionados con el desempeño energético y el SGEn, y planificar acciones para abordarlos, integrándolas en los procesos del SGEn.",
+      groupRequirement: "Identificar los riesgos y oportunidades que pueden cambiar el consumo o dificultar la mejora, y convertirlos en acciones con responsables.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No se han identificado riesgos (p. ej. volatilidad del precio del gas, recargo por bajo FP, obsolescencia de motores IE1/IE2) ni oportunidades (incentivos Ley 1715/2014 y Res. UPME 463/2018, recuperación de calor en hornos). El recargo por FP 0.48 es un riesgo materializado y no gestionado.",
-      actionProposal: "Elaborar una Matriz de Riesgos y Oportunidades energéticas con probabilidad/impacto, priorizando: penalización por FP, fugas de aire comprimido (28%), dependencia de gas natural y acceso a incentivos tributarios. Definir acciones y responsables.",
-      iso50002Relation: "ISO 50002 5.6.1 (recopilación de datos) y 5.7 (análisis) proveen la evidencia que permite valorar riesgos y oportunidades; las oportunidades de ahorro detectadas en la auditoría alimentan esta matriz.",
-      documentedEvidence: "Matriz de riesgos y oportunidades energéticas (con criterios de evaluación).",
+      finding: "No se han analizado riesgos como las fugas del aire comprimido, el uso de gas en los hornos, la operación en dos turnos o los costos de la energía. Tampoco se han priorizado oportunidades.",
+      actionProposal: "Construir una matriz simple de riesgos y oportunidades, valorar su impacto y definir una acción, un responsable y una fecha para cada asunto prioritario.",
+      iso50002Relation: "La auditoría ISO 50002 aporta datos para reconocer pérdidas y oportunidades. La evaluación y el seguimiento de riesgos forman parte de la gestión continua de ISO 50001.",
+      documentedEvidence: "Matriz de riesgos y oportunidades energéticas",
       priority: "Alta"
     },
     {
@@ -258,14 +233,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "6. Planificación",
       clauseTitle: "Objetivos de la energía, metas de la energía y planificación para lograrlos",
       pdca: "Planear",
-      groupRequirement: "La organización debe establecer objetivos energéticos en las funciones y niveles pertinentes, coherentes con la política, medibles y con plazos; y debe planificar cómo lograrlos (recursos, responsables, indicadores).",
+      groupRequirement: "Fijar objetivos y metas energéticas medibles, con responsables, recursos, plazos e indicadores para saber si se cumplen.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No hay objetivos ni metas energéticas (p. ej. reducir consumo específico de kWh/t, corregir FP, recuperar calor). Sin objetivos no existe el Plan de Acción (Tabla 12, Guía RECIEE p. 67) ni se materializa el potencial de ahorro del 16.4% (~COP 78.5 M/año).",
-      actionProposal: "Definir 3–4 objetivos energéticos medibles (reducir 16.4% el consumo total, llevar FP de 0.48 a ≥0.92, reducir 28% de fugas de aire a <8%, recuperar ≥15% del calor de hornos) y desplegarlos en un Plan de Acción con presupuesto y responsables.",
-      iso50002Relation: "ISO 50002 5.7 (análisis de datos y oportunidades) y 7.x (informe de auditoría) entregan las oportunidades priorizadas que se convierten en objetivos; el informe de auditoría es la fuente natural de las metas.",
-      documentedEvidence: "Tabla de objetivos/metas/IDEn + Plan de Acción (Tabla 12, Guía RECIEE 2019, p. 67).",
+      finding: "La planta no tiene metas para reducir consumos, mejorar la operación de hornos y prensas, controlar el aire comprimido o disminuir el costo energético, que representa cerca del 15 % de la operación.",
+      actionProposal: "Definir metas por proceso y un plan de acción con presupuesto, responsables, fechas y una revisión mensual de avances.",
+      iso50002Relation: "Los resultados de una auditoría ISO 50002 ayudan a escoger metas realistas. La definición, ejecución y revisión de objetivos son tareas propias de ISO 50001.",
+      documentedEvidence: "Plan de objetivos, metas y acciones",
       priority: "Alta"
     },
     {
@@ -274,14 +249,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "6. Planificación",
       clauseTitle: "Revisión energética",
       pdca: "Planear",
-      groupRequirement: "La organización debe desarrollar y documentar una revisión energética basada en datos medidos que determine el uso y consumo de la energía, identifique los usos significativos de la energía (USE), sus variables relevantes y las oportunidades de mejora (OEM).",
+      groupRequirement: "Revisar con datos cómo se usa y se consume la energía, identificar los usos significativos y encontrar oportunidades concretas de mejora.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No se ha realizado revisión energética ni balance energético. Se desconoce la distribución real de los 229,950 MJ/mes entre procesos; no se han identificado formalmente los USE (hornos 43.95%, soldadura 17.85%, aire comprimido 16.36%, prensas 14.28%) ni priorizado oportunidades. Sin este requisito (brecha Nº 1) es imposible sustentar LBEn, IDEn u objetivos.",
-      actionProposal: "Ejecutar una revisión energética conforme a ISO 50002 (nivel Tipo 2): campaña de medición, balance energético multi-portador, diagrama de Sankey, identificación y priorización de USE y de oportunidades de mejora del desempeño (OEM) con su potencial de ahorro.",
-      iso50002Relation: "Brecha Nº 1 — vínculo directo con ISO 50002 5.4, 5.6, 5.7 y Anexo A (Tabla A.1, Tipo 2): la revisión energética del SGEn equivale a una auditoría energética interna; comparte balance energético e identificación de USE.",
-      documentedEvidence: "Informe de Revisión Energética + Balance energético + Diagrama de Sankey (Guía RECIEE 2019 / Guía GIZ 2019).",
+      finding: "No existe una revisión energética por proceso. La planta solo conoce totales mensuales: 38.000 kWh de electricidad y 2.500 m³ de gas natural; no sabe con precisión cuánto corresponde a hornos, soldadura, aire comprimido o prensas.",
+      actionProposal: "Realizar una revisión energética con mediciones representativas, balance de electricidad y gas, distribución por proceso y priorización de los usos significativos y sus mejoras.",
+      iso50002Relation: "Este punto se revisa directamente en una auditoría energética ISO 50002, durante la recopilación y el análisis de datos. Después, ISO 50001 exige actualizar la revisión cuando cambien las condiciones.",
+      documentedEvidence: "Informe de revisión y balance energético",
       priority: "Crítica"
     },
     {
@@ -290,14 +265,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "6. Planificación",
       clauseTitle: "Indicadores de desempeño energético (IDEn)",
       pdca: "Planear",
-      groupRequirement: "La organización debe determinar y mantener IDEn adecuados para medir y vigilar el desempeño energético, basados en la revisión energética y en la naturaleza del uso y consumo.",
+      groupRequirement: "Definir indicadores sencillos que muestren cómo está funcionando cada proceso y permitan comparar resultados en el tiempo.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existen IDEn (consumo específico kWh/t, MJ/t, m³ gas/t, factor de potencia, THD). Solo se dispone del consumo agregado mensual (38,000 kWh y 2,500 m³). Sin IDEn no es posible evaluar si las mejoras impactan el desempeño ni reportar el avance frente a las metas.",
-      actionProposal: "Definir IDEn por proceso y portador: kWh/t y m³ gas/t (horno), kWh/m³ de aire comprimido, FP y THD (soldadura), kWh/pieza (prensas) y kWh/m² (iluminación); normalizados por la producción equivalente (~125 t/mes) según Guía RECIEE 2019.",
-      iso50002Relation: "Brecha Nº 2 — ISO 50002 5.7.2 (análisis de datos, indicadores y balance por portador) y Anexo A.7 (plan de medición) generan los IDEn; la auditoría energética aporta la base técnica para definirlos.",
-      documentedEvidence: "Tablero de IDEn (consumo específico por proceso y portador) — Guía RECIEE 2019.",
+      finding: "Los registros actuales son generales y mensuales. No hay indicadores por tonelada producida, por horno, por soldadura, por aire comprimido o por prensa.",
+      actionProposal: "Crear indicadores por proceso, por ejemplo kWh por tonelada, m³ de gas por tonelada y consumo por hora de operación; mostrarlos en un tablero mensual.",
+      iso50002Relation: "ISO 50002 ayuda a seleccionar indicadores a partir de las mediciones y variables relevantes. ISO 50001 los usa después para vigilar el desempeño de forma continua.",
+      documentedEvidence: "Tablero de indicadores energéticos",
       priority: "Crítica"
     },
     {
@@ -306,14 +281,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "6. Planificación",
       clauseTitle: "Línea de base energética (LBEn)",
       pdca: "Planear",
-      groupRequirement: "La organización debe establecer una LBEn utilizando la información de la revisión energética, considerando un periodo de datos adecuado y normalizando cuando las variables relevantes cambien significativamente.",
+      groupRequirement: "Establecer una referencia de consumo relacionada con la producción para distinguir el efecto del volumen fabricado del efecto de una mejora o una pérdida.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe LBEn. Se dispone de 12 meses de facturas agregadas, pero no se han correlacionado con la producción (~125 t/mes) ni normalizado. Sin LBEn no es posible cuantificar ahorros (p. ej. los 2,300 kWh/mes y 170 m³/mes de ahorro operacional identificables por regresión) ni verificar el desempeño.",
-      actionProposal: "Construir una LBEn por regresión lineal (energía vs producción) según la metodología ASNM/regresión de UPME 2007: E_elec = 212.0·P + 11,500 (R²=0.914) y E_gas = 14.8·P + 650 (R²=0.892), con su Línea Meta (RECIEE p. 69) para cuantificar la mejora.",
-      iso50002Relation: "Brecha Nº 2 — ISO 50002 5.7.2 (análisis estadístico/regresión de datos históricos) es la base metodológica de la LBEn; el periodo de 12 meses coincide con el horizonte recomendado en Anexo A.7.",
-      documentedEvidence: "LBEn con regresión lineal y Línea Meta (Gráfica E vs Producción) — UPME 2007 / Guía RECIEE 2019 p. 69.",
+      finding: "No hay una línea base. Aunque se cuenta con consumos mensuales, no se han comparado de manera consistente con la producción aproximada de 125 toneladas por mes.",
+      actionProposal: "Construir una línea base con los datos históricos de energía y producción, revisarla cuando cambien las condiciones y usarla para verificar los ahorros.",
+      iso50002Relation: "La auditoría ISO 50002 puede aportar los datos y el análisis estadístico inicial. La línea base se mantiene y se utiliza para demostrar mejoras dentro de ISO 50001.",
+      documentedEvidence: "Línea base energética y método de cálculo",
       priority: "Crítica"
     },
     {
@@ -322,14 +297,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "6. Planificación",
       clauseTitle: "Planificación de la recopilación de los datos de la energía",
       pdca: "Planear",
-      groupRequirement: "La organización debe planificar y mantener la recopilación de los datos necesarios para demostrar la mejora del desempeño energético, definiendo qué medir, cómo, cuándo y quién, y conservando la información documentada.",
+      groupRequirement: "Planificar qué datos se medirán, con qué equipo, con qué frecuencia, quién los registrará y cómo se conservarán.",
       applicationLevel: "Parcial",
       complianceLevel: "Cumple parcialmente",
       complianceScore: 50,
-      finding: "Existe una recopilación mensual agregada de facturas (38,000 kWh y 2,500 m³) a partir de un único medidor principal de energía y un medidor de gas, pero NO hay plan formal de recopilación: no se definen frecuencias, responsables, equipos de medición, ni asignación del consumo a USEs. No se registra la producción para normalizar.",
-      actionProposal: "Formalizar un Plan de Medición y Recopilación de Datos que especifique: qué medir (energía activa, FP, THD, gas, producción en t), dónde (submedición por proceso/área), con qué frecuencia (diaria/mensual), quién y con qué equipos verificados; conservando registros trazables.",
-      iso50002Relation: "ISO 50002 5.5 (plan de medición), 5.6 (recopilación de datos y equipos) y Anexo A.7 (plan de medición) definen exactamente el contenido del plan de recopilación de datos que el SGEn requiere.",
-      documentedEvidence: "Plan de medición y recopilación de datos (frecuencia, responsables, equipos) — Guía RECIEE 2019.",
+      finding: "La planta conserva lecturas mensuales generales de electricidad y gas, pero no tiene un plan de medición, responsables, submedición por proceso ni registros de producción asociados.",
+      actionProposal: "Crear un plan de medición con puntos, frecuencias, responsables, equipos y controles de calidad; comenzar con los hornos, soldadura, aire comprimido y prensas.",
+      iso50002Relation: "ISO 50002 revisa el plan de medición, la calidad de los equipos y la recopilación de datos durante la auditoría. ISO 50001 convierte ese plan en una rutina permanente.",
+      documentedEvidence: "Plan de medición y registro de datos",
       priority: "Crítica"
     },
 
@@ -340,14 +315,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "7. Apoyo",
       clauseTitle: "Recursos",
       pdca: "Hacer",
-      groupRequirement: "La organización debe determinar y proporcionar los recursos necesarios para el establecimiento, implementación, mantenimiento y mejora del SGEn y del desempeño energético.",
+      groupRequirement: "Asignar los recursos humanos, técnicos y económicos necesarios para poner en marcha y mantener la gestión de la energía.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No hay presupuesto asignado a gestión energética: no se han adquirido submedidores, VFD, motores IE3/IE4, banco de condensadores ni equipos de medición. El único 'recurso' es el pago de facturas (~COP 39.9 M/mes), lo que impide capturar el potencial de ahorro del 16.4%.",
-      actionProposal: "Asignar un presupuesto CAPEX/OPEX para: red de submedición, corrección de FP, VFD en compresor, motores eficientes y capacitación. Financiar parcialmente con los incentivos de Ley 1715/2014 y Res. UPME 463/2018 (deducción 50%, exclusión IVA, depreciación acelerada).",
-      iso50002Relation: "ISO 50002 5.4 (recursos para el equipo auditor) y 6.x (equipos de medición) muestran que el diagnóstico también exige recursos; el SGEn los institucionaliza de forma permanente.",
-      documentedEvidence: "Presupuesto de energía (CAPEX/OPEX) y plan de adquisición de medidores/equipos.",
+      finding: "No hay presupuesto específico para submedición, capacitación, mantenimiento energético o mejoras en hornos, compresores, soldadura y prensas.",
+      actionProposal: "Aprobar un presupuesto por etapas para medición, formación, mantenimiento y mejoras con mayor impacto; revisar su ejecución junto con los resultados.",
+      iso50002Relation: "ISO 50002 necesita instrumentos, tiempo y personal para obtener datos confiables. ISO 50001 asegura que esos recursos sigan disponibles para mejorar.",
+      documentedEvidence: "Presupuesto y plan de recursos energéticos",
       priority: "Alta"
     },
     {
@@ -356,14 +331,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "7. Apoyo",
       clauseTitle: "Competencia",
       pdca: "Hacer",
-      groupRequirement: "La organización debe determinar la competencia necesaria de las personas que realizan trabajos que afectan el desempeño energético y el SGEn, y asegurar que sean competentes con base en educación, formación o experiencia, conservando evidencia.",
+      groupRequirement: "Asegurar que las personas que afectan el consumo tengan los conocimientos y habilidades necesarios para trabajar de manera eficiente.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe matriz de competencias ni programa de formación en energía. Los 60 empleados de los 2 turnos operan hornos, compresores, soldadura y prensas sin criterios de eficiencia energética; se desconoce el impacto de operar con 28% de fugas o FP 0.48. No hay evidencia de competencia del personal clave.",
-      actionProposal: "Definir la Matriz de Competencias energéticas por rol y ejecutar un Programa de Capacitación en 2 turnos (60 empleados) sobre: operación eficiente de hornos, detección de fugas de aire, interpretación de FP/THD, registro de datos e IDEn; conservando certificados de formación.",
-      iso50002Relation: "Brecha Nº 3 — ISO 50002 4.5 (principio de competencia) y Anexo A.6 (competencia del equipo auditor) exigen personal competente; la cláusula 7.2 extiende esta exigencia a todo el personal que afecta la energía.",
-      documentedEvidence: "Matriz de competencias + Programa de capacitación (60 empleados, 2 turnos) con registros de asistencia.",
+      finding: "Los 60 trabajadores de los dos turnos no cuentan con una matriz de competencias ni con capacitación específica sobre hornos, soldadura, aire comprimido, prensas y registro de datos.",
+      actionProposal: "Definir competencias por puesto y capacitar a ambos turnos en operación eficiente, detección de fugas, lectura de indicadores y respuesta ante desviaciones.",
+      iso50002Relation: "ISO 50002 requiere personal competente para medir, entrevistar y analizar. ISO 50001 amplía esa competencia a todas las personas cuyo trabajo afecta el consumo.",
+      documentedEvidence: "Matriz de competencias y plan de capacitación",
       priority: "Crítica"
     },
     {
@@ -372,14 +347,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "7. Apoyo",
       clauseTitle: "Toma de conciencia",
       pdca: "Hacer",
-      groupRequirement: "La organización debe asegurar que las personas tomen conciencia de la política energética, su contribución al SGEn, los beneficios de la mejora del desempeño energético y las consecuencias de no cumplir los requisitos.",
+      groupRequirement: "Lograr que cada trabajador entienda la política, su aporte al ahorro, los beneficios de mejorar y las consecuencias de operar mal los equipos.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No hay campañas de sensibilización ni comunicación de la política (inexistente). El personal no es consciente de que el consumo equivale a ~COP 39.9 M/mes ni del impacto de sus decisiones operativas (dejar el compresor presurizado, marcha en vacío del 35% en prensas).",
-      actionProposal: "Implementar un Programa de Toma de Conciencia: divulgación de la política, carteleras con consumos e IDEn, talleres por turno y reconocimiento de buenas prácticas; medir la percepción antes/después.",
-      iso50002Relation: "ISO 50002 4.5 (transparencia y comunicación) y 5.2 (contacto inicial e involucramiento del personal) resaltan que el compromiso del personal es condición para un diagnóstico fiable; el SGEn lo sistematiza.",
-      documentedEvidence: "Programa de toma de conciencia y registro de sensibilización (charlas por turno).",
+      finding: "No se realizan campañas de sensibilización. El personal no recibe información sobre el peso del gasto energético ni sobre prácticas como evitar fugas, apagar equipos en espera o usar bien los hornos.",
+      actionProposal: "Realizar charlas breves por turno, colocar mensajes cerca de los equipos y compartir resultados sencillos de consumo y ahorro.",
+      iso50002Relation: "La participación del personal mejora la calidad de la información que se recoge en una auditoría ISO 50002. La sensibilización diaria corresponde al sistema de gestión.",
+      documentedEvidence: "Registro de sensibilización energética",
       priority: "Crítica"
     },
     {
@@ -388,14 +363,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "7. Apoyo",
       clauseTitle: "Comunicación",
       pdca: "Hacer",
-      groupRequirement: "La organización debe determinar las comunicaciones internas y externas pertinentes al SGEn (qué, cuándo, a quién, cómo) y asegurar que quienes lo hacen son competentes.",
+      groupRequirement: "Organizar qué información energética se comunica, a quién, por qué medio y con qué frecuencia.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe plan de comunicación energética. Los resultados del consumo, las metas o los logros no se comunican internamente (turnos) ni externamente (clientes, operador de red). Tampoco se comunica el desempeño de FP/THD, lo que perpetúa los recargos.",
-      actionProposal: "Definir un Plan de Comunicación energética: reporte mensual interno de consumos e IDEn por área, comunicación a gerencia (revisión por la dirección) y comunicación externa de compromisos (clientes, entidad reguladora) cuando aplique.",
-      iso50002Relation: "ISO 50002 4.5 (transparencia) y 7.x (informe de auditoría y comunicación de resultados) definen los principios de comunicación que el SGEn institucionaliza en la cláusula 7.4.",
-      documentedEvidence: "Plan de comunicación energética (matriz qué/cuándo/a quién/cómo).",
+      finding: "Los resultados de consumo, las metas y los avances no se comparten de forma regular entre los turnos, producción, mantenimiento y dirección.",
+      actionProposal: "Establecer un reporte mensual con consumos, indicadores, avances y alertas; presentarlo a los equipos de ambos turnos y a la dirección.",
+      iso50002Relation: "ISO 50002 incluye la comunicación de resultados de la auditoría. ISO 50001 define la comunicación periódica que sostiene las decisiones y la participación.",
+      documentedEvidence: "Plan de comunicación energética",
       priority: "Media"
     },
     {
@@ -404,14 +379,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "7. Apoyo",
       clauseTitle: "Información documentada",
       pdca: "Hacer",
-      groupRequirement: "El SGEn debe incluir la información documentada requerida por la norma y la que la organización determine necesaria; debe controlarse su creación, actualización, distribución, acceso, conservación y disposición.",
+      groupRequirement: "Controlar la creación, actualización, acceso y conservación de los documentos y registros que prueban cómo se gestiona la energía.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "Solo se conservan facturas de servicios públicos sin control documental. No hay procedimiento de control de documentos/registros: no existen formatos de política, revisión energética, LBEn, IDEn, planes de acción, ni trazabilidad de los datos. La información energética está dispersa y sin versionamiento.",
-      actionProposal: "Establecer un Procedimiento de Control de Información Documentada y un Listado Maestro de documentos/registros del SGEn (política, revisión energética, LBEn, IDEn, planes, NC/AC), con responsables, versiones, retención y disposición.",
-      iso50002Relation: "ISO 50002 7.x (informe de auditoría energética como información documentada) y 6.x (registros de medición) generan los registros que el SGEn debe controlar bajo 7.5.",
-      documentedEvidence: "Procedimiento de control documental + Listado maestro de documentos y registros.",
+      finding: "La planta guarda facturas, pero no tiene un control común para versiones, responsables o tiempos de conservación. Faltan registros ordenados de medición, capacitación, acciones y revisiones.",
+      actionProposal: "Crear un listado maestro y un procedimiento sencillo para nombrar, aprobar, actualizar, guardar y retirar documentos y registros.",
+      iso50002Relation: "La auditoría ISO 50002 entrega informes y mediciones que deben conservarse. ISO 50001 exige controlar esa información durante toda la operación del sistema.",
+      documentedEvidence: "Procedimiento y listado maestro de documentos",
       priority: "Alta"
     },
 
@@ -422,14 +397,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "8. Operación",
       clauseTitle: "Planificación y control operacional",
       pdca: "Hacer",
-      groupRequirement: "La organización debe planificar, implementar y controlar los procesos relacionados con los USE mediante criterios operacionales, controlándolos y comunicándolos, incluyendo mantenimiento, y manteniendo información documentada.",
+      groupRequirement: "Establecer y aplicar reglas de operación y mantenimiento para los equipos que más energía consumen.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existen criterios de control operacional para los USE: hornos operan sin control de relación aire/combustible ni recuperación de calor; el compresor de 40 HP trabaja con 28% de fugas y sobrepresión; la soldadura opera con FP 0.48 y THD 18% sin corrección; las prensas presentan 35% de marcha en vacío entre lotes.",
-      actionProposal: "Definir criterios operacionales por USE: setpoints de temperatura y relación aire/combustible en hornos, presión mínima del sistema de aire (reducir sobrepresión y reparar fugas), corrección de FP y filtrado de armónicos en soldadura, y apagado automático de prensas en vacío.",
-      iso50002Relation: "Brecha Nº 3 — ISO 50002 5.6.1 (levantamiento de datos operativos) y 5.7 (análisis) identifican las ineficiencias operativas que el SGEn debe controlar mediante 8.1.",
-      documentedEvidence: "Procedimientos operativos y criterios de control por USE (hornos, compresor, soldadura, prensas).",
+      finding: "Los hornos, la soldadura, el compresor y las prensas no tienen criterios energéticos documentados. Se observan fugas de aire, marcha en vacío y condiciones eléctricas que aumentan el consumo.",
+      actionProposal: "Definir instrucciones de operación, mantenimiento y apagado para cada proceso; reparar fugas, ajustar temperaturas y presiones, y evitar que las prensas trabajen sin producción.",
+      iso50002Relation: "ISO 50002 identifica en campo las pérdidas y prácticas que deben corregirse. ISO 50001 las convierte en controles operativos, rutinas y registros.",
+      documentedEvidence: "Procedimientos de control operacional por proceso",
       priority: "Crítica"
     },
     {
@@ -438,14 +413,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "8. Operación",
       clauseTitle: "Diseño",
       pdca: "Hacer",
-      groupRequirement: "Al diseñar instalaciones, equipos o procesos nuevos o modificados que afecten significativamente el desempeño energético, la organización debe considerar la mejora del desempeño energético y los criterios operacionales.",
+      groupRequirement: "Incluir el desempeño energético al diseñar, ampliar o modificar instalaciones, equipos y procesos.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No se incorporan criterios energéticos en el diseño o modificación de equipos: las ampliaciones/renovaciones de líneas no evalúan eficiencia (motores IE3/IE4, VFD, recuperación de calor). Las inversiones se deciden por costo inicial sin análisis de costo de ciclo de vida.",
-      actionProposal: "Incluir criterios energéticos en el proceso de diseño (eficiencia mínima IE3/IE4, disponibilidad de VFD, recuperación de calor en hornos, iluminación LED) y exigir un análisis de costo de ciclo de vida antes de aprobar modificaciones.",
-      iso50002Relation: "ISO 50002 7.x (recomendaciones de mejora del informe) alimenta las decisiones de diseño; el SGEn exige que dichas mejoras se consideren en 8.2 al momento de diseñar.",
-      documentedEvidence: "Lista de verificación de diseño energético / criterios de eco-diseño y costo de ciclo de vida.",
+      finding: "Las decisiones de diseño se toman sin comparar el consumo durante la vida útil. No se evalúan de forma sistemática motores eficientes, variadores, aislamiento o recuperación de calor.",
+      actionProposal: "Agregar una revisión energética a cada proyecto y comparar alternativas por consumo, mantenimiento, vida útil y costo total.",
+      iso50002Relation: "Las oportunidades encontradas en una auditoría ISO 50002 pueden orientar los diseños. ISO 50001 pide conservar ese criterio para futuras modificaciones.",
+      documentedEvidence: "Lista de verificación para diseño energético",
       priority: "Media"
     },
     {
@@ -454,14 +429,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "8. Operación",
       clauseTitle: "Adquisición",
       pdca: "Hacer",
-      groupRequirement: "Al adquirir productos y servicios que afecten significativamente el desempeño energético, la organización debe informar a los proveedores que su desempeño será evaluado y establecer criterios de adquisición considerando el desempeño energético.",
+      groupRequirement: "Comprar equipos y servicios considerando su consumo, eficiencia, mantenimiento y efecto sobre el desempeño energético.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "Las compras de energía, equipos y servicios no consideran el desempeño energético: no se exige eficiencia a proveedores de motores, compresores ni servicios de mantenimiento. Se compran repuestos y equipos por precio sin especificación de eficiencia, perpetuando tecnologías ineficientes (IE1/IE2).",
-      actionProposal: "Definir un Procedimiento de Compras con criterios energéticos (eficiencia mínima, VFD, LED, quemadores eficientes) e informar a los proveedores que su desempeño energético será evaluado; incluir cláusulas de eficiencia en contratos.",
-      iso50002Relation: "ISO 50002 5.6 (calidad de datos y equipos de medición) y Anexo A.7 (especificación de equipos) orientan la adquisición de instrumentación; el SGEn extiende el criterio a todas las compras que afectan la energía.",
-      documentedEvidence: "Procedimiento de compras con criterios de desempeño energético + evaluación de proveedores.",
+      finding: "Las compras se enfocan principalmente en el precio inicial. No se piden condiciones de eficiencia para motores, compresores, equipos de soldadura ni servicios de mantenimiento.",
+      actionProposal: "Incluir requisitos energéticos en las solicitudes de compra, comparar el costo total y evaluar a los proveedores por el desempeño de lo entregado.",
+      iso50002Relation: "ISO 50002 ayuda a precisar qué equipos y mediciones hacen falta. ISO 50001 aplica esos criterios a las compras que pueden cambiar el consumo.",
+      documentedEvidence: "Procedimiento de compras con criterios energéticos",
       priority: "Alta"
     },
 
@@ -472,14 +447,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "9. Evaluación del desempeño",
       clauseTitle: "Seguimiento, medición, análisis y evaluación del desempeño energético y del SGEn — Generalidades",
       pdca: "Verificar",
-      groupRequirement: "La organización debe hacer seguimiento, medir, analizar y evaluar su desempeño energético y el SGEn, determinando qué se necesita medir, los métodos, los criterios de evaluación, cuándo y la precisión/repetibilidad de los equipos de medición.",
+      groupRequirement: "Medir, analizar y revisar periódicamente el consumo y el desempeño del sistema con métodos, frecuencias y equipos confiables.",
       applicationLevel: "Parcial",
       complianceLevel: "Cumple parcialmente",
       complianceScore: 50,
-      finding: "Se realiza lectura mensual del medidor principal de energía (38,000 kWh) y del medidor de gas (2,500 m³), archivando facturas. Sin embargo, NO hay seguimiento del desempeño energético contra IDEn/LBEn (inexistentes), no hay submedición por proceso/área, no se verifica la precisión de los medidores ni se analizan desviaciones (CUSUM/IBEn).",
-      actionProposal: "Establecer un sistema de seguimiento y medición: verificación de medidores, submedición por USE, registro mensual de energía y producción, cálculo de IDEn y desviaciones (CUSUM/IBEn) y análisis periódico del desempeño energético.",
-      iso50002Relation: "Brecha Nº 2 — ISO 50002 5.5 (plan de medición), 5.6 (recopilación y equipos) y 5.7.2 (análisis) definen el ciclo medir-analizar-evaluar que el SGEn mantiene de forma continua en 9.1.1.",
-      documentedEvidence: "Plan de medición + registros de consumo y producción (datos mensuales) + tablero de IDEn.",
+      finding: "Actualmente solo se leen una vez al mes el medidor general de electricidad y el de gas: 38.000 kWh y 2.500 m³. No hay medición por proceso, indicadores ni análisis de desviaciones.",
+      actionProposal: "Verificar los medidores, instalar submedición en los procesos prioritarios, registrar producción y revisar cada mes los indicadores frente a la línea base.",
+      iso50002Relation: "ISO 50002 establece cómo medir y analizar durante una auditoría. ISO 50001 mantiene este seguimiento y lo convierte en una revisión periódica del desempeño.",
+      documentedEvidence: "Informe mensual de seguimiento energético",
       priority: "Crítica"
     },
     {
@@ -488,14 +463,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "9. Evaluación del desempeño",
       clauseTitle: "Evaluación del cumplimiento de los requisitos legales y otros requisitos",
       pdca: "Verificar",
-      groupRequirement: "La organización debe evaluar periódicamente el cumplimiento de los requisitos legales y otros requisitos relacionados con la eficiencia energética, el uso y consumo de la energía y el SGEn, y conservar la información documentada de los resultados.",
+      groupRequirement: "Revisar de manera periódica los requisitos que aplican a la energía y conservar evidencia de su cumplimiento.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe matriz de requisitos legales energéticos ni evaluación de cumplimiento. Se desconocen obligaciones como el límite de factor de potencia (incumplido: FP 0.48 genera recargo), la Ley 1715/2014 y la Res. UPME 463/2018, y posibles obligaciones de auditoría energética. No hay evidencia de evaluación periódica.",
-      actionProposal: "Construir una Matriz de Requisitos Legales energéticos (Ley 1715/2014, Res. UPME 463/2018, regulación de FP y calidad de potencia) y programar evaluaciones periódicas de cumplimiento con evidencia documentada y acciones ante desvíos.",
-      iso50002Relation: "ISO 50002 5.6.1 (recopilación de datos de cumplimiento) y 6.x (verificación) consideran el marco legal; en varios países la auditoría energética es en sí un requisito legal que el SGEn debe vigilar en 9.1.2.",
-      documentedEvidence: "Matriz de requisitos legales energéticos + registro de evaluación de cumplimiento.",
+      finding: "La planta no tiene un registro de requisitos ni una rutina para comprobarlos. Las condiciones observadas en las instalaciones eléctricas y en la operación no se revisan con un criterio documentado.",
+      actionProposal: "Crear un registro de requisitos aplicables, asignar responsables, programar revisiones y documentar las acciones necesarias ante cualquier incumplimiento.",
+      iso50002Relation: "Una auditoría ISO 50002 puede señalar condiciones que requieren revisión. La identificación y evaluación periódica de requisitos pertenece a la gestión de ISO 50001.",
+      documentedEvidence: "Registro de requisitos y evaluación de cumplimiento",
       priority: "Alta"
     },
     {
@@ -504,14 +479,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "9. Evaluación del desempeño",
       clauseTitle: "Auditoría interna",
       pdca: "Verificar",
-      groupRequirement: "La organización debe llevar a cabo auditorías internas del SGEn a intervalos planificados para verificar su conformidad con la norma y su implementación y mantenimiento eficaces, conservando información documentada.",
+      groupRequirement: "Realizar auditorías internas planificadas para comprobar que el sistema se aplica y funciona como se espera.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No se realizan auditorías internas del SGEn (no existe SGEn). La única 'auditoría' posible sería la energética (ISO 50002), pero no hay programa, alcance ni criterios definidos, ni auditores formados.",
-      actionProposal: "Definir un Programa de Auditoría Interna del SGEn (frecuencia, alcance, criterios, auditores competentes e independientes) y ejecutar la primera auditoría interna tras 6–12 meses de implementación del sistema.",
-      iso50002Relation: "Relación EXCLUSIVA del SGEn: la Cláusula 1 (Alcance) de ISO 50002 excluye explícitamente las auditorías de sistemas de gestión de la energía (SGEn). ISO 50002 cubre la 'auditoría energética' (diagnóstico), mientras que 9.2 regula la auditoría del propio sistema de gestión.",
-      documentedEvidence: "Programa y plan de auditoría interna del SGEn + informes de auditoría.",
+      finding: "No se realizan auditorías internas porque la planta todavía no cuenta con un sistema de gestión establecido ni con un programa, alcance o personal auditor definido.",
+      actionProposal: "Crear un programa anual, formar auditores internos y revisar por muestras la documentación, los procesos, los indicadores y las acciones.",
+      iso50002Relation: "ISO 50002 es una auditoría energética de diagnóstico, no una auditoría del sistema de gestión. La auditoría interna del sistema es una actividad propia de ISO 50001.",
+      documentedEvidence: "Programa e informes de auditoría interna",
       priority: "Media"
     },
     {
@@ -520,14 +495,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "9. Evaluación del desempeño",
       clauseTitle: "Revisión por la dirección",
       pdca: "Verificar",
-      groupRequirement: "La alta dirección debe revisar el SGEn a intervalos planificados, considerando entradas (estado de acciones, desempeño energético, IDEn, cumplimiento legal, oportunidades) y generando salidas (decisiones y acciones de mejora), conservando información documentada.",
+      groupRequirement: "Revisar periódicamente en la dirección los resultados, avances, problemas, recursos y decisiones necesarias para mejorar.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "La alta dirección no revisa el desempeño energético ni el SGEn. No existen actas de revisión, ni análisis de entradas (desempeño, IDEn, LBEn, cumplimiento legal, oportunidades de ahorro del 16.4%) ni decisiones de salida.",
-      actionProposal: "Instaurar una Revisión por la Dirección semestral con agenda definida (desempeño energético vs LBEn/IDEn, estado de planes de acción, cumplimiento legal, oportunidades y recursos) y actas con decisiones y responsables.",
-      iso50002Relation: "ISO 50002 7.x (informe de auditoría) es una entrada clave para la revisión por la dirección; sin embargo la revisión por la dirección en sí es exclusiva del SGEn (no existe en una auditoría energética puntual).",
-      documentedEvidence: "Acta de revisión por la dirección (formato entradas/salidas) con decisiones.",
+      finding: "No hay reuniones formales de dirección sobre energía ni actas con decisiones. Los consumos generales, las acciones pendientes y las necesidades de los dos turnos no se revisan juntos.",
+      actionProposal: "Programar una revisión semestral con indicadores, resultados de auditorías, estado de acciones, recursos y decisiones; registrar responsables y fechas.",
+      iso50002Relation: "El informe de una auditoría ISO 50002 puede ser una entrada útil. La revisión y las decisiones de dirección son parte de la gestión continua de ISO 50001.",
+      documentedEvidence: "Acta de revisión por la dirección",
       priority: "Alta"
     },
 
@@ -538,14 +513,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "10. Mejora",
       clauseTitle: "No conformidad y acción correctiva",
       pdca: "Actuar",
-      groupRequirement: "Al ocurrir una no conformidad, la organización debe reaccionar, evaluar la necesidad de acciones para eliminar la causa, implementarlas, revisar su eficacia y actualizar los riesgos y oportunidades, conservando información documentada.",
+      groupRequirement: "Registrar cada desviación, encontrar su causa, aplicar una solución y comprobar que el problema no vuelva a presentarse.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe proceso de no conformidades ni acciones correctivas. Desviaciones recurrentes (FP 0.48, 28% de fugas, THD 18%, 35% de marcha en vacío, consumos por encima de la línea meta) se aceptan sin análisis de causa raíz ni corrección, lo que perpetúa el sobrecosto de ~COP 78.5 M/año.",
-      actionProposal: "Implementar un Procedimiento de No Conformidad y Acción Correctiva (NC/AC): registro de desvíos frente a LBEn/IDEn, análisis de causa raíz (p. ej. 5 porqués), definición e implementación de correctivas y verificación de eficacia.",
-      iso50002Relation: "Brecha Nº 3 — ISO 50002 7.x (recomendaciones del informe) origina acciones de mejora, pero el proceso sistemático de NC/AC (10.1) es exclusivo del SGEn; la auditoría energética entrega hallazgos, no el sistema de corrección.",
-      documentedEvidence: "Formato de No Conformidad y Acción Correctiva (NC/AC) con trazabilidad.",
+      finding: "No existe un proceso de acciones correctivas. Las fugas de aire, la marcha en vacío de las prensas, los problemas de los hornos y las variaciones de consumo no se analizan con una causa y un responsable.",
+      actionProposal: "Crear un registro de desviaciones, investigar la causa con el equipo del proceso, asignar acciones y verificar su resultado en las mediciones siguientes.",
+      iso50002Relation: "ISO 50002 entrega hallazgos y oportunidades. ISO 50001 establece el proceso continuo para corregirlos y comprobar la eficacia de cada solución.",
+      documentedEvidence: "Registro de no conformidades y acciones correctivas",
       priority: "Crítica"
     },
     {
@@ -554,14 +529,14 @@ window.SGEN_GAPS_DATA = {
       chapter: "10. Mejora",
       clauseTitle: "Mejora continua",
       pdca: "Actuar",
-      groupRequirement: "La organización debe mejorar continuamente la idoneidad, adecuación y eficacia del SGEn y demostrar la mejora continua del desempeño energético.",
+      groupRequirement: "Mejorar de manera sostenida el sistema y demostrar con datos que el desempeño energético avanza.",
       applicationLevel: "No",
       complianceLevel: "No cumple",
       complianceScore: 0,
-      finding: "No existe ciclo de mejora continua del desempeño energético. Sin revisión energética, LBEn, IDEn ni objetivos, no es posible demostrar mejora. El desempeño energético permanece estático (38,000 kWh/mes y 2,500 m³/mes) sin tendencia de reducción ni metas (16.4% sin capturar).",
-      actionProposal: "Cerrar el ciclo PHVA: consolidar SGEn, LBEn e IDEn, ejecutar planes de acción, medir resultados, corregir desvíos (10.1) y revisar (9.3) para sostener la mejora continua; meta demostrable de reducción del 16.4% del consumo en 18–24 meses.",
-      iso50002Relation: "ISO 50002 7.x (informe con plan de mejora) es el punto de partida de la mejora continua, pero el ciclo permanente de mejora (10.2) es propio del SGEn.",
-      documentedEvidence: "Plan de mejora continua + seguimiento de indicadores y tendencias (CUSUM/IBEn).",
+      finding: "La planta no tiene un ciclo que conecte medición, análisis, acciones y revisión. Sin indicadores ni metas no puede demostrar si los cambios reducen el consumo por unidad producida.",
+      actionProposal: "Cerrar el ciclo planear-hacer-verificar-actuar: medir, ejecutar mejoras, revisar resultados, corregir desviaciones y actualizar metas según la experiencia.",
+      iso50002Relation: "Una auditoría ISO 50002 puede abrir el primer ciclo de mejoras. La continuidad, la comparación de resultados y la mejora sostenida son responsabilidades de ISO 50001.",
+      documentedEvidence: "Plan de mejora continua y seguimiento",
       priority: "Alta"
     }
   ],
@@ -573,12 +548,12 @@ window.SGEN_GAPS_DATA = {
     {
       id: "top-gap-1",
       rank: 1,
-      title: "Ausencia de Revisión Energética formal, Balance Energético e identificación de Usos Significativos de la Energía (USE)",
+      title: "Falta de una revisión energética y de identificación de los usos significativos de energía",
       iso50001Clauses: ["6.3"],
-      iso50002Clauses: ["5.4", "5.6", "5.7", "Anexo A (Tabla A.1 - Tipo 2)"],
-      problemStatement: "La planta metalmecánica no dispone de una revisión energética formal: no conoce la distribución real de sus 229,950 MJ/mes (136,800 MJ de electricidad + 93,150 MJ de gas natural) entre procesos, no ha identificado los Usos Significativos de la Energía (hornos de tratamiento térmico 43.95%, celdas de soldadura 17.85%, aire comprimido 16.36% y prensas 14.28%) ni cuantificado sus pérdidas (gases de chimenea, radiación en paredes, 28% de fugas de aire, FP 0.48/THD 18%, 35% de marcha en vacío). La causa raíz es doble: (i) de gestión — ausencia de SGEn (4.4/5.1) que exija la planificación energética; y (ii) de ingeniería — inexistencia de balance energético multi-portador y de medición (solo un medidor principal). Sin este requisito habilitador, los IDEn (6.4), la LBEn (6.5) y los objetivos (6.2) carecen de sustento técnico, bloqueando todo el ciclo de mejora.",
-      recommendedAction: "Contratar y ejecutar una auditoría energética conforme a ISO 50002 (nivel Tipo 2), con campaña de medición temporal y submedición, que produzca: (a) un balance energético multi-portador (electricidad + gas) con diagrama de Sankey, (b) el censo de carga y la identificación/priorización de USEs, y (c) el listado priorizado de Oportunidades de Mejora del desempeño (OEM) con potencial de ahorro; para luego institucionalizar esta revisión dentro del SGEn (6.3).",
-      technicalJustification: "Según la Guía RECIEE-UPME-ONUDI 2019, la revisión energética es el requisito técnico central del ciclo de Planear: sin balance energético no es posible fijar LBEn ni IDEn confiables. La metodología de UPME 2007 (ASNM/regresión) permite construir la línea base energía-producción; el balance multi-portador de la Guía GIZ 2019 exige cuantificar cada portador y su conversión a uso útil vs pérdidas. El censo de carga de la planta muestra que el 78.2% de la energía se concentra en 3 sistemas (hornos + soldadura + aire comprimido), por lo que la revisión energética prioriza acciones de alto impacto y sustenta un ahorro potencial total de 16.4% (~37,712 MJ/mes, ~COP 78.5 M/año).",
+      iso50002Clauses: ["5.4", "5.6", "5.7"],
+      problemStatement: "La planta conoce sus consumos totales, pero no sabe cómo se reparten entre los hornos, la soldadura, el aire comprimido y las prensas. Sin esa revisión, las decisiones se toman con promedios generales y se pueden dejar sin atender las mayores pérdidas de energía.",
+      recommendedAction: "Realizar una revisión energética con mediciones representativas, balance de electricidad y gas, diagrama de flujo, censo de carga e identificación de los usos significativos. Priorizar después las mejoras por impacto, costo y facilidad de ejecución.",
+      technicalJustification: "Los hornos concentran el mayor uso de gas; la soldadura demanda mucha electricidad; el compresor puede perder energía por fugas y las prensas consumen durante los tiempos muertos. Medir cada sistema permite actuar primero donde hay más ahorro y mantener la producción en los dos turnos.",
       activities: [
         {
           step: 1,
@@ -615,7 +590,7 @@ window.SGEN_GAPS_DATA = {
         },
         {
           step: 4,
-          activity: "Identificación y priorización de Usos Significativos de la Energía (USE) y OEM",
+          activity: "Identificación y priorización de Usos Significativos de la Energía (USE) y mejoras",
           description: "Aplicar el criterio de significancia (participación en el consumo, potencial de mejora, requisitos legales) para declarar USEs: hornos, soldadura, aire comprimido y prensas; y listar Oportunidades de Mejora priorizadas con su potencial de ahorro.",
           responsible: "Equipo auditor + Comité de Energía",
           timeline: "Mes 3",
@@ -642,18 +617,17 @@ window.SGEN_GAPS_DATA = {
         paybackMonths: 24,
         vanCOP: 28500000,
         tirPct: 18.5,
-        upmeIncentive: "Deducción especial de renta (hasta 50%) aplicable a servicios de consultoría e implementación de gestión eficiente de la energía, y exclusión de IVA para equipos de medición (Ley 1715/2014, Art. 11-13; Res. UPME 463/2018, Tabla 23 Guía RECIEE p. 130)."
       }
     },
     {
       id: "top-gap-2",
       rank: 2,
-      title: "Registros mensuales agregados sin Plan de Submedición, Línea de Base Energética (LBEn) normalizada ni Indicadores de Desempeño Energético (IDEn)",
+      title: "Registros de consumo mensuales y generales, sin medición por proceso, línea base ni indicadores",
       iso50001Clauses: ["6.4", "6.5", "6.6", "9.1"],
-      iso50002Clauses: ["5.5", "5.7.2", "Anexo A.7"],
-      problemStatement: "La planta solo dispone de lecturas mensuales agregadas (38,000 kWh y 2,500 m³) de un único medidor principal, sin plan de submedición ni asignación del consumo a los USEs. No existe una LBEn normalizada que relacione la energía con la producción (~125 t/mes, rango 95–155 t/mes), por lo que es imposible distinguir el efecto de la variación de producción del efecto de la gestión: un mes con mayor consumo puede deberse a mayor producción o a mayor ineficiencia, y nadie lo distingue. Tampoco existen IDEn (kWh/t, m³ gas/t, FP, THD) que permitan vigilar y reportar el desempeño. Las causas raíz son la ausencia de instrumentación (submedición) y la falta de analítica energética (regresión ASNM/IBEn-CUSUM), sumado a la ausencia del SGEn (6.4–6.6). Consecuencia: no hay verificación de ahorros ni control de gestión, y las oportunidades (2,300 kWh/mes y 170 m³/mes de ahorro operacional por réplica de los mejores turnos históricos) quedan sin detectar.",
-      recommendedAction: "Implementar una red de submedición por proceso/área y construir la LBEn normalizada por regresión lineal (energía vs producción) con su Línea Meta (RECIEE p. 69), definiendo IDEn por USE y un plan de recopilación de datos (6.6) con seguimiento continuo mediante IBEn y CUSUM (9.1).",
-      technicalJustification: "La metodología de regresión de UPME 2007 (ASNM) permite separar el consumo fijo (E0) del variable (m·P): para electricidad E_elec = 212.0·P + 11,500 kWh/mes (R²=0.914) y para gas E_gas = 14.8·P + 650 m³/mes (R²=0.892). La Línea Meta (E_meta_elec = 208.5·P + 9,200) revela un ahorro fijo de 2,300 kWh/mes solo por replicar los mejores turnos históricos; para gas, la meta (14.2·P + 480) revela 170 m³/mes. La Guía RECIEE 2019 (Tabla 12, p. 67 y p. 69) exige submedición para que la LBEn y los IDEn sean trazables, y la Guía GIZ 2019 refuerza el balance multi-portador con datos submedidos. El seguimiento CUSUM/IBEn permite detectar desviaciones tempranas y disparar acciones correctivas (10.1).",
+      iso50002Clauses: ["5.5", "5.6", "5.7"],
+      problemStatement: "La planta solo registra al mes 38.000 kWh de electricidad y 2.500 m³ de gas en medidores generales. Sin datos por proceso ni relación con la producción, no puede distinguir un aumento normal por fabricar más de un aumento causado por ineficiencia.",
+      recommendedAction: "Instalar submedición en los procesos prioritarios, relacionar cada registro con la producción y construir una línea base. Definir indicadores por proceso y revisar mensualmente las desviaciones para activar acciones.",
+      technicalJustification: "Una línea base permite comparar meses con volúmenes distintos. Los indicadores por tonelada, por hora de horno y por unidad producida muestran dónde se pierde energía y ayudan a verificar si las mejoras en hornos, soldadura, aire comprimido y prensas funcionan.",
       activities: [
         {
           step: 1,
@@ -680,7 +654,7 @@ window.SGEN_GAPS_DATA = {
         {
           step: 3,
           activity: "Definición de IDEn, Línea Meta y metas de desempeño",
-          description: "Definir IDEn por USE (kWh/t, m³ gas/t, kWh/m³ aire comprimido, FP, THD, kWh/m²) y trazar la Línea Meta (RECIEE p. 69) para electricidad (208.5·P+9,200) y gas (14.2·P+480), fijando metas de reducción del consumo específico.",
+          description: "Definir IDEn por USE (kWh/t, m³ gas/t, kWh/m³ aire comprimido, FP, THD, kWh/m²) y trazar la línea meta para electricidad (208.5·P+9,200) y gas (14.2·P+480), fijando metas de reducción del consumo específico.",
           responsible: "Coordinador de Energía + Comité de Energía",
           timeline: "Mes 4-5",
           resources: "Modelos de regresión + definición de metas por proceso",
@@ -701,13 +675,13 @@ window.SGEN_GAPS_DATA = {
         },
         {
           step: 5,
-          activity: "Seguimiento continuo con IBEn y CUSUM y análisis de desviaciones",
-          description: "Calcular mensualmente el Índice Base 100 (IBEn) y el CUSUM de desviación acumulada frente a la LBEn, para detectar tendencias anómalas y disparar análisis de causa raíz y acciones correctivas (10.1).",
+          activity: "Seguimiento continuo de indicadores y análisis de desviaciones",
+          description: "Calcular cada mes los indicadores y la desviación acumulada frente a la línea base para detectar tendencias anómalas y activar el análisis de causas y las acciones correctivas.",
           responsible: "Coordinador de Energía",
           timeline: "Mes 6 en adelante",
           resources: "Tablero de indicadores y rutina mensual de análisis",
-          verificationMethod: "Reportes mensuales de IBEn/CUSUM y actas de análisis",
-          evaluationEnPI: "Desviación acumulada CUSUM controlada; ahorro verificado vs Línea Meta",
+          verificationMethod: "Reportes mensuales de indicadores y desviaciones, con actas de análisis",
+          evaluationEnPI: "Desviaciones controladas y ahorro verificado frente a la línea meta",
           budgetCOP: 1000000
         }
       ],
@@ -717,18 +691,17 @@ window.SGEN_GAPS_DATA = {
         paybackMonths: 30,
         vanCOP: 96000000,
         tirPct: 24.8,
-        upmeIncentive: "Exclusión de IVA y deducción especial de renta (50%) para sistema de submedición y equipos de gestión eficiente de la energía; depreciación acelerada para instrumentación (Ley 1715/2014; Res. UPME 463/2018)."
       }
     },
     {
       id: "top-gap-3",
       rank: 3,
-      title: "Vacío de Gobernanza (Política y Comité), Capacitación en los 2 turnos (60 empleados) y Control Operacional / Acciones Correctivas en los USEs",
+      title: "Falta de política energética, capacitación del personal en los dos turnos y control operativo",
       iso50001Clauses: ["5.2", "5.3", "7.2", "7.3", "8.1", "10.1"],
-      iso50002Clauses: ["4.2", "4.5", "5.6.1", "Anexo A.6"],
-      problemStatement: "No existe gobernanza energética: sin política (5.2) ni roles/responsabilidades (5.3), nadie es dueño del desempeño energético. Los 60 empleados de los 2 turnos no han recibido formación en eficiencia energética (7.2/7.3), por lo que operan los USEs sin criterios: el compresor de 40 HP mantiene 28% de fugas y sobrepresión, la soldadura opera con FP 0.48 y THD 18% (generando recargo y pérdidas), y las prensas registran 35% de marcha en vacío entre lotes. No hay control operacional (8.1) ni proceso de no conformidades/acciones correctivas (10.1), de modo que estas ineficiencias persisten indefinidamente. La causa raíz es la ausencia de un sistema de gestión que institucionalice la responsabilidad y la competencia; el resultado es que el potencial técnico detectado (16.4% = ~37,712 MJ/mes) no puede sostenerse sin personas formadas y procesos de control.",
-      recommendedAction: "Establecer la gobernanza energética (política, comité y matriz RACI), ejecutar un programa de capacitación en los 2 turnos para los 60 empleados, y desplegar criterios de control operacional y un sistema de NC/AC sobre los USEs, cerrando el ciclo PHVA (Actuar).",
-      technicalJustification: "La Guía BCIE/GIZ 2015 establece que el factor de potencia debe mantenerse ≥0.92 y la distorsión armónica (THD) <5% para evitar recargos y pérdidas: la planta presenta FP 0.48 y THD 18%, claramente fuera de umbral. La misma guía define umbrales de eficiencia motriz que justifican motores IE3/IE4 y variadores de frecuencia (VFD) en cargas de bombeo/compresión. La Guía RECIEE 2019 (Tabla 12, Plan de Acción p. 67) estructura las acciones con responsables, plazos y presupuestos. El control operacional de hornos (relación aire/combustible, aislamiento refractario) y de aire comprimido (reducción de fugas de 28% a <8%) se sustenta en el balance energético de la Guía GIZ 2019. Sin competencia (ISO 50002 4.5 y Anexo A.6) el desempeño no es sostenible.",
+      iso50002Clauses: ["4.2", "4.5", "5.6"],
+      problemStatement: "No hay una política ni responsables claros, y los 60 trabajadores de los dos turnos no han recibido una orientación común. Así continúan las fugas del aire comprimido, la marcha en vacío de las prensas y una operación poco controlada de hornos y soldadura.",
+      recommendedAction: "Aprobar una política, asignar responsables, capacitar a los 60 trabajadores por turno y poner en marcha instrucciones de operación y un registro de acciones correctivas para cada proceso.",
+      technicalJustification: "El comportamiento diario define gran parte del consumo. Ajustar hornos, detectar fugas, apagar prensas en espera y operar correctamente soldadura reduce pérdidas sin detener la producción; el seguimiento por turno ayuda a sostener los resultados.",
       activities: [
         {
           step: 1,
@@ -792,7 +765,6 @@ window.SGEN_GAPS_DATA = {
         paybackMonths: 26,
         vanCOP: 121000000,
         tirPct: 27.2,
-        upmeIncentive: "Deducción especial de renta (50%) y exclusión de IVA para recuperación de calor, aislamiento refractario, VFD y motores IE3/IE4, y banco de condensadores/filtro activo; exención arancelaria para equipos importados (Ley 1715/2014; Res. UPME 463/2018)."
       }
     }
   ],
@@ -816,7 +788,7 @@ window.SGEN_GAPS_DATA = {
         economicCostCopPerMonth: 30500000,
         costPerMjCop: 223.0,
         costBasis: "COP 700/kWh de energía + recargo estimado por bajo factor de potencia (FP 0.48) y demanda",
-        notes: "Portador de mayor costo unitario (~COP 223/MJ). El recargo por FP 0.48 encarece la energía activa; la corrección a FP ≥0.92 y el filtrado de armónicos (THD 18%) son oportunidades inmediatas."
+        notes: "La electricidad es el portador más costoso por unidad. Corregir el factor de potencia y revisar los armónicos puede reducir pérdidas y cargos asociados."
       },
       {
         energyCarrier: "Gas natural",
@@ -829,7 +801,7 @@ window.SGEN_GAPS_DATA = {
         economicCostCopPerMonth: 7500000,
         costPerMjCop: 80.5,
         costBasis: "COP 3,000/m³",
-        notes: "Portador de menor costo unitario (~COP 80.5/MJ) pero con alto potencial de pérdida térmica en hornos (gases de chimenea + radiación). La recuperación de calor y los quemadores eficientes reducen el consumo sin afectar producción."
+        notes: "El gas alimenta principalmente los hornos y puede perderse por gases calientes y radiación. Mejorar el aislamiento y recuperar parte de ese calor puede bajar el consumo sin afectar la producción."
       }
     ],
 
@@ -849,7 +821,7 @@ window.SGEN_GAPS_DATA = {
         cumulativePct: 43.95,
         pctOfElectricity: 5.8,
         keyEquipment: "Hornos de recocido/temple, quemadores de gas natural, ventiladores y transportadores auxiliares",
-        improvementOpportunity: "Mejorar relación aire/combustible, instalar quemadores regenerativos/recuperativos, aislamiento refractario y recuperación de calor de gases de escape (precalentamiento de carga o de aire de combustión).",
+        improvementOpportunity: "Ajustar la mezcla de aire y combustible, revisar el aislamiento y aprovechar parte del calor de salida para reducir el consumo de gas.",
         priority: "Crítica"
       },
       {
@@ -864,7 +836,7 @@ window.SGEN_GAPS_DATA = {
         cumulativePct: 61.8,
         pctOfElectricity: 30.0,
         keyEquipment: "11 celdas de soldadura robotizada (MIG/MAG), transformadores de soldadura",
-        improvementOpportunity: "Corregir factor de potencia (FP 0.48 → ≥0.92) con banco automático de condensadores y mitigar armónicos (THD 18% → <5%) con filtro activo; optimizar secuencias de soldadura.",
+        improvementOpportunity: "Revisar la alimentación eléctrica de las celdas, corregir el factor de potencia, reducir armónicos y ordenar las secuencias de trabajo.",
         priority: "Crítica"
       },
       {
@@ -879,7 +851,7 @@ window.SGEN_GAPS_DATA = {
         cumulativePct: 78.16,
         pctOfElectricity: 27.5,
         keyEquipment: "Compresor de tornillo de 40 HP + secador de aire",
-        improvementOpportunity: "Reparar fugas (28% → <8%), reducir sobrepresión del sistema, instalar variador de frecuencia (VFD) y control de presión en cascada; recuperar calor del compresor.",
+        improvementOpportunity: "Localizar y reparar fugas, ajustar la presión a la necesidad real y controlar el compresor según la demanda; valorar un variador y el aprovechamiento de su calor.",
         priority: "Crítica"
       },
       {
@@ -894,7 +866,7 @@ window.SGEN_GAPS_DATA = {
         cumulativePct: 92.44,
         pctOfElectricity: 24.0,
         keyEquipment: "Prensas mecánicas e hidráulicas, cizallas de corte",
-        improvementOpportunity: "Eliminar la marcha en vacío entre lotes (35% → <10%) con apagado automático; sustituir motores IE1/IE2 por IE3/IE4 y aplicar VFD en bombas hidráulicas.",
+        improvementOpportunity: "Evitar que las prensas permanezcan encendidas entre lotes y evaluar motores y controles más eficientes cuando corresponda.",
         priority: "Alta"
       },
       {
@@ -909,7 +881,7 @@ window.SGEN_GAPS_DATA = {
         cumulativePct: 96.43,
         pctOfElectricity: 6.7,
         keyEquipment: "Luminarias fluorescentes/T8 de alta bahía + cargas administrativas y de cómputo",
-        improvementOpportunity: "Sustitución por iluminación LED de alta eficiencia con sensores de presencia y aprovechamiento de luz natural; gestión de apagado en turnos no productivos.",
+        improvementOpportunity: "Cambiar progresivamente a iluminación eficiente, aprovechar la luz natural y apagar las áreas que no se usan.",
         priority: "Media"
       },
       {
@@ -924,7 +896,7 @@ window.SGEN_GAPS_DATA = {
         cumulativePct: 100.0,
         pctOfElectricity: 6.0,
         keyEquipment: "Bandas transportadoras, estaciones de ensamble, montacargas eléctricos y equipos de embalaje",
-        improvementOpportunity: "Optimizar arranques/paradas de bandas (sensor de presencia), motores eficientes y mantenimiento de rodamientos/alineación.",
+        improvementOpportunity: "Coordinar arranques y paradas de bandas, mantener alineados los equipos y revisar motores y rodamientos.",
         priority: "Media"
       }
     ],
@@ -1013,78 +985,28 @@ window.SGEN_GAPS_DATA = {
         note: "Ahorro operacional potencial de 170 m³/mes (E0_base − E0_meta) en la línea meta de gas natural."
       },
       monthlyData: [
-        { month: "Ene", pEqTons: 95,  elecRealKwh: 31790, elecExpectedLBE: 31640, elecTargetMeta: 19807.5, ib100Elec: 100.5, cusumElec: 150,   gasRealM3: 2066.0, gasExpectedLBE: 2056.0, gasTargetMeta: 1829.0, ib100Gas: 100.5, cusumGas: 10 },
-        { month: "Feb", pEqTons: 105, elecRealKwh: 33680, elecExpectedLBE: 33760, elecTargetMeta: 21892.5, ib100Elec: 99.8,  cusumElec: 70,    gasRealM3: 2199.0, gasExpectedLBE: 2204.0, gasTargetMeta: 1971.0, ib100Gas: 99.8,  cusumGas: 5 },
-        { month: "Mar", pEqTons: 112, elecRealKwh: 35544, elecExpectedLBE: 35244, elecTargetMeta: 23352.0, ib100Elec: 100.9, cusumElec: 370,   gasRealM3: 2325.6, gasExpectedLBE: 2307.6, gasTargetMeta: 2070.4, ib100Gas: 100.8, cusumGas: 23 },
-        { month: "Abr", pEqTons: 120, elecRealKwh: 36740, elecExpectedLBE: 36940, elecTargetMeta: 25020.0, ib100Elec: 99.5,  cusumElec: 170,   gasRealM3: 2414.0, gasExpectedLBE: 2426.0, gasTargetMeta: 2184.0, ib100Gas: 99.5,  cusumGas: 11 },
-        { month: "May", pEqTons: 128, elecRealKwh: 39056, elecExpectedLBE: 38636, elecTargetMeta: 26688.0, ib100Elec: 101.1, cusumElec: 590,   gasRealM3: 2564.4, gasExpectedLBE: 2544.4, gasTargetMeta: 2297.6, ib100Gas: 100.8, cusumGas: 31 },
-        { month: "Jun", pEqTons: 135, elecRealKwh: 40000, elecExpectedLBE: 40120, elecTargetMeta: 28147.5, ib100Elec: 99.7,  cusumElec: 470,   gasRealM3: 2642.0, gasExpectedLBE: 2648.0, gasTargetMeta: 2397.0, ib100Gas: 99.8,  cusumGas: 25 },
-        { month: "Jul", pEqTons: 142, elecRealKwh: 41864, elecExpectedLBE: 41604, elecTargetMeta: 29607.0, ib100Elec: 100.6, cusumElec: 730,   gasRealM3: 2766.6, gasExpectedLBE: 2751.6, gasTargetMeta: 2496.4, ib100Gas: 100.5, cusumGas: 40 },
-        { month: "Ago", pEqTons: 148, elecRealKwh: 43216, elecExpectedLBE: 42876, elecTargetMeta: 30858.0, ib100Elec: 100.8, cusumElec: 1070,  gasRealM3: 2862.4, gasExpectedLBE: 2840.4, gasTargetMeta: 2581.6, ib100Gas: 100.8, cusumGas: 62 },
-        { month: "Sep", pEqTons: 152, elecRealKwh: 43544, elecExpectedLBE: 43724, elecTargetMeta: 31692.0, ib100Elec: 99.6,  cusumElec: 890,   gasRealM3: 2889.6, gasExpectedLBE: 2899.6, gasTargetMeta: 2638.4, ib100Gas: 99.7,  cusumGas: 52 },
-        { month: "Oct", pEqTons: 138, elecRealKwh: 40966, elecExpectedLBE: 40756, elecTargetMeta: 28773.0, ib100Elec: 100.5, cusumElec: 1100,  gasRealM3: 2700.4, gasExpectedLBE: 2692.4, gasTargetMeta: 2439.6, ib100Gas: 100.3, cusumGas: 60 },
-        { month: "Nov", pEqTons: 118, elecRealKwh: 36416, elecExpectedLBE: 36516, elecTargetMeta: 24603.0, ib100Elec: 99.7,  cusumElec: 1000,  gasRealM3: 2392.4, gasExpectedLBE: 2396.4, gasTargetMeta: 2155.6, ib100Gas: 99.8,  cusumGas: 56 },
-        { month: "Dic", pEqTons: 102, elecRealKwh: 33184, elecExpectedLBE: 33124, elecTargetMeta: 21267.0, ib100Elec: 100.2, cusumElec: 1060,  gasRealM3: 2177.6, gasExpectedLBE: 2159.6, gasTargetMeta: 1928.4, ib100Gas: 100.8, cusumGas: 74 }
+        { month: "Ene", pEqTons: 95,  elecRealKwh: 31790, elecExpectedLBE: 31640, elecTargetMeta: 19807.5, index100Elec: 100.5, cumulativeDeviationElec: 150,   gasRealM3: 2066.0, gasExpectedLBE: 2056.0, gasTargetMeta: 1829.0, index100Gas: 100.5, cumulativeDeviationGas: 10 },
+        { month: "Feb", pEqTons: 105, elecRealKwh: 33680, elecExpectedLBE: 33760, elecTargetMeta: 21892.5, index100Elec: 99.8,  cumulativeDeviationElec: 70,    gasRealM3: 2199.0, gasExpectedLBE: 2204.0, gasTargetMeta: 1971.0, index100Gas: 99.8,  cumulativeDeviationGas: 5 },
+        { month: "Mar", pEqTons: 112, elecRealKwh: 35544, elecExpectedLBE: 35244, elecTargetMeta: 23352.0, index100Elec: 100.9, cumulativeDeviationElec: 370,   gasRealM3: 2325.6, gasExpectedLBE: 2307.6, gasTargetMeta: 2070.4, index100Gas: 100.8, cumulativeDeviationGas: 23 },
+        { month: "Abr", pEqTons: 120, elecRealKwh: 36740, elecExpectedLBE: 36940, elecTargetMeta: 25020.0, index100Elec: 99.5,  cumulativeDeviationElec: 170,   gasRealM3: 2414.0, gasExpectedLBE: 2426.0, gasTargetMeta: 2184.0, index100Gas: 99.5,  cumulativeDeviationGas: 11 },
+        { month: "May", pEqTons: 128, elecRealKwh: 39056, elecExpectedLBE: 38636, elecTargetMeta: 26688.0, index100Elec: 101.1, cumulativeDeviationElec: 590,   gasRealM3: 2564.4, gasExpectedLBE: 2544.4, gasTargetMeta: 2297.6, index100Gas: 100.8, cumulativeDeviationGas: 31 },
+        { month: "Jun", pEqTons: 135, elecRealKwh: 40000, elecExpectedLBE: 40120, elecTargetMeta: 28147.5, index100Elec: 99.7,  cumulativeDeviationElec: 470,   gasRealM3: 2642.0, gasExpectedLBE: 2648.0, gasTargetMeta: 2397.0, index100Gas: 99.8,  cumulativeDeviationGas: 25 },
+        { month: "Jul", pEqTons: 142, elecRealKwh: 41864, elecExpectedLBE: 41604, elecTargetMeta: 29607.0, index100Elec: 100.6, cumulativeDeviationElec: 730,   gasRealM3: 2766.6, gasExpectedLBE: 2751.6, gasTargetMeta: 2496.4, index100Gas: 100.5, cumulativeDeviationGas: 40 },
+        { month: "Ago", pEqTons: 148, elecRealKwh: 43216, elecExpectedLBE: 42876, elecTargetMeta: 30858.0, index100Elec: 100.8, cumulativeDeviationElec: 1070,  gasRealM3: 2862.4, gasExpectedLBE: 2840.4, gasTargetMeta: 2581.6, index100Gas: 100.8, cumulativeDeviationGas: 62 },
+        { month: "Sep", pEqTons: 152, elecRealKwh: 43544, elecExpectedLBE: 43724, elecTargetMeta: 31692.0, index100Elec: 99.6,  cumulativeDeviationElec: 890,   gasRealM3: 2889.6, gasExpectedLBE: 2899.6, gasTargetMeta: 2638.4, index100Gas: 99.7,  cumulativeDeviationGas: 52 },
+        { month: "Oct", pEqTons: 138, elecRealKwh: 40966, elecExpectedLBE: 40756, elecTargetMeta: 28773.0, index100Elec: 100.5, cumulativeDeviationElec: 1100,  gasRealM3: 2700.4, gasExpectedLBE: 2692.4, gasTargetMeta: 2439.6, index100Gas: 100.3, cumulativeDeviationGas: 60 },
+        { month: "Nov", pEqTons: 118, elecRealKwh: 36416, elecExpectedLBE: 36516, elecTargetMeta: 24603.0, index100Elec: 99.7,  cumulativeDeviationElec: 1000,  gasRealM3: 2392.4, gasExpectedLBE: 2396.4, gasTargetMeta: 2155.6, index100Gas: 99.8,  cumulativeDeviationGas: 56 },
+        { month: "Dic", pEqTons: 102, elecRealKwh: 33184, elecExpectedLBE: 33124, elecTargetMeta: 21267.0, index100Elec: 100.2, cumulativeDeviationElec: 1060,  gasRealM3: 2177.6, gasExpectedLBE: 2159.6, gasTargetMeta: 1928.4, index100Gas: 100.8, cumulativeDeviationGas: 74 }
       ]
     },
 
     /* --------------------------------------------------------------------- */
-    /* 5.5 Incentivos tributarios — Ley 1715/2014 y Res. UPME 463/2018       */
+    /* CONFIGURADOR Y DATOS COMPLEMENTARIOS */
     /* --------------------------------------------------------------------- */
-    taxIncentivesUPME: [
-      {
-        investment: "Submedición y SGEn / Certificación NTC-ISO 50001",
-        applicableIncentives: [
-          "Deducción especial de renta (hasta 50% de la inversión)",
-          "Exclusión de IVA en equipos de medición y servicios de gestión eficiente de la energía",
-          "Depreciación acelerada de instrumentación"
-        ],
-        baseLegal: "Ley 1715/2014 (Art. 11, 12, 14) y Res. UPME 463/2018 (Tabla 23 Guía RECIEE p. 130)",
-        condition: "La inversión en el sistema de submedición y en la implementación/certificación del SGEn NTC-ISO 50001 califica como gestión eficiente de la energía; se debe obtener la certificación/verificación ante la UPME para acceder a los beneficios.",
-        estimatedBenefitCopPerYear: 9000000,
-        note: "Reduce el costo neto del sistema de gestión y medición, mejorando el VAN del proyecto."
-      },
-      {
-        investment: "Quemadores eficientes, aislamiento refractario y recuperación de calor en hornos de gas natural",
-        applicableIncentives: [
-          "Deducción especial de renta (hasta 50%)",
-          "Exclusión de IVA en equipos",
-          "Exención arancelaria para equipos importados no producidos nacionalmente"
-        ],
-        baseLegal: "Ley 1715/2014 (Art. 11, 12, 13) y Res. UPME 463/2018 (Tabla 23 Guía RECIEE p. 130)",
-        condition: "Los quemadores regenerativos/recuperativos, el aislamiento refractario y los intercambiadores de recuperación de calor califican como medidas de gestión eficiente de la energía (reducción de consumo de gas natural en hornos).",
-        estimatedBenefitCopPerYear: 12500000,
-        note: "Ataca el mayor consumo de la planta (hornos = 43.95% de la energía total) mejorando la eficiencia térmica del ~48% al >65%."
-      },
-      {
-        investment: "Variador de frecuencia (VFD) en compresor y motores IE3/IE4 en prensas",
-        applicableIncentives: [
-          "Deducción especial de renta (hasta 50%)",
-          "Exclusión de IVA",
-          "Exención arancelaria para equipos importados"
-        ],
-        baseLegal: "Ley 1715/2014 (Art. 11, 12, 13) y Res. UPME 463/2018 (Tabla 23 Guía RECIEE p. 130)",
-        condition: "Los variadores de frecuencia y los motores de alta eficiencia (IE3/IE4) califican dentro del listado de equipos de gestión eficiente de la energía de la UPME.",
-        estimatedBenefitCopPerYear: 7000000,
-        note: "El VFD en el compresor (40 HP) y los motores IE3/IE4 reducen el consumo del sistema de aire comprimido y de prensas, eliminando sobrepresión y pérdidas por marcha en vacío."
-      },
-      {
-        investment: "Banco automático de condensadores desafinados y filtro activo de armónicos en soldadura",
-        applicableIncentives: [
-          "Deducción especial de renta (hasta 50%)",
-          "Exclusión de IVA",
-          "Depreciación acelerada"
-        ],
-        baseLegal: "Ley 1715/2014 (Art. 11, 12, 14) y Res. UPME 463/2018 (Tabla 23 Guía RECIEE p. 130)",
-        condition: "La corrección del factor de potencia y el filtrado de armónicos califican como mejora de la calidad y eficiencia del uso de la energía eléctrica, eliminando los recargos por bajo FP y THD.",
-        estimatedBenefitCopPerYear: 6000000,
-        note: "Corrige FP 0.48 → ≥0.92 y THD 18% → <5% en soldadura, eliminando el recargo tarifario y reduciendo pérdidas en conductores y transformadores."
-      }
-    ]
-  },
+    },
 
   /* ======================================================================= */
-  /* 6. CONFIGURADOR INTERACTIVO DEL CASO (parámetros de simulación)         */
+  /* CONFIGURADOR DEL CASO */
   /* ======================================================================= */
   caseStudyConfig: {
     kwhMonth: { label: "Consumo de Energía Eléctrica", unit: "kWh/mes", icon: "⚡", min: 15000, max: 60000, step: 500, default: 38000, description: "Demanda eléctrica mensual total de la planta." },
@@ -1098,7 +1020,7 @@ window.SGEN_GAPS_DATA = {
   },
 
   /* ======================================================================= */
-  /* 7. PRESETS DE SIMULACIÓN (valores predefinidos del configurador)        */
+  /* PRESETS DE SIMULACIÓN */
   /* ======================================================================= */
   simulationPresets: [
     {
@@ -1152,110 +1074,10 @@ window.SGEN_GAPS_DATA = {
   ],
 
   /* ======================================================================= */
-  /* 8. GUÍA RÁPIDA DE USO (manual interactivo paso a paso)                  */
-  /* ======================================================================= */
-  userManual: [
-    {
-      id: "inicio",
-      step: "01",
-      title: "Inicio y Navegación",
-      icon: "🧭",
-      visualSrc: "assets/img/manual-inicio.svg",
-      summary: "Pantalla de bienvenida con el resumen del caso y una barra de herramientas global para saltar entre los seis módulos interactivos.",
-      steps: [
-        "Revisa las tarjetas de resumen (KPI) del caso metalmecánico en el panel de inicio.",
-        "Usa la barra superior para cambiar entre Configurador, Términos, Laboratorio, Checklist y Exportar.",
-        "Familiarízate con el glosario visual y los iconos de cada módulo antes de profundizar."
-      ],
-      tip: "El botón 'Inicio' siempre te devuelve al panel principal sin perder el estado de tu caso."
-    },
-    {
-      id: "configurador",
-      step: "02",
-      title: "Configurador y Generador del Caso",
-      icon: "🎛️",
-      visualSrc: "assets/img/manual-config.svg",
-      summary: "Ajusta los parámetros del caso (consumos, empleados, tarifas) y aplica un preset para regenerar los cálculos en tiempo real.",
-      steps: [
-        "Elige un preset (PYME, Alta Demanda o Eficiencia Máxima) o ajusta cada control deslizante.",
-        "Modifica kWh, gas, empleados, área, turnos y tarifas con los sliders y selectores.",
-        "Observa cómo se recalculan automáticamente la matriz energética y los indicadores.",
-        "Pulsa 'Generar caso' para congelar la configuración y propagarla a los demás módulos."
-      ],
-      tip: "Usa 'Eficiencia Máxima' para contrastar el escenario optimizado con el caso base."
-    },
-    {
-      id: "terminos",
-      step: "03",
-      title: "Explorador de Definiciones",
-      icon: "🔍",
-      visualSrc: "assets/img/manual-terms.svg",
-      summary: "Navega las 55 definiciones de ISO 50001 e ISO 50002 con tarjetas visuales rápidas y fichas profundas.",
-      steps: [
-        "Filtra por norma (50001/50002) o por categoría (3.1–3.5) para acotar el listado.",
-        "Toca una tarjeta para alternar entre la vista 'quick' (concepto, icono, referencias) y la ficha completa.",
-        "Sigue las comparaciones y falsos amigos entre términos emparejados de ambas normas."
-      ],
-      tip: "El modo 'quick' es ideal para repasar antes de un seminario o exposición."
-    },
-    {
-      id: "laboratorio",
-      step: "04",
-      title: "Laboratorio Cuantitativo (Pareto · LBEn · IB100 · CUSUM)",
-      icon: "📊",
-      visualSrc: "assets/img/manual-lab.svg",
-      summary: "Explora los modelos de ingeniería: matriz energética, diagrama de Pareto, Sankey, regresión de línea base y gráficas IB100/CUSUM.",
-      steps: [
-        "Inspecciona el censo de carga y el Pareto para ver la contribución de cada sistema.",
-        "Navega el Sankey para localizar las pérdidas (chimenea, fugas, reactivos, vacío).",
-        "Ajusta la producción y observa la regresión LBEn y la Línea Meta.",
-        "Interpreta las series IB100 y CUSUM para detectar desviaciones de tendencia."
-      ],
-      tip: "Compara el CUSUM acumulado contra cero: un alejamiento sostenido indica una desviación real."
-    },
-    {
-      id: "checklist",
-      step: "05",
-      title: "Checklist de Brechas Interactivo",
-      icon: "📋",
-      visualSrc: "assets/img/manual-check.svg",
-      summary: "Evalúa las 27 subcláusulas de NTC-ISO 50001:2019 con estados de cumplimiento, hallazgos y planes de acción.",
-      steps: [
-        "Recorre los capítulos 4–10 y marca el nivel de cumplimiento de cada subcláusula.",
-        "Lee el hallazgo, la propuesta de acción y la evidencia documentada asociada.",
-        "Prioriza con el semáforo (Crítica/Alta/Media) y revisa el resumen de madurez por capítulo."
-      ],
-      tip: "El indicador de preparación global (5,6%) sube a medida que avanzas en el plan de acción."
-    },
-    {
-      id: "exportar",
-      step: "06",
-      title: "Exportar y Compartir",
-      icon: "📤",
-      visualSrc: "assets/img/manual-export.svg",
-      summary: "Genera un informe consolidado del caso, los indicadores y el diagnóstico para compartir o archivar.",
-      steps: [
-        "Revisa el resumen ejecutivo con métricas, madurez y ahorros estimados.",
-        "Selecciona los módulos a incluir (matriz, Pareto, LBEn, checklist, glosario).",
-        "Exporta a PDF/impresión o copia el enlace del caso para compartirlo."
-      ],
-      tip: "Exporta antes de cambiar parámetros si quieres conservar una versión concreta del análisis."
-    }
-  ],
 
   /* ======================================================================= */
-  /* 9. GLOSARIO VISUAL RÁPIDO (tarjetas de conceptos núcleo)                */
+
   /* ======================================================================= */
-  quickGlossary: [
-    { id: "gloss-sgen", term: "SGEn", icon: "⚡", visualSrc: "assets/img/gloss-sgen.svg", conciseDef: "Sistema de gestión que convierte la política energética en objetivos, metas y planes de acción.", ref: "NTC-ISO 50001:2019, 3.2.2" },
-    { id: "gloss-revision", term: "Revisión Energética", icon: "🔍", visualSrc: "assets/img/gloss-revision.svg", conciseDef: "Análisis de consumo, uso y eficiencia que identifica USE y oportunidades de mejora.", ref: "NTC-ISO 50001:2019, 3.5.5" },
-    { id: "gloss-use", term: "USE", icon: "🎯", visualSrc: "assets/img/gloss-use.svg", conciseDef: "Uso significativo de energía con consumo sustancial o alto potencial de mejora.", ref: "NTC-ISO 50001:2019, 3.5.6" },
-    { id: "gloss-iden", term: "IDEn", icon: "🧮", visualSrc: "assets/img/gloss-iden.svg", conciseDef: "Regla de medición del desempeño energético: métrica simple, ratio o modelo.", ref: "NTC-ISO 50001:2019, 3.4.4" },
-    { id: "gloss-valor-iden", term: "Valor del IDEn", icon: "📉", visualSrc: "assets/img/gloss-valor-iden.svg", conciseDef: "Cuantificación numérica del IDEn en un punto o periodo de tiempo.", ref: "NTC-ISO 50001:2019, 3.4.5" },
-    { id: "gloss-lben", term: "LBEn", icon: "📐", visualSrc: "assets/img/gloss-lben.svg", conciseDef: "Referencia cuantitativa para comparar el desempeño energético y demostrar mejora.", ref: "NTC-ISO 50001:2019, 3.4.7" },
-    { id: "gloss-ib100", term: "Indicador Base 100", icon: "📈", visualSrc: "assets/img/gloss-ib100.svg", conciseDef: "Índice que expresa el consumo como porcentaje frente a una línea base.", ref: "Guía RECIEE 2019" },
-    { id: "gloss-cusum", term: "CUSUM", icon: "📊", visualSrc: "assets/img/gloss-cusum.svg", conciseDef: "Suma acumulada de desviaciones que detecta cambios de tendencia en el consumo.", ref: "Guía RECIEE 2019" },
-    { id: "gloss-variable", term: "Variable Relevante", icon: "🌡️", visualSrc: "assets/img/gloss-variable.svg", conciseDef: "Factor cuantificable y cambiante que impacta el desempeño energético.", ref: "NTC-ISO 50001:2019, 3.4.9" },
-    { id: "gloss-factor", term: "Factor Estático", icon: "🏭", visualSrc: "assets/img/gloss-factor.svg", conciseDef: "Factor que impacta el desempeño y no cambia rutinariamente.", ref: "NTC-ISO 50001:2019, 3.4.8" }
-  ]
+
+  /* ======================================================================= */
 };

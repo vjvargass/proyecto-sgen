@@ -1,13 +1,13 @@
 /* ==========================================================================
-   SGEn ISO 50001:2018 & ISO 50002:2014 — Interactive Application Logic v2
-   Zero-build Vanilla ES6+ | Live Case Configurator | Interactive SVGs & Tour
+   SGEn ISO 50001 & ISO 50002 — Lógica Interactiva de la Aplicación Web
+   Estructura alineada en 4 secciones según la Guía de Trabajo
    ========================================================================== */
 
 (() => {
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. UTILITIES, FORMATTERS & SVG IMAGE FALLBACKS
+     1. UTILIDADES Y FORMATEADORES
   ------------------------------------------------------------------------ */
   const esc = (val) => {
     if (val === null || val === undefined) return '';
@@ -70,19 +70,12 @@
     return m ? m[0] : String(val || '');
   };
 
-  /* Seeded PRNG (Mulberry32) for reproducible random case generation */
-  const mulberry32 = (seed) => {
-    let a = seed >>> 0;
-    return () => {
-      a |= 0;
-      a = (a + 0x6D2B79F5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  const capFirst = (s) => {
+    const str = String(s || '');
+    return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
   };
 
-  /* Bespoke Blueprint SVG Fallback Data URI for any missing illustration */
+  /* Imagen SVG de respaldo si falta algún recurso */
   const wrapSvgLabel = (raw, maxChars = 34) => {
     const words = String(raw || 'SGEn').replace(/[<>&'"]/g, '').trim().split(/\s+/);
     const lines = [];
@@ -165,18 +158,11 @@
       el.style.transform = 'translateY(6px)';
       el.style.transition = 'all 200ms ease';
       window.setTimeout(() => el.remove(), 220);
-    }, 2800);
-  };
-
-  const triggerChartAnim = (el) => {
-    if (!el) return;
-    el.classList.remove('is-animating');
-    void el.offsetWidth;
-    el.classList.add('is-animating');
+    }, 2600);
   };
 
   /* ------------------------------------------------------------------------
-     2. FLOATING TOOLTIP CONTROLLER (SVGs + ⓘ Info Badges)
+     2. TOOLTIP FLOTANTE PARA GRÁFICOS SVG
   ------------------------------------------------------------------------ */
   const tooltipEl = document.getElementById('svg-tooltip');
 
@@ -219,7 +205,7 @@
     document.addEventListener('mouseover', (e) => {
       const target = e.target.closest('[data-info-tip]');
       if (!target) return;
-      showTooltip(e, target.dataset.infoTitle || 'Información técnica', esc(target.dataset.infoTip));
+      showTooltip(e, target.dataset.infoTitle || 'Detalle', esc(target.dataset.infoTip));
     });
     document.addEventListener('mousemove', (e) => {
       if (e.target.closest('[data-info-tip]')) moveTooltip(e);
@@ -227,175 +213,53 @@
     document.addEventListener('mouseout', (e) => {
       if (e.target.closest('[data-info-tip]')) hideTooltip();
     });
-    document.addEventListener('focusin', (e) => {
-      const target = e.target.closest('[data-info-tip]');
-      if (!target) return;
-      showTooltip(e, target.dataset.infoTitle || 'Información técnica', esc(target.dataset.infoTip));
-    });
-    document.addEventListener('focusout', (e) => {
-      if (e.target.closest('[data-info-tip]')) hideTooltip();
-    });
   };
 
   /* ------------------------------------------------------------------------
-     3. DEFAULT FALLBACK CONFIG & ENGINEERING MODELS
+     3. CONFIGURACIÓN BASE Y ADAPTADORES DE DATOS
   ------------------------------------------------------------------------ */
-  const FALLBACK_CONFIG = {
-    kwhMonth: { label: 'Consumo de Energía Eléctrica', unit: 'kWh/mes', icon: '⚡', min: 15000, max: 60000, step: 500, default: 38000, description: 'Demanda eléctrica mensual total de la planta.' },
-    gasM3Month: { label: 'Consumo de Gas Natural', unit: 'm³/mes', icon: '🔥', min: 800, max: 4500, step: 50, default: 2500, description: 'Volumen mensual de gas natural para hornos de tratamiento térmico.' },
-    employees: { label: 'Número de Empleados', unit: 'trabajadores', icon: '👥', min: 20, max: 150, step: 5, default: 60, description: 'Personal total operando en planta.' },
-    areaM2: { label: 'Área Construida', unit: 'm²', icon: '🏭', min: 1500, max: 6000, step: 100, default: 3000, description: 'Área total de la nave industrial.' },
-    shifts: { label: 'Régimen de Turnos', type: 'select', options: ['1 turno (8 h)', '2 turnos (16 h)', '3 turnos (24 h)'], default: '2 turnos (16 h)', icon: '🕒', description: 'Turnos diarios de operación.' },
-    elecTariffCOP: { label: 'Tarifa Eléctrica', unit: 'COP/kWh', icon: '💰', min: 350, max: 1100, step: 10, default: 680, description: 'Costo unitario de energía eléctrica.' },
-    gasTariffCOP: { label: 'Tarifa Gas Natural', unit: 'COP/m³', icon: '💰', min: 1200, max: 3500, step: 20, default: 2160, description: 'Costo unitario del gas natural.' },
-    energyOpexPct: { label: 'Peso Energético en OPEX', unit: '%', icon: '📊', min: 5, max: 25, step: 1, default: 15, description: 'Participación de los costos energéticos en OPEX.' }
-  };
-
-  const FALLBACK_PRESETS = [
-    {
-      id: 'pyme-metalurgica',
-      label: 'PYME Metalúrgica (Caso Base)',
-      icon: '🏭',
-      description: 'Parámetros de referencia de la planta automotriz.',
-      params: { kwhMonth: 38000, gasM3Month: 2500, employees: 60, areaM2: 3000, shifts: '2 turnos (16 h)', elecTariffCOP: 680, gasTariffCOP: 2160, energyOpexPct: 15 }
-    },
-    {
-      id: 'alta-demanda',
-      label: 'Alta Demanda',
-      icon: '🔥',
-      description: 'Operación a 3 turnos con alta carga y tarifas elevadas.',
-      params: { kwhMonth: 48000, gasM3Month: 2800, employees: 90, areaM2: 4500, shifts: '3 turnos (24 h)', elecTariffCOP: 900, gasTariffCOP: 3200, energyOpexPct: 18 }
-    },
-    {
-      id: 'eficiencia-maxima',
-      label: 'Eficiencia Máxima',
-      icon: '📉',
-      description: 'Planta optimizada con bajo consumo específico.',
-      params: { kwhMonth: 24000, gasM3Month: 1500, employees: 40, areaM2: 2200, shifts: '2 turnos (16 h)', elecTariffCOP: 500, gasTariffCOP: 1800, energyOpexPct: 11 }
-    }
-  ];
-
   const FALLBACK_CASE = {
-    name: 'MetalMecánica Automotriz de Colombia S.A.S.',
-    location: 'Zona Industrial, Colombia',
-    sector: 'Metalmecánica y Autopartes (CIIU 2930)',
+    name: 'Planta Manufacturera de Componentes Automotrices',
+    location: 'Zona industrial, región urbana de Colombia',
+    sector: 'Manufactura de componentes metálicos para el sector automotriz',
     employees: 60,
     areaM2: 3000,
-    shifts: '2 turnos (16 h)',
-    primaryEnergy: 'Electricidad (38.000 kWh/mes · 136.800 MJ/mes)',
-    secondaryEnergies: 'Gas Natural (2.500 m³/mes · 93.150 MJ/mes)',
+    shifts: '2 turnos (día y noche), 6 días a la semana',
+    primaryEnergy: 'Energía eléctrica (38.000 kWh/mes)',
+    secondaryEnergies: 'Gas natural (2.500 m³/mes en hornos) y aire comprimido (generado internamente)',
     totalMonthlyEnergyMJ: 229950,
     totalMonthlyEnergyKwhEq: 63875,
     energyOpexPct: 15,
     processes: [
-      { id: 'corte_prensado', name: 'Corte y Prensado', mainEnergy: 'Electricidad + Aire Comprimido', keyIssues: ['Marcha en vacío (35%)', 'Motores sobredimensionados'] },
-      { id: 'soldadura', name: 'Soldadura Automatizada', mainEnergy: 'Electricidad (Trifásica)', keyIssues: ['FP bajo (0.48)', 'Armónicos THD 18%'] },
-      { id: 'tratamiento_termico', name: 'Tratamiento Térmico', mainEnergy: 'Gas Natural + Auxiliares', keyIssues: ['Pérdidas chimenea (52%)', 'Exceso de aire combustión'] },
-      { id: 'aire_comprimido', name: 'Red Aire Comprimido', mainEnergy: 'Electricidad (Compresor 40 HP)', keyIssues: ['Fugas 25–30%', 'Sobrepresión sin VFD'] },
-      { id: 'ensamble_embalaje', name: 'Ensamble y Embalaje', mainEnergy: 'Electricidad + Neumática', keyIssues: ['Iluminación 3.000 m²', 'Bandas continuas'] }
+      { id: 'corte_prensado', name: 'Corte y prensado de láminas', mainEnergy: 'Energía eléctrica y aire comprimido', keyIssues: ['Tiempos de marcha en vacío entre lotes', 'Motores trabajando por debajo de su carga nominal'] },
+      { id: 'soldadura', name: 'Soldadura automatizada', mainEnergy: 'Energía eléctrica y aire comprimido', keyIssues: ['Bajo factor de potencia en equipos de soldadura', 'Picos de demanda eléctrica'] },
+      { id: 'tratamiento_termico', name: 'Tratamiento térmico de piezas', mainEnergy: 'Gas natural (hornos) y electricidad auxiliar', keyIssues: ['Pérdidas de calor en gases de chimenea y paredes', 'Falta de ajuste en la relación aire-combustible'] },
+      { id: 'aire_comprimido', name: 'Generación y red de aire comprimido', mainEnergy: 'Energía eléctrica (generación interna)', keyIssues: ['Fugas en tuberías y acoples neumáticos', 'Operación a presión más alta de la necesaria'] },
+      { id: 'ensamble_embalaje', name: 'Ensamble y embalaje', mainEnergy: 'Energía eléctrica y aire comprimido', keyIssues: ['Iluminación encendida de forma continua en 3.000 m²', 'Uso de herramientas neumáticas y bandas'] }
     ],
     currentSituation: [
-      'Sin política energética ni identificación formal de USE.',
-      'Medición solo global por factura (sin submedición por proceso).',
-      'Sin LBEn normalizada, IDEn ni control CUSUM / IB100.',
-      'Personal (2 turnos) sin formación en eficiencia energética.',
-      'Fugas de aire comprimido (28%), FP 0.48 y pérdidas térmicas en hornos.'
+      'No existe una política energética formal.',
+      'No se han identificado formalmente los usos significativos de energía (USE).',
+      'Los registros de consumo son mensuales y generales.',
+      'No hay indicadores ni metas energéticas.',
+      'El personal no ha sido capacitado en eficiencia energética.',
+      'No existe monitoreo continuo ni acción correctiva documentada.',
+      'Se busca reducir los costos energéticos (15% de los costos de operación).'
     ]
   };
 
-  const FALLBACK_PARETO = [
-    { id: 'hornos-tt', name: 'Hornos de tratamiento térmico', energySource: 'Gas Natural + Aux.', gasM3: 2500, elecKwh: 2200, energyMJ: 101070 },
-    { id: 'soldadura', name: 'Celdas de soldadura automatizada', energySource: 'Electricidad', gasM3: 0, elecKwh: 11400, energyMJ: 41040 },
-    { id: 'aire-comprimido', name: 'Sistema de aire comprimido', energySource: 'Electricidad', gasM3: 0, elecKwh: 10450, energyMJ: 37620 },
-    { id: 'prensas', name: 'Prensas y cizallas de corte', energySource: 'Electricidad', gasM3: 0, elecKwh: 9120, energyMJ: 32832 },
-    { id: 'iluminacion', name: 'Iluminación y servicios admin.', energySource: 'Electricidad', gasM3: 0, elecKwh: 2550, energyMJ: 9180 },
-    { id: 'ensamble', name: 'Ensamble y transporte interno', energySource: 'Electricidad', gasM3: 0, elecKwh: 2280, energyMJ: 8208 }
-  ];
-
-  const FALLBACK_REGRESSION = {
-    electricity: {
-      label: 'Electricidad',
-      unit: 'kWh/mes',
-      prodLabel: 'Producción Equivalente',
-      prodUnit: 't_eq/mes',
-      prodVar: 'P_eq',
-      m: 212.0,
-      e0: 11500,
-      r2: 0.914,
-      tariffCOP: 680,
-      mjPerUnit: 3.6,
-      defaultProd: 125,
-      minProd: 80,
-      maxProd: 175,
-      recommendedDeltaE0: 20,
-      recommendedDeltaM: 8,
-      monthlyData: [
-        { month: 'Ene', production: 95, actual: 31790 },
-        { month: 'Feb', production: 105, actual: 33680 },
-        { month: 'Mar', production: 112, actual: 35544 },
-        { month: 'Abr', production: 120, actual: 36740 },
-        { month: 'May', production: 128, actual: 39056 },
-        { month: 'Jun', production: 135, actual: 40000 },
-        { month: 'Jul', production: 142, actual: 41864 },
-        { month: 'Ago', production: 148, actual: 43216 },
-        { month: 'Sep', production: 152, actual: 43544 },
-        { month: 'Oct', production: 138, actual: 40966 },
-        { month: 'Nov', production: 118, actual: 36416 },
-        { month: 'Dic', production: 102, actual: 33184 }
-      ]
-    },
-    naturalGas: {
-      label: 'Gas Natural',
-      unit: 'm³/mes',
-      prodLabel: 'Producción Equivalente',
-      prodUnit: 't_eq/mes',
-      prodVar: 'P_term',
-      m: 14.8,
-      e0: 650,
-      r2: 0.892,
-      tariffCOP: 2160,
-      mjPerUnit: 37.26,
-      defaultProd: 125,
-      minProd: 80,
-      maxProd: 175,
-      recommendedDeltaE0: 26,
-      recommendedDeltaM: 4,
-      monthlyData: [
-        { month: 'Ene', production: 95, actual: 2066 },
-        { month: 'Feb', production: 105, actual: 2199 },
-        { month: 'Mar', production: 112, actual: 2325.6 },
-        { month: 'Abr', production: 120, actual: 2414 },
-        { month: 'May', production: 128, actual: 2564.4 },
-        { month: 'Jun', production: 135, actual: 2642 },
-        { month: 'Jul', production: 142, actual: 2766.6 },
-        { month: 'Ago', production: 148, actual: 2862.4 },
-        { month: 'Sep', production: 152, actual: 2889.6 },
-        { month: 'Oct', production: 138, actual: 2700.4 },
-        { month: 'Nov', production: 118, actual: 2392.4 },
-        { month: 'Dic', production: 102, actual: 2177.6 }
-      ]
-    }
-  };
-
-  /* ------------------------------------------------------------------------
-     4. RESILIENT DATA ADAPTERS
-  ------------------------------------------------------------------------ */
   const rawTerms = window.SGEN_TERMS_DATA || {};
   const rawGaps = window.SGEN_GAPS_DATA || {};
 
-  const CASE_CONFIG = rawGaps.caseStudyConfig || FALLBACK_CONFIG;
-  const SIMULATION_PRESETS = Array.isArray(rawGaps.simulationPresets) && rawGaps.simulationPresets.length
-    ? rawGaps.simulationPresets
-    : FALLBACK_PRESETS;
-  const USER_MANUAL = Array.isArray(rawGaps.userManual) ? rawGaps.userManual : [];
-  const QUICK_GLOSSARY = Array.isArray(rawGaps.quickGlossary) ? rawGaps.quickGlossary : [];
-
-  const getDefaultCaseParams = () => {
-    const out = {};
-    Object.entries(CASE_CONFIG).forEach(([k, cfg]) => {
-      out[k] = cfg.default;
-    });
-    return out;
+  const BASE_PARAMS = {
+    kwhMonth: 38000,
+    gasM3Month: 2500,
+    employees: 60,
+    areaM2: 3000,
+    shifts: '2 turnos (día y noche), 6 días a la semana',
+    elecTariffCOP: 680,
+    gasTariffCOP: 2160,
+    energyOpexPct: 15
   };
 
   const normalizeCaseStudy = () => {
@@ -410,7 +274,7 @@
           return {
             id: p.id || slugify(p.name || `proc-${idx}`),
             name: p.name || `Proceso ${idx + 1}`,
-            mainEnergy: p.mainEnergy || 'Electricidad',
+            mainEnergy: p.mainEnergy || 'Energía eléctrica',
             keyIssues: issues
           };
         })
@@ -426,9 +290,9 @@
       sector: pick(cs, ['sector'], FALLBACK_CASE.sector),
       employees: toNum(pick(cs, ['employees'], 60), 60),
       areaM2: toNum(pick(cs, ['areaM2'], 3000), 3000),
-      shifts: pick(cs, ['shifts'], '2 turnos (16 h)'),
+      shifts: pick(cs, ['shifts'], FALLBACK_CASE.shifts),
       primaryEnergy: pick(cs, ['primaryEnergy'], FALLBACK_CASE.primaryEnergy),
-      secondaryEnergies: Array.isArray(cs.secondaryEnergies) ? cs.secondaryEnergies[0] : String(cs.secondaryEnergies || FALLBACK_CASE.secondaryEnergies),
+      secondaryEnergies: Array.isArray(cs.secondaryEnergies) ? cs.secondaryEnergies.join(' · ') : String(cs.secondaryEnergies || FALLBACK_CASE.secondaryEnergies),
       totalMonthlyEnergyMJ: toNum(pick(cs, ['totalMonthlyEnergyMJ'], 229950), 229950),
       totalMonthlyEnergyKwhEq: toNum(pick(cs, ['totalMonthlyEnergyKwhEq'], 63875), 63875),
       energyOpexPct: 15,
@@ -452,7 +316,6 @@
         term: pick(t, ['term', 'name', 'title'], 'Término'),
         englishTerm: pick(t, ['englishTerm', 'english'], ''),
         category: cat,
-        normativeReference: pick(t, ['normativeReference'], ''),
         ownWords: own,
         caseApplication: pick(t, ['caseApplication'], ''),
         relationType: pick(t, ['relationType'], 'Complementario'),
@@ -467,7 +330,6 @@
           : (t.relatedProcesses ? [String(t.relatedProcesses)] : []),
         quick: {
           concept: q.concept || (own.length > 130 ? `${own.slice(0, 126)}…` : own),
-          citedRef: q.citedRef || `${pick(t, ['standard'], 'ISO 50001')}, ${pick(t, ['code'], '')}`,
           keywords: Array.isArray(q.keywords) ? q.keywords : [],
           visualIcon: q.visualIcon || fallbackIcons[cat] || '⚡'
         }
@@ -477,11 +339,11 @@
 
   const normalizeCategories = (terms) => {
     const defaultCats = [
-      { id: 'organizacion', code: '3.1', name: 'Organización', color: '#38bdf8', summary: 'Actores, liderazgo y límites.' },
-      { id: 'sistema_gestion', code: '3.2', name: 'Sistema de gestión', color: '#a78bfa', summary: 'Política, alcance y gobernanza.' },
-      { id: 'requisitos', code: '3.3', name: 'Requisitos', color: '#f59e0b', summary: 'Conformidad, documentos y auditoría.' },
-      { id: 'desempeno', code: '3.4', name: 'Desempeño', color: '#10b981', summary: 'IDEn, LBEn y normalización.' },
-      { id: 'energia', code: '3.5', name: 'Energía', color: '#f43f5e', summary: 'Uso, consumo, USE y revisión.' }
+      { id: 'organizacion', code: '3.1', name: 'Organización', color: '#38bdf8', summary: 'Estructura de la empresa, dirección, alcance, límites y partes interesadas.' },
+      { id: 'sistema_gestion', code: '3.2', name: 'Sistema de gestión', color: '#a78bfa', summary: 'Política energética, equipo de gestión y figura del auditor energético.' },
+      { id: 'requisitos', code: '3.3', name: 'Requisitos', color: '#f59e0b', summary: 'Cumplimiento, no conformidades, acciones correctivas, documentos y auditorías.' },
+      { id: 'desempeno', code: '3.4', name: 'Desempeño', color: '#10b981', summary: 'Medición, indicadores, línea de base, variables relevantes, objetivos y metas.' },
+      { id: 'energia', code: '3.5', name: 'Energía', color: '#f43f5e', summary: 'Consumo, eficiencia, usos significativos, revisión, balance y flujo energético.' }
     ];
     const source = Array.isArray(rawTerms.categories) && rawTerms.categories.length ? rawTerms.categories : defaultCats;
     return source.map((c, idx) => {
@@ -491,111 +353,10 @@
         code: c.code || defaultCats[idx]?.code || `3.${idx + 1}`,
         name: c.name || defaultCats[idx]?.name || id,
         shortName: defaultCats.find((d) => d.id === id)?.name || c.name || id,
-        count50001: c.count50001 !== undefined ? toNum(c.count50001, 0) : terms.filter((t) => t.category === id && t.standard.includes('50001')).length,
-        count50002: c.count50002 !== undefined ? toNum(c.count50002, 0) : terms.filter((t) => t.category === id && t.standard.includes('50002')).length,
+        count50001: terms.filter((t) => t.category === id && t.standard.includes('50001')).length,
+        count50002: terms.filter((t) => t.category === id && t.standard.includes('50002')).length,
         color: c.color || defaultCats[idx]?.color || '#38bdf8',
         summary: c.summary || defaultCats[idx]?.summary || ''
-      };
-    });
-  };
-
-  const normalizeBasePareto = () => {
-    const raw = rawGaps.engineeringModels && rawGaps.engineeringModels.loadCensusAndPareto;
-    const list = Array.isArray(raw) && raw.length ? raw : FALLBACK_PARETO;
-    return list.map((item, idx) => {
-      const rawCarrier = pick(item, ['energyCarrier', 'energySource'], 'Electricidad');
-      const carrierStr = Array.isArray(rawCarrier) ? rawCarrier.join(' + ') : String(rawCarrier);
-      const gasM3 = toNum(item.gasM3PerMonth ?? item.gasM3, 0);
-      const elecKwh = toNum(item.elecKwhPerMonth ?? item.elecKwh, 0);
-      const mj = toNum(item.mjPerMonth ?? item.energyMJ, gasM3 * 37.26 + elecKwh * 3.6);
-      return {
-        id: item.id || `load-${idx + 1}`,
-        name: pick(item, ['system', 'name'], `Carga ${idx + 1}`),
-        energySource: carrierStr,
-        baseGasM3: gasM3,
-        baseElecKwh: elecKwh,
-        baseMJ: mj,
-        keyEquipment: pick(item, ['keyEquipment'], ''),
-        improvementOpportunity: pick(item, ['improvementOpportunity'], '')
-      };
-    });
-  };
-
-  const normalizeBaseRegression = () => {
-    const raw = rawGaps.engineeringModels && rawGaps.engineeringModels.baselineRegression;
-    if (raw && raw.electricityModel && raw.gasModel && Array.isArray(raw.monthlyData) && raw.monthlyData.length >= 4) {
-      const em = raw.electricityModel;
-      const gm = raw.gasModel;
-      const md = raw.monthlyData;
-      const prods = md.map((d) => toNum(d.pEqTons, 125));
-      const minP = Math.max(20, Math.floor(Math.min(...prods) * 0.85));
-      const maxP = Math.ceil(Math.max(...prods) * 1.15);
-      const avgP = Math.round(toNum(raw.meta && raw.meta.meanPEquivalentTons, 125));
-
-      const elecM = toNum(em.slopeKwhPerTon, 212);
-      const elecE0 = toNum(em.interceptKwh, 11500);
-      const elecDeltaE0 = Math.max(5, Math.min(40, Math.round(((elecE0 - toNum(em.targetInterceptKwh, 9200)) / elecE0) * 100)));
-      const elecDeltaM = Math.max(1, Math.min(25, Math.round(((elecM - toNum(em.targetSlopeKwhPerTon, 208.5)) / elecM) * 100)));
-
-      const gasM = toNum(gm.slopeM3PerTon, 14.8);
-      const gasE0 = toNum(gm.interceptM3, 650);
-      const gasDeltaE0 = Math.max(5, Math.min(40, Math.round(((gasE0 - toNum(gm.targetInterceptM3, 480)) / gasE0) * 100)));
-      const gasDeltaM = Math.max(1, Math.min(25, Math.round(((gasM - toNum(gm.targetSlopeM3PerTon, 14.2)) / gasM) * 100)));
-
-      return {
-        electricity: {
-          label: 'Electricidad',
-          unit: 'kWh/mes',
-          prodLabel: 'Producción Equivalente',
-          prodUnit: 't_eq/mes',
-          prodVar: 'P_eq',
-          m: elecM,
-          e0: elecE0,
-          r2: toNum(em.r2, 0.914),
-          tariffCOP: CASE_CONFIG.elecTariffCOP.default,
-          mjPerUnit: 3.6,
-          defaultProd: avgP,
-          minProd: minP,
-          maxProd: maxP,
-          recommendedDeltaE0: elecDeltaE0,
-          recommendedDeltaM: elecDeltaM,
-          monthlyData: md.map((d) => ({ month: d.month, production: toNum(d.pEqTons, 125), actual: toNum(d.elecRealKwh, 38000) }))
-        },
-        naturalGas: {
-          label: 'Gas Natural',
-          unit: 'm³/mes',
-          prodLabel: 'Producción Equivalente',
-          prodUnit: 't_eq/mes',
-          prodVar: 'P_term',
-          m: gasM,
-          e0: gasE0,
-          r2: toNum(gm.r2, 0.892),
-          tariffCOP: CASE_CONFIG.gasTariffCOP.default,
-          mjPerUnit: 37.26,
-          defaultProd: avgP,
-          minProd: minP,
-          maxProd: maxP,
-          recommendedDeltaE0: gasDeltaE0,
-          recommendedDeltaM: gasDeltaM,
-          monthlyData: md.map((d) => ({ month: d.month, production: toNum(d.pEqTons, 125), actual: toNum(d.gasRealM3, 2500) }))
-        }
-      };
-    }
-    return JSON.parse(JSON.stringify(FALLBACK_REGRESSION));
-  };
-
-  const normalizeUpmeIncentives = () => {
-    const raw = rawGaps.engineeringModels && rawGaps.engineeringModels.taxIncentivesUPME;
-    if (!Array.isArray(raw) || !raw.length) return [];
-    return raw.map((it) => {
-      const incArr = Array.isArray(it.applicableIncentives) ? it.applicableIncentives : null;
-      const estBenefit = it.estimatedBenefitCopPerYear !== undefined ? `~${fmtCOP(it.estimatedBenefitCopPerYear, true)}/año` : 'Beneficio Ley 1715';
-      return {
-        name: pick(it, ['investment', 'name'], 'Proyecto GEE'),
-        legalBasis: pick(it, ['baseLegal', 'legalBasis'], 'Ley 1715 / Res. UPME 463'),
-        benefit: incArr ? incArr.join(' · ') : pick(it, ['benefit'], ''),
-        rate: estBenefit,
-        applicability: pick(it, ['condition', 'applicability'], '')
       };
     });
   };
@@ -605,12 +366,11 @@
     if (!raw || !Array.isArray(raw.nodes) || raw.nodes.length < 4) {
       return { nodes: [], links: [] };
     }
-    const rawLinks = Array.isArray(raw.links) ? raw.links : (Array.isArray(raw.edges) ? raw.edges : []);
-    const pdcaNodes = raw.nodes.filter((n) => n.group === 'pdca');
-    const i01Nodes = raw.nodes.filter((n) => n.group === 'iso50001');
-    const i02Nodes = raw.nodes.filter((n) => n.group === 'iso50002');
-    const famNodes = raw.nodes.filter((n) => n.group === 'familia');
-    const otherNodes = raw.nodes.filter((n) => !['pdca', 'iso50001', 'iso50002', 'familia'].includes(n.group));
+    const rawNodes = raw.nodes.filter((n) => n.group !== 'familia');
+    const rawLinks = Array.isArray(raw.links) ? raw.links : [];
+    const pdcaNodes = rawNodes.filter((n) => n.group === 'pdca');
+    const i01Nodes = rawNodes.filter((n) => n.group === 'iso50001');
+    const i02Nodes = rawNodes.filter((n) => n.group === 'iso50002');
 
     const coordMap = {};
     const pdcaCoords = [{ x: 470, y: 120 }, { x: 565, y: 215 }, { x: 470, y: 310 }, { x: 375, y: 215 }];
@@ -619,40 +379,29 @@
     i01Nodes.forEach((n, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      coordMap[n.id] = { x: col === 0 ? 105 : 250, y: 66 + row * 82 + (col === 1 ? 26 : 0) };
+      coordMap[n.id] = { x: col === 0 ? 105 : 250, y: 66 + row * 78 + (col === 1 ? 24 : 0) };
     });
 
     i02Nodes.forEach((n, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      coordMap[n.id] = { x: col === 0 ? 695 : 835, y: 92 + row * 104 + (col === 1 ? 30 : 0) };
-    });
-
-    famNodes.forEach((n, i) => {
-      const x = famNodes.length > 1 ? 210 + (i / (famNodes.length - 1)) * 520 : 470;
-      coordMap[n.id] = { x: Math.round(x), y: 455 };
-    });
-
-    otherNodes.forEach((n, i) => {
-      const angle = (i / Math.max(1, otherNodes.length)) * Math.PI * 2;
-      coordMap[n.id] = { x: Math.round(470 + Math.cos(angle) * 280), y: Math.round(250 + Math.sin(angle) * 160) };
+      coordMap[n.id] = { x: col === 0 ? 695 : 835, y: 92 + row * 100 + (col === 1 ? 28 : 0) };
     });
 
     const groupStd = (g) => {
-      if (g === 'iso50001') return 'ISO 50001:2018';
-      if (g === 'iso50002') return 'ISO 50002:2014';
+      if (g === 'iso50001') return 'ISO 50001';
+      if (g === 'iso50002') return 'ISO 50002';
       if (g === 'pdca') return 'Ciclo PHVA';
-      if (g === 'familia') return 'Familia ISO 50000 / RECIEE';
-      return 'ISO 50001:2018';
+      return 'ISO 50001';
     };
 
-    const nodes = raw.nodes.map((n, idx) => {
-      const pos = (typeof n.x === 'number' && typeof n.y === 'number') ? { x: n.x, y: n.y } : (coordMap[n.id] || { x: 470, y: 230 });
+    const nodes = rawNodes.map((n, idx) => {
+      const pos = (typeof n.x === 'number' && typeof n.y === 'number') ? { x: n.x, y: n.y } : (coordMap[n.id] || { x: 470, y: 215 });
       return {
         id: String(n.id || `n-${idx}`),
-        label: pick(n, ['label', 'name'], `Nodo ${idx + 1}`),
-        group: pick(n, ['group'], 'sistema_gestion'),
-        standard: pick(n, ['standard'], groupStd(n.group)),
+        label: pick(n, ['label', 'name'], `Concepto ${idx + 1}`),
+        group: pick(n, ['group'], 'iso50001'),
+        standard: groupStd(n.group),
         x: pos.x,
         y: pos.y,
         description: pick(n, ['detail', 'description'], '')
@@ -672,10 +421,6 @@
     return { nodes, links };
   };
 
-  /* Immutable Baselines for Live Scaling & Reset */
-  const BASE_PARAMS = getDefaultCaseParams();
-  const BASE_PARETO = normalizeBasePareto();
-  const BASE_REGRESSION = normalizeBaseRegression();
   const BASE_GAPS = (Array.isArray(rawGaps.gapChecklist) ? rawGaps.gapChecklist : []).map((g) => ({
     ...g,
     chapterNum: extractChapterNum(g.chapter)
@@ -689,16 +434,12 @@
   const DATA = {
     caseStudy: normalizeCaseStudy(),
     terms: normalizeTerms(),
-    epistemologicalPillars: Array.isArray(rawTerms.epistemologicalPillars) ? rawTerms.epistemologicalPillars : [],
     conceptMap: normalizeConceptMap(),
     summaryMetrics: { ...BASE_SUMMARY_METRICS },
     chapterMaturity: BASE_CHAPTER_MATURITY.map((c) => ({ ...c })),
     gapChecklist: BASE_GAPS.map((g) => ({ ...g })),
     topThreeGaps: Array.isArray(rawGaps.topThreeGaps) ? rawGaps.topThreeGaps : [],
     energyMatrix: [],
-    pareto: { items: [], totalMJ: 229950 },
-    regression: JSON.parse(JSON.stringify(BASE_REGRESSION)),
-    upmeIncentives: normalizeUpmeIncentives(),
     sankeyModel: null
   };
   DATA.categories = normalizeCategories(DATA.terms);
@@ -706,60 +447,46 @@
   const STATE = {
     activeView: 'vista-1',
     caseParams: { ...BASE_PARAMS },
-    randomSeed: 2026,
     sankeyFilter: 'all',
     sankeyHighlight: null,
     activeProcessId: null,
 
-    // Vista 2: Terms Explorer & Drawer
+    // Sección 2: Definiciones
     termSearch: '',
     termStandard: 'all',
     termCategory: 'all',
-    termRelation: 'all',
-    termProcess: 'all',
     termViewMode: 'cards',
     activeDrawerTermId: null,
     selectedConceptNode: DATA.conceptMap.nodes[0] ? DATA.conceptMap.nodes[0].id : null,
 
-    // Vista 3: Quantitative Lab + Monte Carlo
-    carrier: 'electricity',
-    simProd: BASE_REGRESSION.electricity.defaultProd,
-    simDeltaE0: BASE_REGRESSION.electricity.recommendedDeltaE0,
-    simDeltaM: BASE_REGRESSION.electricity.recommendedDeltaM,
-    monteCarloActive: { electricity: false, naturalGas: false },
-    monteCarloPoints: { electricity: null, naturalGas: null },
-    monteCarloR2: { electricity: null, naturalGas: null },
-
-    // Vista 4: Interactive Gap Checklist
+    // Sección 3: Checklist de Brechas
     gapSearch: '',
     gapChapter: 'all',
     gapPdca: 'all',
     gapCompliance: 'all',
     gapApplication: 'all',
-    gapPriority: 'all',
     gapViewMode: 'table',
     expandedGapIds: new Set(),
     gapEditsCount: 0,
 
-    // Vista 5: Top 3 Gaps
+    // Sección 4: Top 3 Brechas
     activeTopGapIndex: 0,
     showAllTopGaps: false,
 
-    // Guided Tour
+    // Pestaña 5: Casos de Práctica
+    practiceParams: { kwhMonth: 38000, gasM3Month: 2500, employees: 60, areaM2: 3000, shifts: '2 turnos (16 h)', energyOpexPct: 15 },
+    practiceWeights: null,
+
+    // Tour interactivo guiado
     tourActive: false,
-    tourStep: 0
+    tourSteps: [],
+    tourIndex: 0,
+    tourFull: false
   };
 
   /* ------------------------------------------------------------------------
-     5. LIVE DATA PROPAGATION ENGINE (CONFIGURATOR → ALL DOWNSTREAM VIEWS)
+     4. CÁLCULO DEL BALANCE Y FLUJOS DEL CASO DE ESTUDIO
   ------------------------------------------------------------------------ */
-  const hoursFromShifts = (shiftStr) => {
-    const s = String(shiftStr || '');
-    if (s.includes('1 turno')) return 208;
-    if (s.includes('3 turnos')) return 624;
-    return 416;
-  };
-
   const computeScaledSankey = (kwhMonth, gasM3Month) => {
     const elecScale = kwhMonth / 38000;
     const gasScale = gasM3Month / 2500;
@@ -780,7 +507,6 @@
       const procTotals = {};
       const scaledLinks = [];
 
-      // First scale input -> process links
       live.links.forEach((lk) => {
         const src = origNodeMap[lk.source];
         const tgt = origNodeMap[lk.target];
@@ -801,7 +527,6 @@
         }
       });
 
-      // Then scale process -> output links preserving exact useful/loss ratios per process
       const outTotals = {};
       live.links.forEach((lk) => {
         const src = origNodeMap[lk.source];
@@ -839,7 +564,7 @@
           col: colOf(n.type),
           type: n.type,
           label: n.name || n.id,
-          sub: n.type === 'useful' ? 'Salida útil verificada' : (n.type === 'loss' ? 'Pérdida energética' : (n.type === 'input' ? 'Portador primario' : 'Proceso / USE')),
+          sub: n.type === 'useful' ? 'Energía aprovechada' : (n.type === 'loss' ? 'Pérdida energética' : (n.type === 'input' ? 'Fuente de energía' : 'Proceso de planta')),
           value,
           color: colorOf(n)
         };
@@ -860,39 +585,31 @@
     return null;
   };
 
-  const recomputeCaseModels = (rerenderAll = false) => {
+  const recomputeCaseModels = () => {
     const p = STATE.caseParams;
     const kwhMonth = toNum(p.kwhMonth, 38000);
     const gasM3Month = toNum(p.gasM3Month, 2500);
-    const employees = toNum(p.employees, 60);
-    const areaM2 = toNum(p.areaM2, 3000);
-    const shifts = String(p.shifts || '2 turnos (16 h)');
     const elecTariff = toNum(p.elecTariffCOP, 680);
     const gasTariff = toNum(p.gasTariffCOP, 2160);
-    const opexPct = toNum(p.energyOpexPct, 15);
 
-    // 1. Physical & Financial Matrix
     const elecMJ = Math.round(kwhMonth * 3.6);
     const gasMJ = Math.round(gasM3Month * 37.26);
     const totalMJ = elecMJ + gasMJ;
     const totalKwhEq = Math.round(totalMJ / 3.6);
-    const elecPct = totalMJ > 0 ? (elecMJ / totalMJ) * 100 : 50;
+    const elecPct = totalMJ > 0 ? (elecMJ / totalMJ) * 100 : 59.5;
     const gasPct = 100 - elecPct;
 
     const elecCostCOP = Math.round(kwhMonth * elecTariff);
     const gasCostCOP = Math.round(gasM3Month * gasTariff);
     const totalCostCOP = elecCostCOP + gasCostCOP;
-    const elecCostPct = totalCostCOP > 0 ? (elecCostCOP / totalCostCOP) * 100 : 80;
+    const elecCostPct = totalCostCOP > 0 ? (elecCostCOP / totalCostCOP) * 100 : 82.7;
     const gasCostPct = 100 - elecCostPct;
-
-    const elecCO2 = (kwhMonth * 0.164) / 1000;
-    const gasCO2 = (gasM3Month * 1.98) / 1000;
 
     DATA.energyMatrix = [
       {
         id: 'electricity',
-        name: 'Electricidad',
-        icon: CASE_CONFIG.kwhMonth.icon || '⚡',
+        name: 'Energía Eléctrica',
+        icon: '⚡',
         unit: 'kWh/mes',
         quantity: kwhMonth,
         conversionFactor: '3,60 MJ/kWh',
@@ -901,13 +618,12 @@
         unitCostCOP: elecTariff,
         costCOP: elecCostCOP,
         costPct: elecCostPct,
-        co2TonsMonth: elecCO2,
         color: 'var(--cobalt)'
       },
       {
         id: 'naturalGas',
         name: 'Gas Natural',
-        icon: CASE_CONFIG.gasM3Month.icon || '🔥',
+        icon: '🔥',
         unit: 'm³/mes',
         quantity: gasM3Month,
         conversionFactor: '37,26 MJ/m³',
@@ -916,123 +632,20 @@
         unitCostCOP: gasTariff,
         costCOP: gasCostCOP,
         costPct: gasCostPct,
-        co2TonsMonth: gasCO2,
         color: 'var(--amber)'
       }
     ];
 
-    // 2. Update Case Study & propagate back to window.SGEN_TERMS_DATA.caseStudy
-    DATA.caseStudy.employees = employees;
-    DATA.caseStudy.areaM2 = areaM2;
-    DATA.caseStudy.shifts = shifts;
-    DATA.caseStudy.energyOpexPct = opexPct;
     DATA.caseStudy.totalMonthlyEnergyMJ = totalMJ;
     DATA.caseStudy.totalMonthlyEnergyKwhEq = totalKwhEq;
     DATA.caseStudy.totalMonthlyCostCOP = totalCostCOP;
-    DATA.caseStudy.primaryEnergy = `Electricidad (${fmtNum(kwhMonth)} kWh/mes · ${fmtNum(elecMJ)} MJ/mes)`;
-    DATA.caseStudy.secondaryEnergies = `Gas Natural (${fmtNum(gasM3Month)} m³/mes · ${fmtNum(gasMJ)} MJ/mes)`;
-
-    if (window.SGEN_TERMS_DATA && window.SGEN_TERMS_DATA.caseStudy) {
-      window.SGEN_TERMS_DATA.caseStudy.employees = employees;
-      window.SGEN_TERMS_DATA.caseStudy.areaM2 = areaM2;
-      window.SGEN_TERMS_DATA.caseStudy.shifts = shifts;
-      window.SGEN_TERMS_DATA.caseStudy.totalMonthlyEnergyMJ = totalMJ;
-      window.SGEN_TERMS_DATA.caseStudy.totalMonthlyEnergyKwhEq = totalKwhEq;
-      window.SGEN_TERMS_DATA.caseStudy.primaryEnergy = DATA.caseStudy.primaryEnergy;
-    }
-
-    // 3. Scale Sankey Flows
     DATA.sankeyModel = computeScaledSankey(kwhMonth, gasM3Month);
-
-    // 4. Scale Pareto Census (preserving carrier shares)
-    const elecScale = kwhMonth / 38000;
-    const gasScale = gasM3Month / 2500;
-    const scaledPareto = BASE_PARETO.map((it) => {
-      const gM3 = it.baseGasM3 * gasScale;
-      const eKwh = it.baseElecKwh * elecScale;
-      const mj = Math.round(gM3 * 37.26 + eKwh * 3.6);
-      return {
-        ...it,
-        gasM3: Math.round(gM3),
-        elecKwh: Math.round(eKwh),
-        energyMJ: mj
-      };
-    }).sort((a, b) => b.energyMJ - a.energyMJ);
-
-    const pTotal = scaledPareto.reduce((s, x) => s + x.energyMJ, 0) || 1;
-    let runPct = 0;
-    scaledPareto.forEach((x) => {
-      x.sharePct = (x.energyMJ / pTotal) * 100;
-      const prev = runPct;
-      runPct += x.sharePct;
-      x.cumulativePct = Math.min(100, runPct);
-      x.isUSE = prev < 80;
-    });
-    DATA.pareto = { items: scaledPareto, totalMJ: pTotal };
-
-    // 5. Scale LBEn Regression Datasets so mean == new kwhMonth & gasM3Month (preserving R² & shape)
-    const scaleCarrierReg = (baseReg, targetMean, tariff) => {
-      const baseMean = baseReg.monthlyData.reduce((s, d) => s + d.actual, 0) / baseReg.monthlyData.length;
-      const factor = baseMean > 0 ? targetMean / baseMean : 1;
-      return {
-        ...baseReg,
-        m: baseReg.m * factor,
-        e0: baseReg.e0 * factor,
-        tariffCOP: tariff,
-        monthlyData: baseReg.monthlyData.map((d) => ({
-          month: d.month,
-          production: d.production,
-          actual: d.actual * factor
-        }))
-      };
-    };
-
-    DATA.regression.electricity = scaleCarrierReg(BASE_REGRESSION.electricity, kwhMonth, elecTariff);
-    DATA.regression.naturalGas = scaleCarrierReg(BASE_REGRESSION.naturalGas, gasM3Month, gasTariff);
-
-    // Clear Monte Carlo points when base consumption scales so series stays synchronized
-    STATE.monteCarloActive = { electricity: false, naturalGas: false };
-    STATE.monteCarloPoints = { electricity: null, naturalGas: null };
-    STATE.monteCarloR2 = { electricity: null, naturalGas: null };
-    document.getElementById('btn-reset-monte-carlo')?.classList.add('is-hidden');
-
-    // 6. Scale estimated annual savings in summaryMetrics for Vista 4 & Vista 5
-    const targetSavPct = toNum(BASE_SUMMARY_METRICS.targetSavingsPct, 16.4);
-    DATA.summaryMetrics.estimatedAnnualSavingsCOP = Math.round(totalCostCOP * 12 * (targetSavPct / 100));
-    DATA.summaryMetrics.estimatedAnnualEnergySavedMJ = Math.round(totalMJ * 12 * (targetSavPct / 100));
-    DATA.summaryMetrics.estimatedCO2AvoidedTonsYr = Number(((elecCO2 + gasCO2) * 12 * (targetSavPct / 100)).toFixed(1));
-
-    if (rerenderAll) {
-      renderTelemetryRibbon();
-      renderHeroLiveStats();
-      renderConfiguratorLiveFooter();
-      renderCaseProfile();
-      renderPlantSchematics();
-      renderProcessesGrid();
-      renderEnergyMatrix();
-      renderSankey();
-      renderPareto();
-      renderSimulator(true);
-      renderGapsSummaryKpis();
-      updateContextPills();
-      renderTop3ExecutiveBanner();
-      syncLeakCalcWithCase();
-    }
-  };
-
-  const updateContextPills = () => {
-    const p = STATE.caseParams;
-    const txt = `⚡ ${fmtNum(p.kwhMonth)} kWh · 🔥 ${fmtNum(p.gasM3Month)} m³ · 👥 ${p.employees}`;
-    const labPill = document.getElementById('lab-case-context-pill');
-    const v4Pill = document.getElementById('vista4-context-pill');
-    if (labPill) labPill.textContent = txt;
-    if (v4Pill) v4Pill.textContent = txt;
   };
 
   /* ------------------------------------------------------------------------
-     6. GLOBAL SHELL: THEME, TABS (6 VIEWS), KEYBOARD SHORTCUTS, TOUR
+     5. NAVEGACIÓN DE 4 SECCIONES, TEMA E IMPRESIÓN
   ------------------------------------------------------------------------ */
-  const VALID_VIEWS = ['vista-1', 'vista-2', 'vista-3', 'vista-4', 'vista-5', 'vista-6'];
+  const VALID_VIEWS = ['vista-1', 'vista-2', 'vista-3', 'vista-4', 'vista-5'];
 
   const checkDataHealth = () => {
     const banner = document.getElementById('data-status-banner');
@@ -1041,7 +654,7 @@
     if (!window.SGEN_TERMS_DATA || !DATA.terms.length) warnings.push('data/terms-data.js');
     if (!window.SGEN_GAPS_DATA || !DATA.gapChecklist.length) warnings.push('data/gaps-and-engineering-data.js');
     if (warnings.length) {
-      banner.textContent = `Aviso: no se detectaron ${warnings.join(' y ')}. Usando modelos de respaldo.`;
+      banner.textContent = `Aviso: no se detectaron ${warnings.join(' y ')}.`;
       banner.classList.remove('is-hidden');
     }
   };
@@ -1049,14 +662,13 @@
   const applyTheme = (theme) => {
     document.documentElement.setAttribute('data-theme', theme);
     const lbl = document.getElementById('theme-label');
-    if (lbl) lbl.textContent = theme === 'dark' ? 'Papel Claro' : 'Oscuro Industrial';
+    if (lbl) lbl.textContent = theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro';
   };
 
   const toggleTheme = () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     localStorage.setItem('sgen-theme', next);
-    showToast(`Tema visual: ${next === 'dark' ? 'Oscuro Industrial' : 'Papel Claro'}`);
   };
 
   const initTheme = () => {
@@ -1066,37 +678,10 @@
   };
 
   const initHeaderActions = () => {
-    const ribbon = document.getElementById('telemetry-ribbon');
-    const btnRibbon = document.getElementById('btn-toggle-ribbon');
-    btnRibbon?.addEventListener('click', () => {
-      const collapsed = ribbon.classList.toggle('is-collapsed');
-      btnRibbon.setAttribute('aria-expanded', String(!collapsed));
+    document.getElementById('btn-print')?.addEventListener('click', () => {
+      buildPrintReport();
+      window.print();
     });
-    document.getElementById('btn-print')?.addEventListener('click', () => window.print());
-    document.getElementById('btn-print-from-manual')?.addEventListener('click', () => window.print());
-    document.getElementById('btn-shortcuts-modal')?.addEventListener('click', () => toggleShortcutsModal(true));
-    document.getElementById('btn-open-shortcuts-from-manual')?.addEventListener('click', () => toggleShortcutsModal(true));
-    document.getElementById('btn-close-shortcuts')?.addEventListener('click', () => toggleShortcutsModal(false));
-    document.getElementById('btn-ok-shortcuts')?.addEventListener('click', () => toggleShortcutsModal(false));
-    document.getElementById('shortcuts-modal-backdrop')?.addEventListener('click', (e) => {
-      if (e.target.id === 'shortcuts-modal-backdrop') toggleShortcutsModal(false);
-    });
-    document.getElementById('btn-start-tour-header')?.addEventListener('click', () => startGuidedTour());
-    document.getElementById('btn-start-tour-manual')?.addEventListener('click', () => startGuidedTour());
-    document.getElementById('btn-start-tour-from-modal')?.addEventListener('click', () => {
-      toggleShortcutsModal(false);
-      startGuidedTour();
-    });
-  };
-
-  const toggleShortcutsModal = (show) => {
-    const backdrop = document.getElementById('shortcuts-modal-backdrop');
-    if (!backdrop) return;
-    const isHidden = backdrop.classList.contains('is-hidden');
-    const nextShow = show !== undefined ? show : isHidden;
-    backdrop.classList.toggle('is-hidden', !nextShow);
-    backdrop.setAttribute('aria-hidden', String(!nextShow));
-    syncOverlayLock();
   };
 
   const initKeyboardShortcuts = () => {
@@ -1107,55 +692,17 @@
       if (e.key === 'Escape') {
         closeTermDrawer();
         closeProcessDrawer();
-        toggleShortcutsModal(false);
-        stopGuidedTour();
+        stopTour();
         return;
       }
       if (isInput || e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+      if (e.key >= '1' && e.key <= '5') {
         e.preventDefault();
-        toggleShortcutsModal();
-        return;
-      }
-      if (e.key === 't' || e.key === 'T') {
-        e.preventDefault();
-        toggleTheme();
-        return;
-      }
-      if (e.key >= '1' && e.key <= '6') {
-        e.preventDefault();
-        const viewId = `vista-${e.key}`;
-        switchView(viewId, true);
+        switchView(`vista-${e.key}`, true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
-  };
-
-  const renderTelemetryRibbon = () => {
-    const grid = document.getElementById('telemetry-grid');
-    if (!grid) return;
-    const cs = DATA.caseStudy;
-    const elec = DATA.energyMatrix[0];
-    const gas = DATA.energyMatrix[1];
-    const readiness = toNum(DATA.summaryMetrics.overallReadinessPct, 6.5);
-
-    const cells = [
-      { label: `${CASE_CONFIG.kwhMonth.icon} Electricidad`, val: `${fmtNum(elec.quantity)} kWh/mes`, sub: `${fmtNum(elec.energyMJ)} MJ (${fmtPct(elec.energyPct)})`, accent: '' },
-      { label: `${CASE_CONFIG.gasM3Month.icon} Gas Natural`, val: `${fmtNum(gas.quantity)} m³/mes`, sub: `${fmtNum(gas.energyMJ)} MJ (${fmtPct(gas.energyPct)})`, accent: 'accent-amber' },
-      { label: 'Balance Total', val: `${fmtNum(cs.totalMonthlyEnergyMJ)} MJ/mes`, sub: `${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq`, accent: 'accent-emerald' },
-      { label: `${CASE_CONFIG.employees.icon} Planta`, val: `${cs.employees} emp. · ${fmtNum(cs.areaM2)} m²`, sub: cs.shifts, accent: 'accent-violet' },
-      { label: 'Gasto Energético', val: fmtCOP(cs.totalMonthlyCostCOP, true), sub: `${cs.energyOpexPct}% del OPEX`, accent: 'accent-crimson' },
-      { label: 'Madurez SGEn', val: `${fmtNum(readiness, 1)}%`, sub: `Meta ahorro: -${fmtNum(DATA.summaryMetrics.targetSavingsPct, 1)}%`, accent: 'accent-emerald' }
-    ];
-
-    grid.innerHTML = cells.map((c) => `
-      <div class="telemetry-cell ${c.accent}">
-        <span class="telemetry-label">${esc(c.label)}</span>
-        <span class="telemetry-val">${esc(c.val)}</span>
-        <span class="telemetry-sub">${esc(c.sub)}</span>
-      </div>
-    `).join('');
   };
 
   const switchView = (viewId, updateHash = true) => {
@@ -1206,124 +753,11 @@
     });
   };
 
-  /* Guided 6-Step Interactive Tour */
-  const TOUR_STEPS = [
-    {
-      view: 'vista-1',
-      selector: '#case-configurator-section',
-      title: '1. Configurador Interactivo del Caso',
-      desc: 'Mueve los sliders, aplica presets o genera un caso aleatorio: toda la plataforma (Sankey, Pareto, LBEn y ahorros) se recalcula en tiempo real.'
-    },
-    {
-      view: 'vista-1',
-      selector: '#sankey-diagram-stage',
-      title: '2. Diagrama Sankey Energético',
-      desc: 'Filtra por electricidad, gas o pérdidas y haz clic en cualquier banda para inspeccionar su flujo en MJ/mes y kWh-eq.'
-    },
-    {
-      view: 'vista-2',
-      selector: '#terms-explorer-container',
-      title: '3. Mosaico Visual de 55 Términos ISO',
-      desc: 'Tarjetas ultra-compactas con icono y concepto rápido. Haz clic en cualquiera para abrir la ficha doctoral completa y saltar al término par.'
-    },
-    {
-      view: 'vista-3',
-      selector: '#lab-simulator-section',
-      title: '4. Laboratorio LBEn · IB100 · CUSUM',
-      desc: 'Alterna entre ⚡ Electricidad y 🔥 Gas, ajusta ΔE₀/Δm o pulsa "Monte Carlo" para simular series aleatorias históricas (±10–18%).'
-    },
-    {
-      view: 'vista-4',
-      selector: '#gaps-checklist-container',
-      title: '5. Checklist Interactivo de 27 Cláusulas',
-      desc: 'Haz clic sobre el estado de cualquier cláusula para cambiar su cumplimiento y ver animarse en vivo el radar de madurez y los KPIs.'
-    },
-    {
-      view: 'vista-5',
-      selector: '#top3-dossier-container',
-      title: '6. Top 3 Brechas & Planes de Acción',
-      desc: 'Explora la hoja de ruta visual en 5 pasos con presupuestos, cronogramas, calculadora de fugas e incentivos tributarios UPME.'
-    }
-  ];
-
-  const clearTourHighlights = () => {
-    document.querySelectorAll('.tour-highlight-target').forEach((el) => el.classList.remove('tour-highlight-target'));
-  };
-
-  const renderTourStep = () => {
-    const pop = document.getElementById('tour-popover');
-    if (!pop || !STATE.tourActive) return;
-
-    clearTourHighlights();
-    const step = TOUR_STEPS[STATE.tourStep];
-    if (!step) {
-      stopGuidedTour();
-      return;
-    }
-
-    if (STATE.activeView !== step.view) {
-      switchView(step.view, true);
-    }
-
-    document.getElementById('tour-step-badge').textContent = `PASO ${STATE.tourStep + 1} / ${TOUR_STEPS.length}`;
-    document.getElementById('tour-title').textContent = step.title;
-    document.getElementById('tour-desc').textContent = step.desc;
-    document.getElementById('tour-progress-fill').style.width = `${((STATE.tourStep + 1) / TOUR_STEPS.length) * 100}%`;
-
-    const prevBtn = document.getElementById('btn-tour-prev');
-    const nextBtn = document.getElementById('btn-tour-next');
-    if (prevBtn) prevBtn.disabled = STATE.tourStep === 0;
-    if (nextBtn) nextBtn.textContent = STATE.tourStep === TOUR_STEPS.length - 1 ? 'Finalizar ✓' : 'Siguiente →';
-
-    pop.classList.remove('is-hidden');
-
-    window.setTimeout(() => {
-      const target = document.querySelector(step.selector);
-      if (target) {
-        target.classList.add('tour-highlight-target');
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 80);
-  };
-
-  const startGuidedTour = () => {
-    STATE.tourActive = true;
-    STATE.tourStep = 0;
-    renderTourStep();
-  };
-
-  const stopGuidedTour = () => {
-    STATE.tourActive = false;
-    clearTourHighlights();
-    document.getElementById('tour-popover')?.classList.add('is-hidden');
-  };
-
-  const bindTourControls = () => {
-    document.getElementById('btn-tour-close')?.addEventListener('click', stopGuidedTour);
-    document.getElementById('btn-tour-prev')?.addEventListener('click', () => {
-      if (STATE.tourStep > 0) {
-        STATE.tourStep -= 1;
-        renderTourStep();
-      }
-    });
-    document.getElementById('btn-tour-next')?.addEventListener('click', () => {
-      if (STATE.tourStep < TOUR_STEPS.length - 1) {
-        STATE.tourStep += 1;
-        renderTourStep();
-      } else {
-        stopGuidedTour();
-        showToast('Tour guiado completado. ¡Explora libremente la plataforma!');
-      }
-    });
-  };
-
   /* ------------------------------------------------------------------------
-     7. VISTA 1: HERO, INTERACTIVE CONFIGURATOR, PROCESSES, MATRIX & SANKEY
+     6. SECCIÓN 1: CASO DE ESTUDIO (FICHA TÉCNICA, PROCESOS Y FLUJO)
   ------------------------------------------------------------------------ */
   const renderVista1 = () => {
     renderHeroLiveStats();
-    bindHeroActions();
-    renderCaseConfigurator();
     renderCaseProfile();
     renderPlantSchematics();
     renderProcessesGrid();
@@ -1336,361 +770,63 @@
     const el = document.getElementById('hero-live-stats');
     if (!el) return;
     const cs = DATA.caseStudy;
-    const eff = DATA.sankeyModel?.totals?.overallEfficiencyPct ?? 58.2;
     el.innerHTML = `
       <div class="hero-stat-pill">
-        <span class="hero-stat-label">Balance Mensual</span>
-        <span class="hero-stat-val">${fmtNum(cs.totalMonthlyEnergyMJ)} MJ</span>
-        <span class="hero-stat-sub">${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq/mes</span>
+        <span class="hero-stat-label">⚡ Energía Principal</span>
+        <span class="hero-stat-val">38.000 kWh/mes</span>
+        <span class="hero-stat-sub">Electricidad (59,5% de la energía)</span>
       </div>
       <div class="hero-stat-pill">
-        <span class="hero-stat-label">Factura Energética</span>
-        <span class="hero-stat-val">${fmtCOP(cs.totalMonthlyCostCOP, true)}</span>
-        <span class="hero-stat-sub">${cs.energyOpexPct}% del OPEX operativo</span>
+        <span class="hero-stat-label">🔥 Energético Secundario</span>
+        <span class="hero-stat-val">2.500 m³/mes</span>
+        <span class="hero-stat-sub">Gas natural en hornos (40,5%)</span>
       </div>
       <div class="hero-stat-pill">
-        <span class="hero-stat-label">Eficiencia Global</span>
-        <span class="hero-stat-val">${fmtPct(eff, 1)}</span>
-        <span class="hero-stat-sub">${fmtPct(100 - eff, 1)} pérdidas evitables</span>
+        <span class="hero-stat-label">🏭 Operación y Planta</span>
+        <span class="hero-stat-val">${cs.employees} empleados</span>
+        <span class="hero-stat-sub">${fmtNum(cs.areaM2)} m² · 2 turnos (6 días/sem)</span>
       </div>
       <div class="hero-stat-pill">
-        <span class="hero-stat-label">Ahorro Potencial</span>
-        <span class="hero-stat-val">${fmtCOP(DATA.summaryMetrics.estimatedAnnualSavingsCOP, true)}</span>
-        <span class="hero-stat-sub">${fmtNum(DATA.summaryMetrics.estimatedCO2AvoidedTonsYr, 1)} tCO₂/año</span>
+        <span class="hero-stat-label">🎯 Objetivo del Caso</span>
+        <span class="hero-stat-val">Reducir costos</span>
+        <span class="hero-stat-sub">La energía representa el 15% de los costos de operación</span>
       </div>
     `;
-  };
-
-  const bindHeroActions = () => {
-    document.getElementById('btn-hero-simulate')?.addEventListener('click', () => {
-      document.getElementById('case-configurator-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    document.getElementById('btn-hero-tour')?.addEventListener('click', () => startGuidedTour());
-  };
-
-  const formatParamVal = (key, val, cfg) => {
-    if (cfg.type === 'select') return String(val);
-    if (key.includes('Tariff')) return `$${fmtNum(val, 0)}`;
-    if (cfg.unit === '%') return `${fmtNum(val, 0)}%`;
-    return fmtNum(val, 0);
-  };
-
-  const getMatchingPresetId = () => {
-    const p = STATE.caseParams;
-    const found = SIMULATION_PRESETS.find((pr) =>
-      Object.entries(pr.params).every(([k, v]) => String(p[k]) === String(v))
-    );
-    return found ? found.id : null;
-  };
-
-  const renderPresetsBar = () => {
-    const bar = document.getElementById('simulation-presets-bar');
-    if (!bar) return;
-    const activeId = getMatchingPresetId();
-    bar.innerHTML = `
-      <span class="presets-label">Escenarios:</span>
-      ${SIMULATION_PRESETS.map((pr) => `
-        <button
-          type="button"
-          class="preset-chip ${activeId === pr.id ? 'is-active' : ''}"
-          data-preset-id="${esc(pr.id)}"
-          data-info-title="${esc(pr.label)}"
-          data-info-tip="${esc(pr.description)}"
-        >
-          <span>${esc(pr.icon)}</span>
-          <span>${esc(pr.label)}</span>
-        </button>
-      `).join('')}
-      ${!activeId ? `<span class="pill pill-violet mono" style="margin-left:auto">Escenario Personalizado</span>` : ''}
-    `;
-
-    bar.querySelectorAll('[data-preset-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pr = SIMULATION_PRESETS.find((x) => x.id === btn.dataset.presetId);
-        if (!pr) return;
-        applyCaseParams({ ...pr.params }, `Preset aplicado: ${pr.label}`);
-      });
-    });
-  };
-
-  const renderConfiguratorSliders = () => {
-    const grid = document.getElementById('config-sliders-grid');
-    if (!grid) return;
-
-    grid.innerHTML = Object.entries(CASE_CONFIG).map(([key, cfg]) => {
-      const val = STATE.caseParams[key];
-      const isSelect = cfg.type === 'select';
-      return `
-        <div class="param-card" data-param-card="${esc(key)}">
-          <div class="param-card-top">
-            <div class="param-title-wrap">
-              <span class="param-icon">${esc(cfg.icon || '⚙️')}</span>
-              <label class="param-label" for="cfg-${esc(key)}">${esc(cfg.label)}</label>
-            </div>
-            <button type="button" class="info-badge" data-info-title="${esc(cfg.label)}" data-info-tip="${esc(cfg.description || '')}" aria-label="Info ${esc(cfg.label)}">ⓘ</button>
-          </div>
-          ${isSelect ? `
-            <select id="cfg-${esc(key)}" class="select-input mono" data-cfg-key="${esc(key)}">
-              ${(cfg.options || []).map((opt) => `<option value="${esc(opt)}" ${String(val) === String(opt) ? 'selected' : ''}>${esc(opt)}</option>`).join('')}
-            </select>
-          ` : `
-            <div class="param-value-row">
-              <span class="param-value" id="cfg-val-${esc(key)}">${esc(formatParamVal(key, val, cfg))}</span>
-              <span class="param-unit">${esc(cfg.unit || '')}</span>
-            </div>
-            <input
-              type="range"
-              id="cfg-${esc(key)}"
-              class="range-slider ${key.includes('kwh') ? 'range-cobalt' : (key.includes('Opex') ? 'range-emerald' : '')}"
-              data-cfg-key="${esc(key)}"
-              min="${cfg.min}"
-              max="${cfg.max}"
-              step="${cfg.step || 1}"
-              value="${val}"
-            />
-            <div class="param-bounds">
-              <span>${fmtNum(cfg.min)}</span>
-              <span>${fmtNum(cfg.max)}</span>
-            </div>
-          `}
-        </div>
-      `;
-    }).join('');
-
-    grid.querySelectorAll('[data-cfg-key]').forEach((input) => {
-      const key = input.dataset.cfgKey;
-      const cfg = CASE_CONFIG[key];
-      const onChange = () => {
-        STATE.caseParams[key] = cfg.type === 'select' ? input.value : toNum(input.value, cfg.default);
-        const readout = document.getElementById(`cfg-val-${key}`);
-        if (readout) readout.textContent = formatParamVal(key, STATE.caseParams[key], cfg);
-        renderPresetsBar();
-        recomputeCaseModels(true);
-      };
-      input.addEventListener('input', onChange);
-      input.addEventListener('change', onChange);
-    });
-  };
-
-  const renderConfiguratorLiveFooter = () => {
-    const el = document.getElementById('config-live-footer');
-    if (!el) return;
-    const cs = DATA.caseStudy;
-    const mtx = DATA.energyMatrix;
-    const elec = mtx.find((r) => r.id === 'electricity');
-    const gas = mtx.find((r) => r.id === 'naturalGas');
-    const totalCO2 = mtx.reduce((s, r) => s + r.co2TonsMonth, 0);
-    const intensity = cs.areaM2 > 0 ? cs.totalMonthlyEnergyKwhEq / cs.areaM2 : 0;
-    const perEmp = cs.employees > 0 ? cs.totalMonthlyEnergyKwhEq / cs.employees : 0;
-
-    const eQty = elec ? toNum(elec.quantity) : 0;
-    const eMJ = elec ? toNum(elec.energyMJ) : 0;
-    const eTar = elec ? toNum(elec.unitCostCOP) : 0;
-    const gQty = gas ? toNum(gas.quantity) : 0;
-    const gMJ = gas ? toNum(gas.energyMJ) : 0;
-    const gTar = gas ? toNum(gas.unitCostCOP) : 0;
-
-    const factE = eQty > 0 ? eMJ / eQty : 3.6;
-    const factG = gQty > 0 ? gMJ / gQty : 37.26;
-
-    const chips = [
-      {
-        key: 'energiaTotal',
-        icon: '🔋',
-        label: 'Energía Total',
-        value: `<span class="live-metric-v text-cobalt">${fmtNum(cs.totalMonthlyEnergyMJ)} <small>MJ/mes</small></span>`,
-        formula: 'E<sub>total</sub> = Σ (C<sub>i</sub> × f<sub>i</sub>)',
-        equation: `(${fmtNum(eQty)} kWh × ${fmtNum(factE, 2)}) + (${fmtNum(gQty)} m³ × ${fmtNum(factG, 2)}) = ${fmtNum(cs.totalMonthlyEnergyMJ)} MJ`,
-        coeffs: [
-          { sym: 'C<sub>i</sub>', desc: 'consumo del portador i' },
-          { sym: 'f<sub>i</sub>', desc: 'factor de conversión a MJ' }
-        ],
-        tip: `Suma de todos los portadores energéticos convertidos a una unidad común (MJ).
-
-E = (${fmtNum(eQty)} kWh × ${fmtNum(factE, 2)} MJ/kWh) + (${fmtNum(gQty)} m³ × ${fmtNum(factG, 2)} MJ/m³)
-E = ${fmtNum(eMJ)} + ${fmtNum(gMJ)} = ${fmtNum(cs.totalMonthlyEnergyMJ)} MJ/mes
-
-Factores de conversión: 1 kWh = 3,6 MJ · 1 m³ de gas natural = 37,26 MJ.`
-      },
-      {
-        key: 'equivalencia',
-        icon: '🔄',
-        label: 'Equivalencia',
-        value: `<span class="live-metric-v">${fmtNum(cs.totalMonthlyEnergyKwhEq)} <small>kWh-eq</small></span>`,
-        formula: 'E<sub>eq</sub> = E<sub>total</sub> ÷ 3,6',
-        equation: `${fmtNum(cs.totalMonthlyEnergyMJ)} MJ ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq`,
-        coeffs: [
-          { sym: 'E<sub>total</sub>', desc: 'energía total en MJ' },
-          { sym: '3,6', desc: 'MJ que equivale a 1 kWh' }
-        ],
-        tip: `Expresa la energía total en kilovatios-hora equivalentes para comparar portadores con una misma base eléctrica.
-
-Eeq = Etotal ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyMJ)} ÷ 3,6 = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq/mes
-
-Equivalencia termodinámica: 1 kWh = 3,6 MJ.`
-      },
-      {
-        key: 'costo',
-        icon: '💰',
-        label: 'Costo Mensual',
-        value: `<span class="live-metric-v text-amber">${fmtCOP(cs.totalMonthlyCostCOP, true)}</span>`,
-        formula: 'C = Σ (C<sub>i</sub> × tarifa<sub>i</sub>)',
-        equation: `(${fmtNum(eQty)} kWh × $${fmtNum(eTar)}) + (${fmtNum(gQty)} m³ × $${fmtNum(gTar)}) = ${fmtCOP(cs.totalMonthlyCostCOP, true)}`,
-        coeffs: [
-          { sym: 'C<sub>i</sub>', desc: 'consumo del portador i' },
-          { sym: 'tarifa<sub>i</sub>', desc: 'precio unitario del portador i' }
-        ],
-        tip: `Facturación energética mensual sumando cada portador por su tarifa.
-
-C = (${fmtNum(eQty)} kWh × $${fmtNum(eTar)}/kWh) + (${fmtNum(gQty)} m³ × $${fmtNum(gTar)}/m³)
-C = ${fmtCOP(elec ? elec.costCOP : 0)} + ${fmtCOP(gas ? gas.costCOP : 0)} = ${fmtCOP(cs.totalMonthlyCostCOP)}/mes
-
-Las tarifas se pueden ajustar en los controles del configurador.`
-      },
-      {
-        key: 'intensidadArea',
-        icon: '📐',
-        label: 'Intensidad Área',
-        value: `<span class="live-metric-v text-emerald">${fmtNum(intensity, 1)} <small>kWh-eq/m²</small></span>`,
-        formula: 'I = E<sub>eq</sub> ÷ Área',
-        equation: `${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq ÷ ${fmtNum(cs.areaM2)} m² = ${fmtNum(intensity, 1)} kWh-eq/m²`,
-        coeffs: [
-          { sym: 'E<sub>eq</sub>', desc: 'energía equivalente en kWh-eq' },
-          { sym: 'Área', desc: 'superficie construida en m²' }
-        ],
-        tip: `Densidad energética por metro cuadrado construido.
-
-I = Eeq ÷ Área = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.areaM2)} m² = ${fmtNum(intensity, 1)} kWh-eq/m²/mes
-
-Permite comparar la demanda energética entre plantas de similar actividad.`
-      },
-      {
-        key: 'huella',
-        icon: '🌍',
-        label: 'Huella de Carbono',
-        value: `<span class="live-metric-v text-crimson">${fmtNum(totalCO2, 2)} <small>tCO₂e/mes</small></span>`,
-        formula: 'HC = Σ (C<sub>i</sub> × FE<sub>i</sub>) ÷ 1.000',
-        equation: `(${fmtNum((elec ? elec.co2TonsMonth * 1000 : 0))} + ${fmtNum((gas ? gas.co2TonsMonth * 1000 : 0))}) kg ÷ 1.000 = ${fmtNum(totalCO2, 2)} t`,
-        coeffs: [
-          { sym: 'C<sub>i</sub>', desc: 'consumo del portador i' },
-          { sym: 'FE<sub>i</sub>', desc: 'factor de emisión del portador i' },
-          { sym: '1.000', desc: 'kg que equivalen a 1 tonelada' }
-        ],
-        tip: `Emisiones equivalentes de CO₂ asociadas al consumo energético mensual.
-
-HC = (${fmtNum(eQty)} kWh × 0,164 kgCO₂/kWh + ${fmtNum(gQty)} m³ × 1,98 kgCO₂/m³) ÷ 1000
-HC = (${fmtNum((elec ? elec.co2TonsMonth * 1000 : 0))} + ${fmtNum((gas ? gas.co2TonsMonth * 1000 : 0))}) kgCO₂ ÷ 1000 = ${fmtNum(totalCO2, 2)} tCO₂e/mes
-
-Factor de emisión de la electricidad: 0,164 kgCO₂/kWh · Factor de emisión del gas natural: 1,98 kgCO₂/m³.`
-      },
-      {
-        key: 'energiaEmpleado',
-        icon: '👤',
-        label: 'Energía por Empleado',
-        value: `<span class="live-metric-v text-violet">${fmtNum(perEmp, 0)} <small>kWh-eq/emp</small></span>`,
-        formula: 'E<sub>emp</sub> = E<sub>eq</sub> ÷ N',
-        equation: `${fmtNum(cs.totalMonthlyEnergyKwhEq)} kWh-eq ÷ ${fmtNum(cs.employees)} emp = ${fmtNum(perEmp, 0)} kWh-eq/emp`,
-        coeffs: [
-          { sym: 'E<sub>eq</sub>', desc: 'energía equivalente en kWh-eq' },
-          { sym: 'N', desc: 'número de empleados' }
-        ],
-        tip: `Intensidad energética por trabajador.
-
-Eemp = Eeq ÷ N = ${fmtNum(cs.totalMonthlyEnergyKwhEq)} ÷ ${fmtNum(cs.employees)} empleados = ${fmtNum(perEmp, 0)} kWh-eq/empleado/mes
-
-Varía con el tamaño de la plantilla y el régimen de turnos.`
-      }
-    ];
-
-    el.innerHTML = chips.map((c) => `
-      <div class="live-metric-chip live-metric-${c.key}">
-        <div class="live-metric-head">
-          <span class="live-metric-icon" aria-hidden="true">${c.icon}</span>
-          <span class="live-metric-k">${c.label}</span>
-          <button type="button" class="info-badge" data-info-title="${esc(c.label)}" data-info-tip="${esc(c.tip)}" aria-label="Fórmula y detalle de ${esc(c.label)}">ⓘ</button>
-        </div>
-        ${c.value}
-        <div class="live-metric-formula">${c.formula}</div>
-        ${c.equation ? `<div class="live-metric-equation">${c.equation}</div>` : ''}
-        <ul class="live-metric-coeffs">
-          ${c.coeffs.map((k) => `<li><b>${k.sym}</b> = ${esc(k.desc)}</li>`).join('')}
-        </ul>
-      </div>
-    `).join('');
-  };
-
-  const applyCaseParams = (nextParams, toastMsg) => {
-    STATE.caseParams = { ...STATE.caseParams, ...nextParams };
-    renderPresetsBar();
-    renderConfiguratorSliders();
-    recomputeCaseModels(true);
-    if (toastMsg) showToast(toastMsg);
-  };
-
-  const renderCaseConfigurator = () => {
-    renderPresetsBar();
-    renderConfiguratorSliders();
-    renderConfiguratorLiveFooter();
-
-    document.getElementById('btn-random-case')?.addEventListener('click', () => {
-      STATE.randomSeed += 137;
-      const rand = mulberry32(STATE.randomSeed);
-      const next = {};
-      Object.entries(CASE_CONFIG).forEach(([key, cfg]) => {
-        if (cfg.type === 'select' && Array.isArray(cfg.options)) {
-          next[key] = cfg.options[Math.floor(rand() * cfg.options.length)];
-        } else {
-          const steps = Math.max(1, Math.floor((cfg.max - cfg.min) / (cfg.step || 1)));
-          const pickStep = Math.floor(rand() * (steps + 1));
-          next[key] = cfg.min + pickStep * (cfg.step || 1);
-        }
-      });
-      applyCaseParams(next, `🎲 Caso aleatorio generado (semilla #${STATE.randomSeed})`);
-    });
-
-    document.getElementById('btn-reset-case')?.addEventListener('click', () => {
-      applyCaseParams({ ...BASE_PARAMS }, '↺ Caso Base restablecido (38.000 kWh · 2.500 m³)');
-    });
   };
 
   const renderCaseProfile = () => {
     const el = document.getElementById('case-profile-container');
     if (!el) return;
     const cs = DATA.caseStudy;
-    const readiness = toNum(DATA.summaryMetrics.overallReadinessPct, 5.6);
 
-    // Live values for the scenario-driven structural gaps
-    const kwh = toNum(STATE.caseParams.kwhMonth);
-    const gasM3 = toNum(STATE.caseParams.gasM3Month);
-    const totalMJ = toNum(cs.totalMonthlyEnergyMJ);
-    const totalKwhEq = toNum(cs.totalMonthlyEnergyKwhEq);
-    const emp = toNum(cs.employees);
-    const shiftsLabel = String(cs.shifts || '').toLowerCase();
-    const area = toNum(cs.areaM2);
-    const nProc = (DATA.caseStudy.processes || []).length;
-    const cost = toNum(cs.totalMonthlyCostCOP);
-    const perEmp = emp > 0 ? totalKwhEq / emp : 0;
-
-    const starterGaps = [
+    const situationPoints = [
       {
-        title: 'Sin política energética ni gobernanza',
-        detail: `${fmtNum(emp)} empleados operando en ${shiftsLabel} sin política formal, sin gestor energético ni comité de energía asignados.`
+        title: 'No existe una política energética formal',
+        detail: 'La dirección aún no ha establecido ni comunicado lineamientos ni compromisos formales sobre el uso eficiente de la energía.'
       },
       {
-        title: 'Sin revisión energética ni USE identificados',
-        detail: `Los ${fmtNum(kwh)} kWh/mes y ${fmtNum(gasM3)} m³/mes (${fmtNum(totalMJ)} MJ/mes) se reparten entre ${nProc} procesos sin desagregación por uso significativo de energía.`
+        title: 'No se han identificado formalmente los usos significativos de energía (USE)',
+        detail: 'No se ha determinado con datos cuáles procesos o equipos concentran el mayor consumo o el mayor potencial de ahorro.'
       },
       {
-        title: 'Registros agregados sin submedición',
-        detail: `Solo facturación global (${fmtNum(kwh)} kWh y ${fmtNum(gasM3)} m³); ${fmtNum(area)} m² y ${shiftsLabel} sin medición por área, turno o equipo.`
+        title: 'Los registros de consumo son mensuales y generales',
+        detail: 'Solo se conocen los totales mensuales de electricidad (38.000 kWh) y gas natural (2.500 m³), sin medición separada por proceso ni por turno.'
       },
       {
-        title: 'Sin IDEn, LBEn ni metas energéticas',
-        detail: `No existe línea base normalizada ni indicadores: el consumo de ${fmtNum(totalKwhEq)} kWh-eq/mes (${fmtNum(perEmp, 0)} kWh-eq/empleado) no se compara con referencia alguna.`
+        title: 'No hay indicadores ni metas energéticas',
+        detail: 'No se calcula el consumo por unidad producida ni existen metas cuantificables de reducción para las áreas de producción.'
       },
       {
-        title: 'Personal no capacitado ni control operacional',
-        detail: `${fmtNum(emp)} trabajadores en ${shiftsLabel} sin formación en eficiencia; un gasto de ${fmtCOP(cost, true)}/mes (${fmtNum(cs.energyOpexPct)}% del OPEX) sin acciones correctivas documentadas.`
+        title: 'El personal no ha sido capacitado en eficiencia energética',
+        detail: 'Los 60 trabajadores que operan en los turnos de día y noche no han recibido formación sobre buenas prácticas operativas.'
+      },
+      {
+        title: 'No existe monitoreo continuo ni acción correctiva documentada',
+        detail: 'Las pérdidas por fugas de aire comprimido, tiempos en vacío o desajustes en hornos no se vigilan ni se corrigen de forma sistemática.'
+      },
+      {
+        title: 'Se busca reducir los costos energéticos (15% de los costos de operación)',
+        detail: 'El gasto energético tiene un peso importante en la operación de la planta, lo que motiva implementar el sistema de gestión.'
       }
     ];
 
@@ -1698,35 +834,43 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       <div class="card">
         <div class="ficha-header">
           <div>
-            <span class="eyebrow mono">FICHA TÉCNICA ACTIVA</span>
-            <h3 class="ficha-title">${esc(cs.name)}</h3>
+            <span class="eyebrow mono">PARTE 1 · DATOS DE LA GUÍA DE TRABAJO</span>
+            <h3 class="ficha-title">Ficha Técnica de la Organización</h3>
           </div>
-          <span class="pill pill-cobalt mono">${esc(cs.sector.split('(')[0].trim())}</span>
+          <span class="pill pill-cobalt">Caso Simulado</span>
         </div>
         <div class="ficha-meta-grid">
           <div class="ficha-kv">
-            <span class="ficha-k">Operación</span>
-            <span class="ficha-v">${esc(cs.shifts)} · ${fmtNum(cs.employees)} emp.</span>
+            <span class="ficha-k">Ubicación</span>
+            <span class="ficha-v">${esc(cs.location)}</span>
           </div>
           <div class="ficha-kv">
-            <span class="ficha-k">Nave Industrial</span>
+            <span class="ficha-k">Sector económico</span>
+            <span class="ficha-v">${esc(cs.sector)}</span>
+          </div>
+          <div class="ficha-kv">
+            <span class="ficha-k">Número de empleados</span>
+            <span class="ficha-v">${fmtNum(cs.employees)} trabajadores</span>
+          </div>
+          <div class="ficha-kv">
+            <span class="ficha-k">Área construida</span>
             <span class="ficha-v mono">${fmtNum(cs.areaM2)} m²</span>
           </div>
           <div class="ficha-kv">
-            <span class="ficha-k">⚡ Eléctrico</span>
-            <span class="ficha-v mono">${fmtNum(STATE.caseParams.kwhMonth)} kWh/mes</span>
+            <span class="ficha-k">Turnos de operación</span>
+            <span class="ficha-v">2 turnos (día y noche), 6 días a la semana</span>
           </div>
           <div class="ficha-kv">
-            <span class="ficha-k">🔥 Gas Natural</span>
-            <span class="ficha-v mono">${fmtNum(STATE.caseParams.gasM3Month)} m³/mes</span>
+            <span class="ficha-k">Energía principal</span>
+            <span class="ficha-v">Energía eléctrica (38.000 kWh/mes)</span>
           </div>
           <div class="ficha-kv">
-            <span class="ficha-k">Gasto / OPEX</span>
-            <span class="ficha-v mono text-amber">${fmtCOP(cs.totalMonthlyCostCOP, true)}/mes (${cs.energyOpexPct}% OPEX)</span>
+            <span class="ficha-k">Energéticos secundarios</span>
+            <span class="ficha-v">Gas natural en hornos (2.500 m³/mes) y aire comprimido (generado internamente)</span>
           </div>
           <div class="ficha-kv">
-            <span class="ficha-k">Madurez SGEn</span>
-            <span class="ficha-v mono ${readiness >= 50 ? 'text-emerald' : 'text-crimson'}">${fmtNum(readiness, 1)}% ISO 50001</span>
+            <span class="ficha-k">Procesos principales</span>
+            <span class="ficha-v">Corte y prensado de láminas · Soldadura automatizada · Tratamiento térmico · Ensamble y embalaje</span>
           </div>
         </div>
       </div>
@@ -1734,18 +878,18 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       <div class="card">
         <div class="ficha-header">
           <div>
-            <span class="eyebrow mono">DIAGNÓSTICO INICIAL PRE-SGEn · ESCENARIO ACTIVO</span>
-            <h3 class="ficha-title">5 Brechas Estructurales de Partida</h3>
+            <span class="eyebrow mono">DIAGNÓSTICO DE PARTIDA</span>
+            <h3 class="ficha-title">Situación Energética Actual</h3>
           </div>
-          <span class="pill pill-amber mono">${esc(cs.shifts.split('(')[0].trim())} · ${fmtNum(cs.employees)} emp.</span>
+          <span class="pill pill-amber">7 Condiciones Iniciales</span>
         </div>
         <div class="situation-chips">
-          ${starterGaps.map((gap, idx) => `
+          ${situationPoints.map((pt, idx) => `
             <div class="situation-item">
               <span class="situation-idx">0${idx + 1}</span>
               <div class="situation-body">
-                <span class="situation-title">${esc(gap.title)}</span>
-                <span class="situation-detail">${esc(gap.detail)}</span>
+                <span class="situation-title">${esc(pt.title)}</span>
+                <span class="situation-detail">${esc(pt.detail)}</span>
               </div>
             </div>
           `).join('')}
@@ -1755,7 +899,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   };
 
   /* ------------------------------------------------------------------------
-     PROCESO → PERFIL ENERGÉTICO (drawer) + RESALTADO EN SANKEY
+     PROCESO → PERFIL ENERGÉTICO (DRAWER) + RESALTADO EN SANKEY
   ------------------------------------------------------------------------ */
   const PROC_SANKEY_NODE = {
     corte_prensado: 'prensas',
@@ -1768,48 +912,48 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   const PROCESS_PROFILES = {
     corte_prensado: {
       icon: '🔧',
-      variables: ['Tiempo en vacío entre lotes', 'Presión hidráulica de trabajo', 'Ciclos por hora y carga por golpe', 'Estado de aceite y sellos'],
+      variables: ['Tiempo de operación en vacío entre lotes', 'Presión de trabajo en prensas', 'Cantidad de piezas procesadas por turno', 'Estado mecánico e hidráulico de los equipos'],
       opportunities: [
-        { name: 'Apagado automático en vacío > 10 min', pct: 12 },
-        { name: 'Redimensionar motores sobredimensionados a IE3/IE4', pct: 6 },
-        { name: 'Mantenimiento hidráulico y corrección de fugas', pct: 3 }
+        { name: 'Apagado automático cuando las prensas quedan en espera', pct: 12 },
+        { name: 'Adecuación de motores sobredimensionados por motores eficientes', pct: 6 },
+        { name: 'Mantenimiento preventivo y ajuste de presión de trabajo', pct: 3 }
       ]
     },
     soldadura: {
       icon: '🤖',
-      variables: ['Factor de potencia (cos φ)', 'Distorsión armónica (THD)', 'Duty cycle y tiempo de arco', 'Presión de aire en soplete'],
+      variables: ['Factor de potencia de las celdas de soldadura', 'Tiempo efectivo de soldadura por turno', 'Estabilidad de la red eléctrica interna', 'Presión de aire en dispositivos de sujeción'],
       opportunities: [
-        { name: 'Banco de condensadores + filtro de armónicos', pct: 8 },
-        { name: 'Optimizar aire de soplete y eliminar goteo', pct: 3 },
-        { name: 'Apagado de fuentes en pausas y cambios de lote', pct: 2 }
+        { name: 'Corrección del factor de potencia en el tablero de soldadura', pct: 8 },
+        { name: 'Control del consumo de aire comprimido en mordazas', pct: 3 },
+        { name: 'Apagado de equipos auxiliares durante pausas de cambio de lote', pct: 2 }
       ]
     },
     tratamiento_termico: {
       icon: '🔥',
-      variables: ['%O₂ en gases de chimenea', 'Tiro del horno (in H₂O)', 'Temperatura de carga y consigna', 'Densidad de carga por lote'],
+      variables: ['Relación entre aire y gas natural en los quemadores', 'Temperatura de operación y de gases de salida', 'Nivel de carga del horno por cada lote', 'Estado del aislamiento térmico y sellado de puertas'],
       opportunities: [
-        { name: 'Ajuste de combustión y exceso de aire', pct: 7 },
-        { name: 'Recuperación de calor de gases (recuperador)', pct: 6 },
-        { name: 'Mejora de aislamiento refractario y sellado de puertas', pct: 4 },
-        { name: 'Programación de lotes para evitar marcha en vacío', pct: 3 }
+        { name: 'Ajuste y regulación de la combustión en los quemadores', pct: 7 },
+        { name: 'Aprovechamiento del calor de salida para precalentar aire o piezas', pct: 6 },
+        { name: 'Mejora del aislamiento térmico y cierre de puertas entre cargas', pct: 4 },
+        { name: 'Programación de lotes completos para evitar operar a media carga', pct: 3 }
       ]
     },
     aire_comprimido: {
       icon: '💨',
-      variables: ['Presión de descarga (bar)', 'Caudal y horas de operación', 'Temperatura de admisión', 'Nivel de fugas de la red'],
+      variables: ['Presión de salida del compresor', 'Horas de funcionamiento en carga y en vacío', 'Presencia de fugas en mangueras, uniones y acoples', 'Temperatura del aire en la sala de compresión'],
       opportunities: [
-        { name: 'Campaña de detección y reparación de fugas', pct: 10 },
-        { name: 'Reducir presión de descarga (110 → 90 psi)', pct: 4 },
-        { name: 'Control VFD por presión y apagado sin demanda', pct: 5 }
+        { name: 'Detección y reparación periódica de fugas en la red neumática', pct: 10 },
+        { name: 'Ajuste de la presión de descarga al mínimo requerido por la planta', pct: 4 },
+        { name: 'Regulación automática de velocidad según la demanda real de aire', pct: 5 }
       ]
     },
     ensamble_embalaje: {
       icon: '📦',
-      variables: ['Horas de línea y paradas', 'Iluminación por zonas y horario', 'Uso de aire en soplado/limpieza', 'Cargas de transporte interno'],
+      variables: ['Horas de operación de las líneas de ensamble', 'Encendido de iluminación por zonas de la nave (3.000 m²)', 'Uso de herramientas neumáticas', 'Operación de bandas transportadoras'],
       opportunities: [
-        { name: 'Sectorización de iluminación y sensores de presencia', pct: 4 },
-        { name: 'Sustituir soplado neumático por boquillas eficientes', pct: 3 },
-        { name: 'Apagado de bandas y montacargas en pausas', pct: 2 }
+        { name: 'Sectorización de luminarias y reemplazo por iluminación eficiente', pct: 4 },
+        { name: 'Uso racional del aire comprimido en herramientas y limpieza', pct: 3 },
+        { name: 'Parada automática de bandas transportadoras cuando no hay material', pct: 2 }
       ]
     }
   };
@@ -1832,11 +976,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     return { nodeId, mj, pct, useful, losses, costPerMJ };
   };
 
-  const capFirst = (s) => {
-    const str = String(s || '');
-    return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
-  };
-
   const setSankeyHighlight = (nodeId, label, opts = {}) => {
     STATE.sankeyHighlight = nodeId || null;
     renderSankey();
@@ -1844,15 +983,15 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     if (inspector) {
       if (!nodeId) {
         inspector.innerHTML = `
-          <span class="mono inspector-tag">INSPECTOR DE FLUJO</span>
-          <p class="inspector-text">Pasa el cursor o haz clic sobre cualquier banda del diagrama para inspeccionar su caudal energético, equivalencia eléctrica y diagnóstico de ingeniería.</p>
+          <span class="mono inspector-tag">DETALLE</span>
+          <p class="inspector-text">Haz clic sobre cualquier banda del diagrama para consultar la energía asociada y las oportunidades de mejora en ese proceso.</p>
         `;
       } else {
         const m = getProcessMetrics(STATE.activeProcessId);
         inspector.innerHTML = `
-          <span class="mono inspector-tag">🎯 PROCESO RESALTADO</span>
-          <p class="inspector-text"><strong>${esc(label || nodeId)}</strong> · <span class="mono">${fmtNum(m.mj)} MJ/mes</span> (<span class="mono">${fmtPct(m.pct, 1)}</span>) · Útil <span class="mono">${fmtNum(m.useful)} MJ</span> · Pérdidas <span class="mono">${fmtNum(m.losses)} MJ</span>
-            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-sankey-hl" style="margin-left:0.5rem">Quitar resaltado</button>
+          <span class="mono inspector-tag">🎯 PROCESO SELECCIONADO</span>
+          <p class="inspector-text"><strong>${esc(label || nodeId)}</strong> · <span class="mono">${fmtNum(m.mj)} MJ/mes</span> (<span class="mono">${fmtPct(m.pct, 1)}</span>) · Aprovechada: <span class="mono">${fmtNum(m.useful)} MJ</span> · Pérdidas: <span class="mono">${fmtNum(m.losses)} MJ</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-sankey-hl" style="margin-left:0.5rem">Quitar selección</button>
           </p>
         `;
         document.getElementById('btn-clear-sankey-hl')?.addEventListener('click', () => setSankeyHighlight(null));
@@ -1868,10 +1007,21 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       || (DATA.caseStudy.processes || [])[0];
     if (!proc) return;
     const profile = PROCESS_PROFILES[proc.id] || PROCESS_PROFILES.corte_prensado;
-    const m = getProcessMetrics(proc.id);
+    const m = getProcessDetailedMetrics(proc.id);
     const isUse = m.pct >= 10;
-    const useLabel = isUse ? `USE · ${fmtPct(m.pct, 1)} del balance` : `No USE · ${fmtPct(m.pct, 1)} del balance`;
+    const useLabel = isUse ? `Uso significativo · ${fmtPct(m.pct, 1)} del total` : `Consumo menor · ${fmtPct(m.pct, 1)} del total`;
     const totalSavingPct = profile.opportunities.reduce((s, o) => s + o.pct, 0);
+
+    // Memoria de cálculo: valores y fórmulas para que el estudiante entienda el origen de los datos
+    const totalMJ = toNum(DATA.sankeyModel && DATA.sankeyModel.totalMJ, 1) || 1;
+    const hasGas = toNum(m.gasMJ, 0) > 0;
+    const pctUtil = fmtNum(m.usefulPct, 1);
+    const pctLoss = fmtNum(m.lossPct, 1);
+    const entryFormula = hasGas
+      ? `<div class="formula-eq">E = (m³ de gas × 37,26) + (kWh de electricidad × 3,6)</div>
+         <div class="formula-eq">E = (${fmtNum(m.gasM3)} × 37,26) + (${fmtNum(m.elecKwh)} × 3,6) = ${fmtNum(m.gasMJ)} + ${fmtNum(m.elecMJ)} = <strong>${fmtNum(m.mj)} MJ/mes</strong></div>`
+      : `<div class="formula-eq">E = kWh de electricidad × 3,6</div>
+         <div class="formula-eq">E = ${fmtNum(m.elecKwh)} × 3,6 = <strong>${fmtNum(m.mj)} MJ/mes</strong></div>`;
 
     STATE.activeProcessId = proc.id;
 
@@ -1884,7 +1034,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     head.innerHTML = `
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.6rem">
         <div>
-          <span class="term-section-label">Ficha energética del proceso</span>
+          <span class="term-section-label">Detalle energético del proceso</span>
           <h3 id="process-drawer-title" style="margin:0;font-family:var(--font-display);font-size:1.15rem;line-height:1.25">
             <span aria-hidden="true">${profile.icon}</span> ${esc(proc.name)}
           </h3>
@@ -1900,7 +1050,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     body.innerHTML = `
       <div class="proc-stat-grid">
         <div class="proc-stat">
-          <span class="proc-stat-k">Consumo</span>
+          <span class="proc-stat-k">Consumo mensual</span>
           <span class="proc-stat-v mono">${fmtNum(m.mj)} <small>MJ/mes</small></span>
         </div>
         <div class="proc-stat">
@@ -1908,51 +1058,92 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           <span class="proc-stat-v mono text-cobalt">${fmtPct(m.pct, 1)}</span>
         </div>
         <div class="proc-stat">
-          <span class="proc-stat-k">Energía útil</span>
+          <span class="proc-stat-k">Energía aprovechada</span>
           <span class="proc-stat-v mono text-emerald">${fmtNum(m.useful)} <small>MJ</small></span>
         </div>
         <div class="proc-stat">
-          <span class="proc-stat-k">Pérdidas</span>
+          <span class="proc-stat-k">Pérdidas estimadas</span>
           <span class="proc-stat-v mono text-crimson">${fmtNum(m.losses)} <small>MJ</small></span>
         </div>
       </div>
 
       <div class="drawer-block">
-        <span class="term-section-label">Variables relevantes a controlar</span>
+        <span class="term-section-label">Fórmulas y operaciones · ¿de dónde salen los datos?</span>
+        <div class="formula-steps">
+          <div class="formula-step">
+            <span class="formula-step-num">1</span>
+            <div>
+              <span class="formula-step-title">Factores de conversión</span>
+              <div class="formula-eq">1 kWh = 3,6 MJ &nbsp;·&nbsp; 1 m³ de gas natural = 37,26 MJ</div>
+            </div>
+          </div>
+          <div class="formula-step">
+            <span class="formula-step-num">2</span>
+            <div>
+              <span class="formula-step-title">Energía que entra al proceso (E)</span>
+              ${entryFormula}
+            </div>
+          </div>
+          <div class="formula-step">
+            <span class="formula-step-num">3</span>
+            <div>
+              <span class="formula-step-title">Participación en el total de la planta</span>
+              <div class="formula-eq">% = (E ÷ total de la planta) × 100 = (${fmtNum(m.mj)} ÷ ${fmtNum(totalMJ)}) × 100 = <strong>${fmtPct(m.pct, 1)}</strong></div>
+            </div>
+          </div>
+          <div class="formula-step">
+            <span class="formula-step-num">4</span>
+            <div>
+              <span class="formula-step-title">Energía aprovechada y pérdidas</span>
+              <div class="formula-eq">Aprovechada = E × ${pctUtil}% = ${fmtNum(m.mj)} × ${pctUtil}% = <strong>${fmtNum(m.useful)} MJ</strong></div>
+              <div class="formula-eq">Pérdidas = E − Aprovechada = ${fmtNum(m.mj)} − ${fmtNum(m.useful)} = <strong>${fmtNum(m.losses)} MJ</strong> (${pctLoss}%)</div>
+            </div>
+          </div>
+          <div class="formula-step">
+            <span class="formula-step-num">5</span>
+            <div>
+              <span class="formula-step-title">Equivalencia en kilovatios-hora</span>
+              <div class="formula-eq">kWh-eq = E ÷ 3,6 = ${fmtNum(m.mj)} ÷ 3,6 = <strong>${fmtNum(m.kwhEq)} kWh-eq/mes</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-block">
+        <span class="term-section-label">Variables operativas a controlar</span>
         <ul class="proc-list">${profile.variables.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
       </div>
 
       <div class="drawer-block">
-        <span class="term-section-label">Ineficiencias detectadas</span>
+        <span class="term-section-label">Problemas identificados en la planta</span>
         <ul class="proc-list proc-list-warn">${proc.keyIssues.map((k) => `<li>${esc(capFirst(k))}</li>`).join('')}</ul>
       </div>
 
       <div class="drawer-block drawer-block-highlight">
-        <span class="term-section-label">Oportunidades y ahorro estimado</span>
+        <span class="term-section-label">Acciones de mejora propuestas</span>
         <div class="proc-opp-list">
           ${profile.opportunities.map((o) => {
             const saveMJ = m.mj * (o.pct / 100);
-            const saveCOP = saveMJ * m.costPerMJ;
             return `
               <div class="proc-opp">
                 <div class="proc-opp-main">
                   <span class="proc-opp-name">${esc(o.name)}</span>
                   <span class="proc-opp-tag mono">-${o.pct}%</span>
                 </div>
-                <div class="proc-opp-sub mono">${o.pct}% × ${fmtNum(m.mj)} MJ = ${fmtNum(saveMJ)} MJ/mes · ${fmtCOP(saveCOP, true)}/mes</div>
+                <div class="proc-opp-sub mono">Ahorro estimado: ~${fmtNum(saveMJ)} MJ/mes</div>
               </div>
             `;
           }).join('')}
         </div>
         <div class="proc-opp-total mono">
-          Potencial agregado: ${fmtPct(totalSavingPct, 0)} × ${fmtNum(m.mj)} MJ/mes = ${fmtNum(m.mj * (totalSavingPct / 100))} MJ/mes
+          Potencial de reducción en este proceso: ~${fmtPct(totalSavingPct, 0)} (${fmtNum(m.mj * (totalSavingPct / 100))} MJ/mes)
         </div>
       </div>
     `;
 
     foot.innerHTML = `
       <button type="button" class="btn btn-sm btn-primary" id="btn-process-highlight">
-        🎯 Resaltar en Sankey
+        🎯 Ver flujo en el diagrama Sankey
       </button>
       <button type="button" class="btn btn-sm btn-ghost" id="btn-close-process-drawer-foot">
         Cerrar
@@ -1970,7 +1161,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       closeProcessDrawer();
     });
 
-    // Resaltado automático del flujo correspondiente (sin desplazar la página bajo el panel)
     setSankeyHighlight(m.nodeId, proc.name, { scroll: false });
   };
 
@@ -1984,7 +1174,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   };
 
   const syncOverlayLock = () => {
-    const ids = ['term-drawer-backdrop', 'process-drawer-backdrop', 'shortcuts-modal-backdrop'];
+    const ids = ['term-drawer-backdrop', 'process-drawer-backdrop'];
     const anyOpen = ids.some((id) => {
       const el = document.getElementById(id);
       return el && !el.classList.contains('is-hidden');
@@ -1999,9 +1189,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   };
 
   /* ------------------------------------------------------------------------
-     SECTION 1.3: INTERACTIVE ACADEMIC SVG SCHEMATICS + PROCESS CARDS
-     Diagram A (#plant-layout-schematic) + Diagram B (#use-equipment-schematic)
-     + Bidirectional Cross-Highlighting with #processes-grid
+     ESQUEMA DE PLANTA Y TARJETAS DE PROCESOS
   ------------------------------------------------------------------------ */
   const PROCESS_META = {
     corte_prensado: {
@@ -2010,10 +1198,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       shortTitle: 'Corte y Prensado',
       accent: 'cobalt',
       vectors: [
-        { cls: 'pill-cobalt', label: '⚡ Eléc' },
-        { cls: 'pill-violet', label: '💨 Aire' }
-      ],
-      inputCompact: '⚡ Eléc · 💨 Aire'
+        { cls: 'pill-cobalt', label: '⚡ Electricidad' },
+        { cls: 'pill-violet', label: '💨 Aire comprimido' }
+      ]
     },
     soldadura: {
       code: 'P2',
@@ -2021,10 +1208,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       shortTitle: 'Soldadura Autom.',
       accent: 'cobalt',
       vectors: [
-        { cls: 'pill-cobalt', label: '⚡ Eléc' },
-        { cls: 'pill-violet', label: '💨 Aire' }
-      ],
-      inputCompact: '⚡ Eléc · 💨 Aire'
+        { cls: 'pill-cobalt', label: '⚡ Electricidad' },
+        { cls: 'pill-violet', label: '💨 Aire comprimido' }
+      ]
     },
     tratamiento_termico: {
       code: 'P3',
@@ -2032,10 +1218,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       shortTitle: 'Tratamiento Térmico',
       accent: 'amber',
       vectors: [
-        { cls: 'pill-amber', label: '🔥 Gas' },
-        { cls: 'pill-cobalt', label: '⚡ Aux' }
-      ],
-      inputCompact: '🔥 Gas · ⚡ Aux'
+        { cls: 'pill-amber', label: '🔥 Gas natural' },
+        { cls: 'pill-cobalt', label: '⚡ Electricidad aux.' }
+      ]
     },
     aire_comprimido: {
       code: 'U1',
@@ -2043,10 +1228,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       shortTitle: 'Aire Comprimido',
       accent: 'violet',
       vectors: [
-        { cls: 'pill-cobalt', label: '⚡ Eléc' },
-        { cls: 'pill-violet', label: '💨 Red' }
-      ],
-      inputCompact: '⚡ Eléc → 💨 Red'
+        { cls: 'pill-cobalt', label: '⚡ Electricidad' },
+        { cls: 'pill-violet', label: '💨 Generación interna' }
+      ]
     },
     ensamble_embalaje: {
       code: 'P4',
@@ -2054,10 +1238,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       shortTitle: 'Ensamble y Embalaje',
       accent: 'emerald',
       vectors: [
-        { cls: 'pill-cobalt', label: '⚡ Eléc' },
-        { cls: 'pill-violet', label: '💨 Aire' }
-      ],
-      inputCompact: '⚡ Eléc · 💨 Aire'
+        { cls: 'pill-cobalt', label: '⚡ Electricidad' },
+        { cls: 'pill-violet', label: '💨 Aire comprimido' }
+      ]
     }
   };
 
@@ -2104,8 +1287,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const r = rankMap[procId];
     if (!r) {
       return {
-        shortBadge: 'Auxiliar',
-        cardBadge: 'No USE · Auxiliar',
+        shortBadge: 'Complementario',
+        cardBadge: 'Consumo menor',
         pillClass: 'pill-neutral',
         isUse: false
       };
@@ -2113,7 +1296,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const isCritical = r <= 3;
     return {
       shortBadge: `USE #${r}`,
-      cardBadge: `USE #${r} · ${isCritical ? 'Crítico' : 'Alto'}`,
+      cardBadge: `USE #${r} · Alto consumo`,
       pillClass: isCritical ? 'pill-crimson' : 'pill-amber',
       isUse: true,
       rank: r
@@ -2123,7 +1306,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   const setHoveredProcess = (procId) => {
     const containers = [
       document.getElementById('plant-layout-schematic'),
-      document.getElementById('use-equipment-schematic'),
       document.getElementById('processes-grid')
     ].filter(Boolean);
 
@@ -2148,18 +1330,18 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const meta = PROCESS_META[procId] || { code: 'P', icon: '⚙️', shortTitle: procId };
     const m = (ranking && ranking.metrics[procId]) || getProcessDetailedMetrics(procId);
     const cls = getUseClassification(procId, (ranking && ranking.rankMap) || {});
-    const title = `[${meta.code}] ${proc ? proc.name : meta.shortTitle} · ${cls.shortBadge}`;
+    const title = `${proc ? proc.name : meta.shortTitle} (${cls.shortBadge})`;
     const carrierBits = [];
     if (m.gasM3 > 0) carrierBits.push(`🔥 ${fmtNum(m.gasM3)} m³ gas`);
-    if (m.elecKwh > 0) carrierBits.push(`⚡ ${fmtNum(m.elecKwh)} kWh eléc`);
+    if (m.elecKwh > 0) carrierBits.push(`⚡ ${fmtNum(m.elecKwh)} kWh electricidad`);
     const bodyHtml = `
-      <div class="mono"><strong>${fmtNum(m.mj)} MJ/mes</strong> (${fmtPct(m.pct, 1)} · ${fmtNum(m.kwhEq)} kWh-eq)</div>
+      <div class="mono"><strong>${fmtNum(m.mj)} MJ/mes</strong> (${fmtPct(m.pct, 1)} del total)</div>
       ${carrierBits.length ? `<div class="mono" style="opacity:0.86">${carrierBits.join(' + ')}</div>` : ''}
       <div class="mono" style="margin-top:0.2rem">
-        <span style="color:#34d399">Útil: ${fmtNum(m.useful)} MJ (${fmtPct(m.usefulPct, 0)})</span> ·
-        <span style="color:#fb7185">Pérd.: ${fmtNum(m.losses)} MJ (${fmtPct(m.lossPct, 0)})</span>
+        <span style="color:#34d399">Aprovechada: ${fmtPct(m.usefulPct, 0)}</span> ·
+        <span style="color:#fb7185">Pérdidas: ${fmtPct(m.lossPct, 0)}</span>
       </div>
-      <div style="margin-top:0.25rem;opacity:0.8;font-size:0.72rem">Clic para abrir Ficha Energética y resaltar flujo en Sankey</div>
+      <div style="margin-top:0.25rem;opacity:0.8;font-size:0.72rem">Haz clic para ver el detalle del proceso</div>
     `;
     return { title, bodyHtml };
   };
@@ -2182,34 +1364,15 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         setHoveredProcess(null);
         if (withTooltip) hideTooltip();
       });
-      node.addEventListener('focus', (e) => {
-        setHoveredProcess(procId);
-        if (withTooltip) {
-          const tip = buildProcessTooltip(procId, ranking);
-          showTooltip(e, tip.title, tip.bodyHtml);
-        }
-      });
-      node.addEventListener('blur', () => {
-        setHoveredProcess(null);
-        if (withTooltip) hideTooltip();
-      });
       node.addEventListener('click', () => {
         hideTooltip();
         openProcessDrawer(procId);
       });
-      if (node.tagName.toLowerCase() !== 'button') {
-        node.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            hideTooltip();
-            openProcessDrawer(procId);
-          }
-        });
-      }
     });
   };
 
-  const renderPlantLayoutSchematic = (ranking) => {
+  const renderPlantSchematics = () => {
+    const ranking = getUseRanking();
     const container = document.getElementById('plant-layout-schematic');
     if (!container) return;
 
@@ -2254,23 +1417,20 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         : 'var(--emerald)';
 
       return `
-        <g class="sch-interactive" data-proc-id="${id}" tabindex="0" role="button" aria-label="${esc(`[${code}] ${title}: ${fmtNum(m.mj)} MJ/mes (${fmtPct(m.pct, 1)}). Abrir ficha energética.`)}">
+        <g class="sch-interactive" data-proc-id="${id}" tabindex="0" role="button" aria-label="${esc(`${title}: ${fmtNum(m.mj)} MJ/mes (${fmtPct(m.pct, 1)})`)}">
           <rect class="sch-card-frame" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>
           <path d="M ${x + 7} ${y} H ${x + w - 7} Q ${x + w} ${y} ${x + w} ${y + 7} V ${y + 21} H ${x} V ${y + 7} Q ${x} ${y} ${x + 7} ${y} Z" fill="${headerFill}"/>
           <line x1="${x}" y1="${y + 21}" x2="${x + w}" y2="${y + 21}" stroke="${accentStroke}" stroke-opacity="0.45" stroke-width="1"/>
           <text x="${x + 8}" y="${y + 14.5}" fill="${accentStroke}" font-family="var(--font-mono)" font-size="9.2" font-weight="700">[${code}]</text>
-          <rect x="${x + w - 54}" y="${y + 4}" width="47" height="13.5" rx="6.75" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="0.8"/>
-          <text x="${x + w - 30.5}" y="${y + 13.5}" text-anchor="middle" fill="${badgeText}" font-family="var(--font-mono)" font-size="7.6" font-weight="700">${esc(cls.shortBadge)}</text>
+          <rect x="${x + w - 58}" y="${y + 4}" width="51" height="13.5" rx="6.75" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="0.8"/>
+          <text x="${x + w - 32.5}" y="${y + 13.5}" text-anchor="middle" fill="${badgeText}" font-family="var(--font-mono)" font-size="7.4" font-weight="700">${esc(cls.shortBadge)}</text>
 
-          <!-- Equipment vector line-art -->
           <g transform="translate(${x + 32}, ${y + 27})">${iconSvg}</g>
 
-          <!-- Process Title & Live Telemetry -->
           <text x="${x + w / 2}" y="${y + 84}" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-display)" font-size="10.2" font-weight="700">${esc(title)}</text>
           <text x="${x + w / 2}" y="${y + 98}" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="8.2" font-weight="600">${esc(inputStr)}</text>
           <text x="${x + w / 2}" y="${y + 114}" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="9.2" font-weight="700">${fmtNum(m.mj)} MJ · ${fmtPct(m.pct, 1)}</text>
 
-          <!-- Mini Useful vs. Loss Bar -->
           <rect x="${x + 10}" y="${y + 122}" width="${barW}" height="6" rx="3" fill="var(--sch-bar-track)"/>
           <rect x="${x + 10}" y="${y + 122}" width="${usefulW}" height="6" rx="3" fill="var(--emerald)"/>
           ${lossW > 0 ? `<rect x="${x + 10 + usefulW}" y="${y + 122}" width="${lossW}" height="6" rx="1.5" fill="var(--crimson)"/>` : ''}
@@ -2307,7 +1467,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       <rect x="56" y="4" width="10" height="36" rx="1.5" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
       <line x1="54" y1="22" x2="56" y2="22" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
       <path d="M 61 2 C 63 -2 58 -4 61 -7" fill="none" stroke="var(--crimson)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M 65 2 C 67 -1 63 -3 65 -6" fill="none" stroke="var(--crimson)" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
     `;
 
     const iconAssembly = `
@@ -2317,15 +1476,13 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       <circle cx="40" cy="32" r="3.4" fill="var(--sch-node-bg)" stroke="var(--emerald)" stroke-width="1.4"/>
       <circle cx="62" cy="32" r="3.4" fill="var(--sch-node-bg)" stroke="var(--emerald)" stroke-width="1.4"/>
       <rect x="18" y="13" width="18" height="14" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.4"/>
-      <line x1="27" y1="13" x2="27" y2="27" stroke="var(--emerald)" stroke-width="1" stroke-dasharray="2 2"/>
       <rect x="44" y="15" width="16" height="12" rx="1.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.4"/>
-      <path d="M 32 4 H 48 L 44 9 H 36 Z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2"/>
     `;
 
     const u1UsefulW = Math.max(6, Math.round((mU1.usefulPct / 100) * 150));
 
     container.innerHTML = `
-      <svg class="schematic-svg" viewBox="0 0 680 400" role="img" aria-label="Figura 1.1: Diagrama de bloques energético-productivo y flujo de planta">
+      <svg class="schematic-svg" viewBox="0 0 680 400" role="img" aria-label="Esquema de flujos energéticos y procesos de la planta">
         <defs>
           <pattern id="schA-grid" width="20" height="20" patternUnits="userSpaceOnUse">
             <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--sch-grid)" stroke-width="0.6"/>
@@ -2345,99 +1502,70 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
             <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--emerald)"/>
           </marker>
-          <marker id="arr-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--crimson)"/>
-          </marker>
         </defs>
 
-        <!-- Blueprint Canvas & SGEn Boundary Frame -->
         <rect x="0" y="0" width="680" height="400" fill="var(--sch-bg)"/>
         <rect x="0" y="0" width="680" height="400" fill="url(#schA-grid)"/>
         <rect x="0" y="0" width="680" height="400" fill="url(#schA-grid-major)"/>
         <rect x="8" y="8" width="664" height="384" rx="6" fill="none" stroke="var(--sch-frame)" stroke-width="1" stroke-dasharray="6 4"/>
 
-        <!-- TOP PRIMARY ENERGY HEADERS -->
-        <!-- Electric Busbar Header Box -->
+        <!-- ENTRADAS DE ENERGÍA -->
         <g>
           <rect x="18" y="14" width="318" height="23" rx="4" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.3"/>
           <rect x="18" y="14" width="4.5" height="23" rx="2" fill="var(--cobalt)"/>
-          <text x="29" y="29" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">⚡ BUS ELÉCTRICO · ${fmtNum(kwhMonth)} kWh/mes (${fmtNum(elecMJ)} MJ)</text>
+          <text x="29" y="29" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">⚡ ENERGÍA ELÉCTRICA · ${fmtNum(kwhMonth)} kWh/mes (${fmtNum(elecMJ)} MJ)</text>
         </g>
 
-        <!-- Gas Natural Header Box -->
         <g>
           <rect x="344" y="14" width="318" height="23" rx="4" fill="var(--sch-node-bg)" stroke="var(--amber)" stroke-width="1.3"/>
           <rect x="344" y="14" width="4.5" height="23" rx="2" fill="var(--amber)"/>
-          <text x="355" y="29" fill="var(--amber)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">🔥 CABEZAL GAS NATURAL · ${fmtNum(gasM3Month)} m³/mes (${fmtNum(gasMJ)} MJ)</text>
+          <text x="355" y="29" fill="var(--amber)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">🔥 GAS NATURAL (HORNOS) · ${fmtNum(gasM3Month)} m³/mes (${fmtNum(gasMJ)} MJ)</text>
         </g>
 
-        <!-- MAIN ELECTRIC BUSBAR + MANHATTAN FEEDERS -->
+        <!-- LÍNEAS ELÉCTRICAS -->
         <line x1="176" y1="37" x2="176" y2="48" stroke="var(--cobalt)" stroke-width="2.2"/>
         <line x1="52" y1="48" x2="644" y2="48" stroke="var(--cobalt)" stroke-width="2.4" stroke-linecap="round"/>
-        <!-- Tap Junction Dots -->
         <circle cx="52" cy="48" r="2.8" fill="var(--cobalt)"/>
         <circle cx="152" cy="48" r="2.8" fill="var(--cobalt)"/>
         <circle cx="340" cy="48" r="2.8" fill="var(--cobalt)"/>
         <circle cx="386" cy="48" r="2.8" fill="var(--cobalt)"/>
         <circle cx="644" cy="48" r="2.8" fill="var(--cobalt)"/>
 
-        <!-- Electric Feeder Drops -->
         <path d="M 52 48 L 52 223" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arr-cobalt)"/>
         <path d="M 152 48 L 152 63" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arr-cobalt)"/>
         <path d="M 340 48 L 340 207 L 236 207 L 236 223" fill="none" stroke="var(--cobalt)" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-cobalt)"/>
         <path d="M 386 48 L 386 223" fill="none" stroke="var(--cobalt)" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-cobalt)"/>
         <path d="M 644 48 L 644 223" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arr-cobalt)"/>
 
-        <!-- GAS NATURAL MAIN FEEDER TO P3 -->
+        <!-- LÍNEA DE GAS NATURAL A HORNOS -->
         <path d="M 456 37 L 456 223" fill="none" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#arr-amber)"/>
-        <!-- Industrial Shutoff Valve Symbol on Gas Line -->
-        <g transform="translate(456, 114)">
-          <polygon points="-6,-6 6,-6 0,0" fill="var(--sch-node-bg)" stroke="var(--amber)" stroke-width="1.3"/>
-          <polygon points="-6,6 6,6 0,0" fill="var(--sch-node-bg)" stroke="var(--amber)" stroke-width="1.3"/>
-          <line x1="0" y1="0" x2="9" y2="0" stroke="var(--amber)" stroke-width="1.3"/>
-          <line x1="9" y1="-4" x2="9" y2="4" stroke="var(--amber)" stroke-width="1.5"/>
-        </g>
 
-        <!-- INTERNAL UTILITY BLOCK [U1] AIRE COMPRIMIDO 40 HP -->
-        <g class="sch-interactive" data-proc-id="aire_comprimido" tabindex="0" role="button" aria-label="${esc(`[U1] Generación Aire Comprimido 40 HP: ${fmtNum(mU1.mj)} MJ/mes (${fmtPct(mU1.pct, 1)}). Abrir ficha energética.`)}">
+        <!-- GENERACIÓN INTERNA DE AIRE COMPRIMIDO -->
+        <g class="sch-interactive" data-proc-id="aire_comprimido" tabindex="0" role="button" aria-label="Generación de aire comprimido">
           <rect class="sch-card-frame" x="72" y="66" width="256" height="94" rx="7"/>
           <path d="M 79 66 H 321 Q 328 66 328 73 V 86 H 72 V 73 Q 72 66 79 66 Z" fill="var(--violet-soft)"/>
           <line x1="72" y1="86" x2="328" y2="86" stroke="var(--violet)" stroke-opacity="0.45" stroke-width="1"/>
-          <text x="80" y="79.5" fill="var(--violet)" font-family="var(--font-mono)" font-size="8.8" font-weight="700">[U1] AIRE COMPRIMIDO · 40 HP</text>
-          <rect x="275" y="69.5" width="46" height="13" rx="6.5" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="0.8"/>
-          <text x="298" y="78.8" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.5" font-weight="700">${esc(clsU1.shortBadge)}</text>
+          <text x="80" y="79.5" fill="var(--violet)" font-family="var(--font-mono)" font-size="8.6" font-weight="700">[U1] AIRE COMPRIMIDO (GENERADO EN PLANTA)</text>
 
-          <!-- Vector Compressor + Air Receiver Tank -->
           <g transform="translate(80, 93)">
-            <!-- Screw Compressor Stage -->
             <circle cx="19" cy="24" r="14" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.6"/>
             <path d="M 12 18 L 28 21 M 12 30 L 28 27" stroke="var(--sch-equip-stroke)" stroke-width="1.4" stroke-linecap="round"/>
-            <text x="19" y="47" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7">COMP</text>
-            <!-- Pipe to Receiver -->
             <line x1="33" y1="24" x2="46" y2="24" stroke="var(--violet)" stroke-width="1.8"/>
-            <!-- Vertical Air Receiver Tank -->
             <rect x="46" y="7" width="20" height="33" rx="9" fill="var(--sch-equip-fill)" stroke="var(--violet)" stroke-width="1.6"/>
-            <line x1="56" y1="7" x2="56" y2="1" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
-            <circle cx="56" cy="-2" r="4.5" fill="var(--sch-node-bg)" stroke="var(--violet)" stroke-width="1.2"/>
-            <line x1="56" y1="-2" x2="58.5" y2="-4" stroke="var(--crimson)" stroke-width="1.1"/>
-            <text x="56" y="47" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7">PULMÓN</text>
           </g>
 
-          <!-- Live Telemetry & Crimson Leak Callout -->
-          <text x="162" y="102" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="9.8" font-weight="700">${fmtNum(mU1.mj)} MJ/mes (${fmtPct(mU1.pct, 1)})</text>
-          <text x="162" y="115" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.3" font-weight="600">⚡ ${fmtNum(mU1.elecKwh)} kWh/mes · Útil ${fmtPct(mU1.usefulPct, 0)}</text>
+          <text x="162" y="103" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="9.6" font-weight="700">${fmtNum(mU1.mj)} MJ/mes (${fmtPct(mU1.pct, 1)})</text>
+          <text x="162" y="116" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.2" font-weight="600">⚡ ${fmtNum(mU1.elecKwh)} kWh/mes · Aprovechado ${fmtPct(mU1.usefulPct, 0)}</text>
 
-          <!-- Mini Bar -->
-          <rect x="162" y="120" width="150" height="5" rx="2.5" fill="var(--sch-bar-track)"/>
-          <rect x="162" y="120" width="${u1UsefulW}" height="5" rx="2.5" fill="var(--emerald)"/>
-          <rect x="${162 + u1UsefulW}" y="120" width="${150 - u1UsefulW}" height="5" rx="1.5" fill="var(--crimson)"/>
+          <rect x="162" y="122" width="150" height="5" rx="2.5" fill="var(--sch-bar-track)"/>
+          <rect x="162" y="122" width="${u1UsefulW}" height="5" rx="2.5" fill="var(--emerald)"/>
+          <rect x="${162 + u1UsefulW}" y="122" width="${150 - u1UsefulW}" height="5" rx="1.5" fill="var(--crimson)"/>
 
-          <!-- Crimson Loss Pill -->
-          <rect x="162" y="132" width="156" height="19" rx="3.5" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
-          <text x="240" y="144.5" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">⚠ Fugas 28% / Sobrepresión</text>
+          <rect x="162" y="133" width="156" height="18" rx="3.5" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
+          <text x="240" y="145" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8" font-weight="700">⚠ Fugas en red y sobrepresión</text>
         </g>
 
-        <!-- VIOLET DASHED PNEUMATIC DISTRIBUTION HEADER (90-110 PSI) -->
+        <!-- DISTRIBUCIÓN DE AIRE COMPRIMIDO -->
         <path d="M 116 160 L 116 223" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
         <line x1="116" y1="186" x2="574" y2="186" stroke="var(--violet)" stroke-width="2.1" stroke-dasharray="6 3.5"/>
         <circle cx="116" cy="186" r="2.8" fill="var(--violet)"/>
@@ -2446,26 +1574,25 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         <path d="M 290 186 L 290 223" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
         <path d="M 574 186 L 574 223" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
 
-        <!-- Pneumatic Header Tag Pill -->
         <rect x="131" y="176" width="146" height="19" rx="9.5" fill="var(--sch-bg)" stroke="var(--violet)" stroke-width="1.2"/>
-        <text x="204" y="188.5" text-anchor="middle" fill="var(--violet)" font-family="var(--font-mono)" font-size="7.9" font-weight="700">💨 RED NEUMÁTICA 90–110 PSI</text>
+        <text x="204" y="188.5" text-anchor="middle" fill="var(--violet)" font-family="var(--font-mono)" font-size="7.9" font-weight="700">💨 RED DE AIRE COMPRIMIDO</text>
 
-        <!-- LIVE PLANT BALANCE SUMMARY TELEMETRY BOX (Upper Right) -->
+        <!-- RESUMEN DE BALANCE EN PLANTA -->
         <g transform="translate(480, 66)">
-          <rect x="0" y="0" width="148" height="94" rx="6" fill="var(--sch-node-bg)" stroke="var(--sch-frame)" stroke-width="1" stroke-dasharray="3 2"/>
-          <text x="10" y="16" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">BALANCE PLANTA (LIVE)</text>
-          <line x1="10" y1="22" x2="138" y2="22" stroke="var(--sch-frame)" stroke-width="0.8"/>
-          <text x="10" y="36" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Entrada:</text>
-          <text x="138" y="36" text-anchor="end" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtNum(totalMJ)} MJ</text>
-          <text x="10" y="51" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Efic. útil:</text>
-          <text x="138" y="51" text-anchor="end" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(effPct, 1)}</text>
+          <rect x="0" y="0" width="156" height="94" rx="6" fill="var(--sch-node-bg)" stroke="var(--sch-frame)" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="10" y="16" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">RESUMEN DE LA PLANTA</text>
+          <line x1="10" y1="22" x2="146" y2="22" stroke="var(--sch-frame)" stroke-width="0.8"/>
+          <text x="10" y="36" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Energía total:</text>
+          <text x="146" y="36" text-anchor="end" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtNum(totalMJ)} MJ</text>
+          <text x="10" y="51" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Aprovechada:</text>
+          <text x="146" y="51" text-anchor="end" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(effPct, 1)}</text>
           <text x="10" y="66" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Pérdidas:</text>
-          <text x="138" y="66" text-anchor="end" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(100 - effPct, 1)}</text>
-          <text x="10" y="81" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Peso 4 USE:</text>
-          <text x="138" y="81" text-anchor="end" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(ranking.useTotalPct, 1)}</text>
+          <text x="146" y="66" text-anchor="end" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(100 - effPct, 1)}</text>
+          <text x="10" y="81" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="8.2">Procesos USE:</text>
+          <text x="146" y="81" text-anchor="end" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="8.4" font-weight="700">${fmtPct(ranking.useTotalPct, 1)}</text>
         </g>
 
-        <!-- MAIN MATERIAL & PROCESS CHAIN (P1 -> P2 -> P3 -> P4) -->
+        <!-- 4 PROCESOS PRINCIPALES DE MANUFACTURA -->
         ${drawProcessCard({
           id: 'corte_prensado',
           x: 18,
@@ -2515,334 +1642,18 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           iconSvg: iconAssembly
         })}
 
-        <!-- EMERALD INTER-PROCESS MATERIAL FLOW ARROWS -->
         <line x1="163" y1="296" x2="180" y2="296" stroke="var(--emerald)" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
         <line x1="329" y1="296" x2="346" y2="296" stroke="var(--emerald)" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
         <line x1="495" y1="296" x2="512" y2="296" stroke="var(--emerald)" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
 
-        <!-- BOTTOM MATERIAL FLOW RAIL -->
         <rect x="18" y="372" width="644" height="16" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-opacity="0.35" stroke-width="0.9"/>
         <text x="340" y="383" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">
-          FLUJO MATERIAL:  Lámina MP ──▶ [P1] Estampado ──▶ [P2] Soldadura ──▶ [P3] Templado ──▶ [P4] Empaque ──▶ Autoparte
+          SECUENCIA DE PRODUCCIÓN:  Lámina metálica ──▶ Corte y prensado ──▶ Soldadura ──▶ Tratamiento térmico ──▶ Ensamble y embalaje
         </text>
       </svg>
     `;
 
     bindInteractiveProcessNodes(container, ranking, true);
-  };
-
-  const renderUseEquipmentSchematic = (ranking) => {
-    const container = document.getElementById('use-equipment-schematic');
-    if (!container) return;
-
-    const metaChip = document.getElementById('schematic-b-meta');
-    if (metaChip) metaChip.textContent = `USE = ${fmtPct(ranking.useTotalPct, 1)}`;
-
-    const mQ1 = ranking.metrics.tratamiento_termico;
-    const mQ2 = ranking.metrics.soldadura;
-    const mQ3 = ranking.metrics.aire_comprimido;
-    const mQ4 = ranking.metrics.corte_prensado;
-
-    const cQ1 = getUseClassification('tratamiento_termico', ranking.rankMap);
-    const cQ2 = getUseClassification('soldadura', ranking.rankMap);
-    const cQ3 = getUseClassification('aire_comprimido', ranking.rankMap);
-    const cQ4 = getUseClassification('corte_prensado', ranking.rankMap);
-
-    const drawQuadrant = ({ id, x, y, title, m, cls, accentColor, headerBg, instrTag, diagramSvg }) => {
-      const w = 324;
-      const h = 184;
-      const barW = 304;
-      const usefulW = Math.max(12, Math.round((m.usefulPct / 100) * barW));
-      const lossW = Math.max(0, barW - usefulW);
-      const badgeFill = cls.rank <= 3 ? 'var(--crimson-soft)' : 'var(--amber-soft)';
-      const badgeColor = cls.rank <= 3 ? 'var(--crimson)' : 'var(--amber)';
-
-      return `
-        <g class="sch-interactive" data-proc-id="${id}" transform="translate(${x}, ${y})" tabindex="0" role="button" aria-label="${esc(`${cls.shortBadge} ${title}: ${fmtNum(m.mj)} MJ/mes (${fmtPct(m.pct, 1)}). Abrir ficha energética.`)}">
-          <rect class="sch-card-frame" x="0" y="0" width="${w}" height="${h}" rx="8"/>
-          <!-- Quadrant Header -->
-          <path d="M 8 0 H ${w - 8} Q ${w} 0 ${w} 8 V 27 H 0 V 8 Q 0 0 8 0 Z" fill="${headerBg}"/>
-          <line x1="0" y1="27" x2="${w}" y2="27" stroke="${accentColor}" stroke-opacity="0.42" stroke-width="1"/>
-
-          <!-- USE Pill + Title + Live Readout -->
-          <rect x="8" y="6" width="44" height="15" rx="7.5" fill="${badgeFill}" stroke="${badgeColor}" stroke-width="0.9"/>
-          <text x="30" y="16.2" text-anchor="middle" fill="${badgeColor}" font-family="var(--font-mono)" font-size="7.8" font-weight="700">${esc(cls.shortBadge)}</text>
-          <text x="58" y="17" fill="var(--sch-ink)" font-family="var(--font-display)" font-size="9.8" font-weight="700">${esc(title)}</text>
-          <text x="${w - 8}" y="16.8" text-anchor="end" fill="${accentColor}" font-family="var(--font-mono)" font-size="8.6" font-weight="700">${fmtNum(m.mj)} MJ (${fmtPct(m.pct, 1)})</text>
-
-          <!-- Central Equipment Schematic -->
-          <g transform="translate(0, 28)">${diagramSvg}</g>
-
-          <!-- Diagnostic Instrumentation Tag -->
-          <rect x="10" y="136" width="304" height="17" rx="3.5" fill="var(--sch-tag-bg)" stroke="var(--sch-frame)" stroke-width="0.9"/>
-          <text x="16" y="147.5" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">INSTR:</text>
-          <text x="51" y="147.5" fill="var(--sch-ink-sub)" font-family="var(--font-mono)" font-size="7.6" font-weight="600">${esc(instrTag)}</text>
-
-          <!-- Useful vs. Losses Energy Split Bar + Clean Labels -->
-          <rect x="10" y="158" width="${barW}" height="7" rx="3.5" fill="var(--sch-bar-track)"/>
-          <rect x="10" y="158" width="${usefulW}" height="7" rx="3.5" fill="var(--emerald)"/>
-          ${lossW > 0 ? `<rect x="${10 + usefulW}" y="158" width="${lossW}" height="7" rx="2" fill="var(--crimson)"/>` : ''}
-          <text x="10" y="176" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.7" font-weight="700">● Útil ${fmtPct(m.usefulPct, 0)} · ${fmtNum(m.useful)} MJ</text>
-          <text x="${w - 10}" y="176" text-anchor="end" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.7" font-weight="700">● Pérd. ${fmtPct(m.lossPct, 0)} · ${fmtNum(m.losses)} MJ</text>
-        </g>
-      `;
-    };
-
-    // Q1: Hornos de Tratamiento Térmico
-    const q1Diagram = `
-      <!-- Gas Supply Pipe & Burner Nozzle -->
-      <path d="M 10 60 L 76 60" fill="none" stroke="var(--amber)" stroke-width="2.4" marker-end="url(#arrB-amber)"/>
-      <text x="10" y="45" fill="var(--amber)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">🔥 ${fmtNum(mQ1.gasM3)} m³</text>
-      <text x="10" y="54" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.8">Gas / mes</text>
-      <text x="10" y="76" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.2">⚡ ${fmtNum(mQ1.elecKwh)} kWh</text>
-
-      <!-- Refractory Furnace Cross-Section -->
-      <rect x="82" y="22" width="110" height="72" rx="4" fill="url(#schB-hatch)" stroke="var(--amber)" stroke-width="1.7"/>
-      <rect x="91" y="31" width="92" height="54" rx="2.5" fill="var(--sch-node-bg)" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
-
-      <!-- Burner Flame Inside Chamber -->
-      <polygon points="82,54 93,56 93,64 82,66" fill="var(--sch-equip-stroke)"/>
-      <path d="M 93 60 C 101 52 113 54 120 60 C 113 66 101 68 93 60 Z" fill="var(--amber)" fill-opacity="0.9"/>
-      <path d="M 95 60 C 100 56 107 57 111 60 C 107 63 100 64 95 60 Z" fill="#fef3c7"/>
-
-      <!-- Steel Automotive Charge + Useful Thermal Transfer -->
-      <rect x="125" y="49" width="48" height="9" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.3"/>
-      <rect x="125" y="61" width="48" height="9" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.3"/>
-      <line x1="121" y1="74" x2="177" y2="74" stroke="var(--sch-equip-stroke)" stroke-width="1.8"/>
-      <text x="148" y="43" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">Carga · Útil ${fmtPct(mQ1.usefulPct, 0)}</text>
-
-      <!-- Flue Gas Chimney Stack -->
-      <rect x="192" y="46" width="14" height="10" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
-      <rect x="206" y="16" width="18" height="78" rx="2" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
-      <path d="M 215 44 L 215 8" fill="none" stroke="var(--crimson)" stroke-width="2" marker-end="url(#arrB-crimson)"/>
-
-      <!-- ISA Probe Bubble O2/T -->
-      <line x1="224" y1="32" x2="240" y2="32" stroke="var(--cobalt)" stroke-width="1.2" stroke-dasharray="2 2"/>
-      <circle cx="253" cy="32" r="13" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
-      <text x="253" y="34.5" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">O₂/T</text>
-
-      <!-- Crimson Chimney Loss Callout -->
-      <rect x="230" y="58" width="84" height="36" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
-      <text x="272" y="71" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚠ Chimenea</text>
-      <text x="272" y="81.5" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">y paredes</text>
-      <text x="272" y="91" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8" font-weight="700">${fmtPct(mQ1.lossPct, 0)}</text>
-    `;
-
-    // Q2: Celdas de Soldadura MIG/MAG
-    const q2Diagram = `
-      <!-- 3-Phase Supply & PQ Analyzer -->
-      <path d="M 10 42 L 62 42 M 10 50 L 62 50 M 10 58 L 62 58" fill="none" stroke="var(--cobalt)" stroke-width="1.5"/>
-      <text x="10" y="21" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">3Φ · ${fmtNum(mQ2.elecKwh)} kWh/mes</text>
-      <line x1="36" y1="58" x2="36" y2="73" stroke="var(--cobalt)" stroke-width="1.2" stroke-dasharray="2 2"/>
-      <circle cx="36" cy="84" r="11.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
-      <text x="36" y="86.8" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">PQ</text>
-
-      <!-- Rectifier / Inverter Unit -->
-      <rect x="64" y="32" width="54" height="44" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.6"/>
-      <text x="91" y="48" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8" font-weight="700">INV MIG</text>
-      <text x="91" y="60" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.3">AC → DC</text>
-      <line x1="72" y1="67" x2="110" y2="67" stroke="var(--cobalt)" stroke-width="1.1" stroke-dasharray="3 2"/>
-
-      <!-- Robotic Arm + Welding Arc -->
-      <path d="M 118 54 L 136 54 L 154 30 L 182 34 L 188 52" fill="none" stroke="var(--sch-equip-stroke)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="154" cy="30" r="3.4" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.5"/>
-      <circle cx="182" cy="34" r="3.2" fill="var(--sch-node-bg)" stroke="var(--cobalt)" stroke-width="1.5"/>
-      <!-- Welding Arc Flash -->
-      <polygon points="189,55 193,62 186,61 190,69 182,62 187,60" fill="var(--amber)" stroke="var(--amber)" stroke-width="0.7"/>
-      <circle cx="188" cy="61" r="9" fill="var(--amber)" fill-opacity="0.22"/>
-      <!-- Workpiece & Fixture Table -->
-      <rect x="150" y="70" width="64" height="10" rx="1.5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.4"/>
-      <line x1="142" y1="81" x2="220" y2="81" stroke="var(--sch-equip-stroke)" stroke-width="1.8"/>
-      <text x="182" y="95" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">Arco Útil ${fmtPct(mQ2.usefulPct, 0)}</text>
-
-      <!-- Distorted Harmonic Scope + Crimson Loss Box -->
-      <rect x="224" y="10" width="90" height="42" rx="4" fill="var(--sch-node-bg)" stroke="var(--crimson)" stroke-width="1"/>
-      <text x="269" y="20" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7" font-weight="700">THD 18% · FP 0,48</text>
-      <line x1="230" y1="37" x2="308" y2="37" stroke="var(--sch-frame)" stroke-width="0.8"/>
-      <path d="M 231 37 L 236 29 L 240 34 L 244 28 L 250 45 L 254 41 L 258 46 L 264 37 L 269 29 L 273 34 L 277 28 L 283 45 L 287 41 L 291 46 L 297 37 L 302 30 L 306 37" fill="none" stroke="var(--crimson)" stroke-width="1.5" stroke-linejoin="round"/>
-
-      <rect x="224" y="58" width="90" height="36" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
-      <text x="269" y="72" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚠ Reactiva / THD</text>
-      <text x="269" y="85" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">Pérdida ${fmtPct(mQ2.lossPct, 0)}</text>
-    `;
-
-    // Q3: Compresor de Tornillo 40 HP y Red
-    const q3Diagram = `
-      <!-- Electric Feeder + VFD Block -->
-      <path d="M 10 54 L 30 54" fill="none" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#arrB-cobalt)"/>
-      <text x="10" y="24" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚡ ${fmtNum(mQ3.elecKwh)}</text>
-      <text x="10" y="33" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.8">kWh/mes</text>
-      <rect x="34" y="38" width="32" height="32" rx="3.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.4"/>
-      <text x="50" y="53" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">VFD</text>
-      <text x="50" y="63" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.4">40 HP</text>
-
-      <!-- Air Intake Filter -> Rotary Screw Stage -->
-      <rect x="84" y="10" width="28" height="14" rx="2" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.2"/>
-      <text x="98" y="19.5" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="6.2" font-weight="700">FILTRO</text>
-      <line x1="98" y1="24" x2="98" y2="37" stroke="var(--sch-equip-stroke)" stroke-width="1.3"/>
-      <line x1="66" y1="54" x2="80" y2="54" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
-      <circle cx="98" cy="54" r="17" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.6"/>
-      <path d="M 88 46 L 109 50 M 88 62 L 109 58" stroke="var(--sch-equip-stroke)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="98" y="83" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7">TORNILLO</text>
-
-      <!-- Dryer + Receiver Tank + PT Sensor -->
-      <line x1="115" y1="54" x2="132" y2="54" stroke="var(--violet)" stroke-width="1.8"/>
-      <rect x="132" y="39" width="32" height="30" rx="3" fill="var(--sch-equip-fill)" stroke="var(--violet)" stroke-width="1.4"/>
-      <text x="148" y="56.5" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="6.7" font-weight="700">SECAD.</text>
-      <line x1="164" y1="54" x2="178" y2="54" stroke="var(--violet)" stroke-width="1.8"/>
-
-      <rect x="178" y="28" width="28" height="52" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.7"/>
-      <text x="192" y="53" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="6.6" font-weight="700">110→90</text>
-      <text x="192" y="63" text-anchor="middle" fill="var(--violet)" font-family="var(--font-mono)" font-size="6.5" font-weight="700">PSI</text>
-      <!-- ISA PT Sensor -->
-      <line x1="192" y1="28" x2="192" y2="20" stroke="var(--cobalt)" stroke-width="1.2"/>
-      <circle cx="192" cy="13" r="8.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.2"/>
-      <text x="192" y="15.8" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7" font-weight="700">PT</text>
-
-      <!-- Distribution Line: Useful Work vs Ultrasonic Leak Callout -->
-      <path d="M 206 42 L 246 42" fill="none" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="5 2.5" marker-end="url(#arrB-emerald)"/>
-      <rect x="250" y="27" width="64" height="28" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1"/>
-      <text x="282" y="39" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">Red Útil</text>
-      <text x="282" y="49.5" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="8" font-weight="700">${fmtPct(mQ3.usefulPct, 0)}</text>
-
-      <!-- Ultrasonic Leak Branch -->
-      <path d="M 222 42 L 222 76 L 236 76" fill="none" stroke="var(--crimson)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arrB-crimson)"/>
-      <rect x="240" y="61" width="74" height="35" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
-      <text x="277" y="74" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">⚠ Fugas 28%</text>
-      <text x="277" y="86.5" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.8" font-weight="700">Pérd. ${fmtPct(mQ3.lossPct, 0)}</text>
-    `;
-
-    // Q4: Prensas Mecánicas/Hidráulicas CNC
-    const q4Diagram = `
-      <!-- Electric Feeder + CT Sensor + IE Motor -->
-      <path d="M 10 48 L 44 48" fill="none" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#arrB-cobalt)"/>
-      <text x="10" y="21" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.6" font-weight="700">⚡ ${fmtNum(mQ4.elecKwh)} kWh/mes</text>
-      <line x1="26" y1="48" x2="26" y2="66" stroke="var(--cobalt)" stroke-width="1.2" stroke-dasharray="2 2"/>
-      <circle cx="26" cy="78" r="11" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
-      <text x="26" y="80.8" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">CT</text>
-
-      <!-- Induction Motor + Flywheel -->
-      <rect x="48" y="30" width="44" height="36" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.6"/>
-      <text x="70" y="46" text-anchor="middle" fill="var(--sch-ink)" font-family="var(--font-mono)" font-size="8.2" font-weight="700">M 3Φ</text>
-      <text x="70" y="57" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="6.8" font-weight="700">IE1→IE3</text>
-      <line x1="92" y1="48" x2="108" y2="48" stroke="var(--sch-equip-stroke)" stroke-width="2.2"/>
-      <ellipse cx="111" cy="48" rx="4.5" ry="18" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
-      <line x1="116" y1="48" x2="130" y2="48" stroke="var(--sch-equip-stroke)" stroke-width="1.8"/>
-
-      <!-- CNC Stamping Press Frame + Hydraulic Ram + Dies -->
-      <rect x="130" y="16" width="76" height="12" rx="2" fill="var(--sch-equip-fill)" stroke="var(--cobalt)" stroke-width="1.6"/>
-      <line x1="138" y1="28" x2="138" y2="84" stroke="var(--sch-equip-stroke)" stroke-width="2.4"/>
-      <line x1="198" y1="28" x2="198" y2="84" stroke="var(--sch-equip-stroke)" stroke-width="2.4"/>
-      <!-- Ram & Die -->
-      <rect x="159" y="28" width="18" height="16" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
-      <polygon points="148,44 188,44 181,56 155,56" fill="var(--sch-equip-fill)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
-      <!-- Sheet Metal Blank -->
-      <line x1="126" y1="63" x2="210" y2="63" stroke="var(--emerald)" stroke-width="2.6"/>
-      <rect x="148" y="66" width="40" height="11" rx="1.5" fill="var(--sch-node-head)" stroke="var(--sch-equip-stroke)" stroke-width="1.4"/>
-      <line x1="126" y1="84" x2="210" y2="84" stroke="var(--sch-equip-stroke)" stroke-width="2"/>
-      <text x="168" y="96" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="7.4" font-weight="700">Troquel · Útil ${fmtPct(mQ4.usefulPct, 0)}</text>
-
-      <!-- Load Factor & Idle Loss Indicator -->
-      <rect x="220" y="14" width="94" height="36" rx="4" fill="var(--sch-node-bg)" stroke="var(--sch-frame)" stroke-width="1"/>
-      <text x="267" y="26" text-anchor="middle" fill="var(--sch-ink-muted)" font-family="var(--font-mono)" font-size="7" font-weight="700">CICLO CARGA</text>
-      <rect x="228" y="32" width="50" height="10" rx="2" fill="var(--emerald)" fill-opacity="0.85"/>
-      <rect x="278" y="32" width="28" height="10" rx="2" fill="var(--crimson)" fill-opacity="0.85"/>
-      <text x="253" y="39.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="6.5" font-weight="700">65%</text>
-      <text x="292" y="39.5" text-anchor="middle" fill="#fff" font-family="var(--font-mono)" font-size="6.5" font-weight="700">35%</text>
-
-      <rect x="220" y="56" width="94" height="38" rx="4" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1"/>
-      <text x="267" y="70" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="7.3" font-weight="700">⚠ Marcha vacío 35%</text>
-      <text x="267" y="83" text-anchor="middle" fill="var(--crimson)" font-family="var(--font-mono)" font-size="8" font-weight="700">Pérdida ${fmtPct(mQ4.lossPct, 0)}</text>
-    `;
-
-    container.innerHTML = `
-      <svg class="schematic-svg" viewBox="0 0 680 400" role="img" aria-label="Figura 1.2: Esquema técnico e instrumentación de los 4 equipos críticos (USE)">
-        <defs>
-          <pattern id="schB-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--sch-grid)" stroke-width="0.6"/>
-          </pattern>
-          <pattern id="schB-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="7" stroke="var(--amber)" stroke-opacity="0.32" stroke-width="2"/>
-          </pattern>
-          <marker id="arrB-cobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--cobalt)"/>
-          </marker>
-          <marker id="arrB-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--amber)"/>
-          </marker>
-          <marker id="arrB-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--emerald)"/>
-          </marker>
-          <marker id="arrB-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--crimson)"/>
-          </marker>
-        </defs>
-
-        <!-- Blueprint Canvas -->
-        <rect x="0" y="0" width="680" height="400" fill="var(--sch-bg)"/>
-        <rect x="0" y="0" width="680" height="400" fill="url(#schB-grid)"/>
-
-        ${drawQuadrant({
-          id: 'tratamiento_termico',
-          x: 12,
-          y: 12,
-          title: 'Hornos Trat. Térmico',
-          m: mQ1,
-          cls: cQ1,
-          accentColor: 'var(--amber)',
-          headerBg: 'var(--amber-soft)',
-          instrTag: 'Analizador %O₂ · Tiro · Ajuste ASNM',
-          diagramSvg: q1Diagram
-        })}
-
-        ${drawQuadrant({
-          id: 'soldadura',
-          x: 344,
-          y: 12,
-          title: 'Celdas Soldadura MIG/MAG',
-          m: mQ2,
-          cls: cQ2,
-          accentColor: 'var(--cobalt)',
-          headerBg: 'var(--cobalt-soft)',
-          instrTag: 'Analizador True-RMS: FP 0,48 · THD 18%',
-          diagramSvg: q2Diagram
-        })}
-
-        ${drawQuadrant({
-          id: 'aire_comprimido',
-          x: 12,
-          y: 204,
-          title: 'Compresor 40 HP y Red',
-          m: mQ3,
-          cls: cQ3,
-          accentColor: 'var(--violet)',
-          headerBg: 'var(--violet-soft)',
-          instrTag: 'Control VFD · 110→90 PSI · Ultrasonido',
-          diagramSvg: q3Diagram
-        })}
-
-        ${drawQuadrant({
-          id: 'corte_prensado',
-          x: 344,
-          y: 204,
-          title: 'Prensas Mec./Hidr. CNC',
-          m: mQ4,
-          cls: cQ4,
-          accentColor: 'var(--cobalt)',
-          headerBg: 'var(--cobalt-soft)',
-          instrTag: 'Sensor carga · 35% vacío · Carga <80%',
-          diagramSvg: q4Diagram
-        })}
-      </svg>
-    `;
-
-    bindInteractiveProcessNodes(container, ranking, true);
-  };
-
-  const renderPlantSchematics = () => {
-    const ranking = getUseRanking();
-    renderPlantLayoutSchematic(ranking);
-    renderUseEquipmentSchematic(ranking);
   };
 
   const renderProcessesGrid = () => {
@@ -2855,7 +1666,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         code: 'P',
         icon: '⚙️',
         accent: 'cobalt',
-        vectors: [{ cls: 'pill-cobalt', label: '⚡ Eléc' }]
+        vectors: [{ cls: 'pill-cobalt', label: '⚡ Electricidad' }]
       };
       const m = ranking.metrics[proc.id] || getProcessDetailedMetrics(proc.id);
       const cls = getUseClassification(proc.id, ranking.rankMap);
@@ -2884,14 +1695,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             <span class="process-energy-pct">${fmtPct(m.pct, 1)}</span>
           </div>
 
-          <div class="proc-eff-wrap" aria-label="Energía útil ${usefulPct}% frente a pérdidas ${lossPct}%">
+          <div class="proc-eff-wrap" aria-label="Energía aprovechada ${usefulPct}% frente a pérdidas ${lossPct}%">
             <div class="proc-eff-bar">
               <div class="proc-eff-useful" style="width:${usefulPct}%"></div>
               <div class="proc-eff-loss" style="width:${lossPct}%"></div>
             </div>
             <div class="proc-eff-labels mono">
-              <span class="text-emerald">Útil ${usefulPct}%</span>
-              <span class="text-crimson">Pérd. ${lossPct}%</span>
+              <span class="text-emerald">Aprovechada ${usefulPct}%</span>
+              <span class="text-crimson">Pérdidas ${lossPct}%</span>
             </div>
           </div>
 
@@ -2900,7 +1711,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           </div>
 
           <div class="process-foot">
-            <span>Abrir ficha energética</span>
+            <span>Ver detalle del proceso</span>
             <span aria-hidden="true">→</span>
           </div>
         </button>
@@ -2909,7 +1720,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
     bindInteractiveProcessNodes(el, ranking, false);
   };
-
 
   const buildDonutSvg = (slices, centerTop, centerBottom) => {
     const r = 60;
@@ -2952,35 +1762,31 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const rows = DATA.energyMatrix;
     const totalMJ = rows.reduce((s, r) => s + r.energyMJ, 0);
     const totalCOP = rows.reduce((s, r) => s + r.costCOP, 0);
-    const totalCO2 = rows.reduce((s, r) => s + r.co2TonsMonth, 0);
 
     const elec = rows[0];
     const gas = rows[1];
-    const costPerMJElec = elec.energyMJ ? elec.costCOP / elec.energyMJ : 189;
-    const costPerMJGas = gas.energyMJ ? gas.costCOP / gas.energyMJ : 58;
-    const ratio = costPerMJGas ? costPerMJElec / costPerMJGas : 3.2;
 
-    const physSlices = rows.map((r) => ({ label: `${r.name} (Físico)`, pct: r.energyPct, color: r.color, tip: `${fmtNum(r.energyMJ)} MJ/mes · ${fmtPct(r.energyPct)}` }));
-    const econSlices = rows.map((r) => ({ label: `${r.name} (Económico)`, pct: r.costPct, color: r.color, tip: `${fmtCOP(r.costCOP)}/mes · ${fmtPct(r.costPct)}` }));
+    const physSlices = rows.map((r) => ({ label: `${r.name} (Energía física)`, pct: r.energyPct, color: r.color, tip: `${fmtNum(r.energyMJ)} MJ/mes · ${fmtPct(r.energyPct)}` }));
+    const econSlices = rows.map((r) => ({ label: `${r.name} (Costo operativo)`, pct: r.costPct, color: r.color, tip: `${fmtPct(r.costPct)} del gasto energético mensual` }));
 
     el.innerHTML = `
       <div class="matrix-layout mb-md">
         <div class="donut-box">
-          <h4 class="donut-title">Balance Físico (MJ/mes)</h4>
+          <h4 class="donut-title">Participación en Energía (MJ)</h4>
           ${buildDonutSvg(physSlices, fmtNum(totalMJ), 'MJ / mes')}
           <div class="mono" style="font-size:0.75rem;color:var(--text-muted)">⚡ ${fmtPct(elec.energyPct)} · 🔥 ${fmtPct(gas.energyPct)}</div>
         </div>
 
         <div class="donut-box">
-          <h4 class="donut-title">Impacto Económico (COP)</h4>
-          ${buildDonutSvg(econSlices, fmtCOP(totalCOP, true), 'Gasto / mes')}
+          <h4 class="donut-title">Participación en Costos (%)</h4>
+          ${buildDonutSvg(econSlices, '15% OPEX', 'Costo energía')}
           <div class="mono" style="font-size:0.75rem;color:var(--text-muted)">⚡ ${fmtPct(elec.costPct)} · 🔥 ${fmtPct(gas.costPct)}</div>
         </div>
 
         <div class="matrix-bars-panel">
           <div class="stacked-bar-row">
             <div class="stacked-bar-meta">
-              <span>Participación Física</span>
+              <span>Distribución de Energía Física</span>
               <span class="mono">${fmtNum(totalMJ)} MJ/mes</span>
             </div>
             <div class="stacked-bar-track">
@@ -2990,8 +1796,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
           <div class="stacked-bar-row">
             <div class="stacked-bar-meta">
-              <span>Participación Económica</span>
-              <span class="mono">${fmtCOP(totalCOP)}</span>
+              <span>Distribución del Costo Energético</span>
+              <span class="mono">15% de los costos de operación</span>
             </div>
             <div class="stacked-bar-track">
               ${rows.map((r) => `<div class="stacked-seg" style="width:${r.costPct.toFixed(1)}%;background:${r.color}">${fmtPct(r.costPct, 1)}</div>`).join('')}
@@ -2999,9 +1805,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           </div>
 
           <div class="matrix-insight-box">
-            <strong>Asimetría MJ vs. COP:</strong>
-            1 MJ eléctrico (<span class="mono">$${fmtNum(costPerMJElec, 0)}/MJ</span>) cuesta
-            <span class="mono"><strong>${fmtNum(ratio, 1)}×</strong></span> más que 1 MJ de gas (<span class="mono">$${fmtNum(costPerMJGas, 0)}/MJ</span>).
+            <strong>Lectura para la gestión de la planta:</strong>
+            El gas natural aporta el <strong>${fmtPct(gas.energyPct, 1)}</strong> de la energía física (concentrada en los hornos de tratamiento térmico), mientras que la electricidad representa cerca del <strong>${fmtPct(elec.costPct, 1)}</strong> de la factura mensual (distribuida en soldadura, aire comprimido, prensado y ensamble).
           </div>
         </div>
       </div>
@@ -3010,14 +1815,11 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         <table class="data-table">
           <thead>
             <tr>
-              <th>Energético</th>
-              <th class="num-col">Consumo</th>
-              <th class="num-col">Factor</th>
-              <th class="num-col">MJ/mes</th>
-              <th class="num-col">% Físico</th>
-              <th class="num-col">Costo (COP)</th>
-              <th class="num-col">% Costo</th>
-              <th class="num-col">tCO₂/mes</th>
+              <th>Fuente de Energía</th>
+              <th class="num-col">Consumo Mensual</th>
+              <th class="num-col">Energía Equivalente (MJ/mes)</th>
+              <th class="num-col">% de Energía Total</th>
+              <th class="num-col">% del Costo Energético</th>
             </tr>
           </thead>
           <tbody>
@@ -3025,23 +1827,17 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
               <tr>
                 <td><strong>${esc(r.icon)} ${esc(r.name)}</strong></td>
                 <td class="num-col">${fmtNum(r.quantity)} ${esc(r.unit)}</td>
-                <td class="num-col">${esc(r.conversionFactor)}</td>
-                <td class="num-col">${fmtNum(r.energyMJ)}</td>
+                <td class="num-col">${fmtNum(r.energyMJ)} MJ</td>
                 <td class="num-col">${fmtPct(r.energyPct)}</td>
-                <td class="num-col">${fmtCOP(r.costCOP)}</td>
                 <td class="num-col">${fmtPct(r.costPct)}</td>
-                <td class="num-col">${fmtNum(r.co2TonsMonth, 2)}</td>
               </tr>
             `).join('')}
             <tr style="background:var(--bg-elevated);font-weight:700">
               <td>TOTAL PLANTA</td>
-              <td class="num-col">${fmtNum(DATA.caseStudy.totalMonthlyEnergyKwhEq)} kWh-eq</td>
-              <td class="num-col">—</td>
-              <td class="num-col">${fmtNum(totalMJ)}</td>
+              <td class="num-col">${fmtNum(DATA.caseStudy.totalMonthlyEnergyKwhEq)} kWh-eq/mes</td>
+              <td class="num-col">${fmtNum(totalMJ)} MJ</td>
               <td class="num-col">100,0%</td>
-              <td class="num-col">${fmtCOP(totalCOP)}</td>
-              <td class="num-col">100,0%</td>
-              <td class="num-col">${fmtNum(totalCO2, 2)}</td>
+              <td class="num-col">100,0% (15% costos de operación)</td>
             </tr>
           </tbody>
         </table>
@@ -3123,15 +1919,15 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       };
     }).filter(Boolean);
 
-    const effNote = model.totals ? ` · Eficiencia ${fmtNum(model.totals.overallEfficiencyPct, 1)}%` : '';
+    const effNote = model.totals ? ` · Aprovechamiento ${fmtNum(model.totals.overallEfficiencyPct, 1)}%` : '';
     const colTitles = [
-      { x: colXs[0], anchor: 'start', text: `1. ENTRADA (${fmtNum(model.totalMJ)} MJ/MES)` },
-      { x: colXs[1] + nodeW / 2, anchor: 'middle', text: '2. PROCESOS Y CONVERSIÓN' },
-      { x: width - 14, anchor: 'end', text: `3. ÚTIL VS. PÉRDIDAS${effNote}` }
+      { x: colXs[0], anchor: 'start', text: `1. FUENTES (${fmtNum(model.totalMJ)} MJ/MES)` },
+      { x: colXs[1] + nodeW / 2, anchor: 'middle', text: '2. PROCESOS DE LA PLANTA' },
+      { x: width - 14, anchor: 'end', text: `3. ENERGÍA APROVECHADA VS. PÉRDIDAS${effNote}` }
     ];
 
     stage.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagrama Sankey Energético-Productivo">
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagrama Sankey de flujos de energía">
         ${colTitles.map((ct) => `
           <text x="${ct.x}" y="22" text-anchor="${ct.anchor}" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="10.2" font-weight="700" letter-spacing="0.05em">${esc(ct.text)}</text>
         `).join('')}
@@ -3147,8 +1943,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             const lx = n.x + n.w + 8;
             const pct = fmtPct((n.value / Math.max(1, model.totalMJ)) * 100, 1);
             const shortLbl = n.label.length > 34 ? `${n.label.slice(0, 32)}…` : n.label;
-            // Etapa 2 (procesos y conversión): se omiten las etiquetas de texto para no
-            // superponerlas sobre las bandas; el nombre y el valor siguen en el tooltip.
             const hideLabel = n.col === 1;
             return `
               <g class="sankey-node ${STATE.sankeyHighlight === n.id ? 'is-highlighted' : ''}" data-node-id="${esc(n.id)}">
@@ -3169,19 +1963,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       const lk = renderedLinks.find((x) => x.idx === Number(pathEl.dataset.linkIdx));
       if (!lk) return;
       const pctNum = (lk.value / Math.max(1, model.totalMJ)) * 100;
-      const pct = `${fmtNum(pctNum, 1)} %`;
-      const kwhEq = Math.round(lk.value / 3.6);
-      const eqPct = `${fmtNum(lk.value)} ÷ ${fmtNum(model.totalMJ)} = ${pct}`;
-      const eqKwh = `${fmtNum(lk.value)} ÷ 3,6 = ${fmtNum(kwhEq)} kWh-eq`;
+      const pct = `${fmtNum(pctNum, 1)}%`;
 
       pathEl.addEventListener('mouseenter', (e) => {
         linkEls.forEach((p) => p.setAttribute('stroke-opacity', p === pathEl ? '0.9' : '0.12'));
         showTooltip(
           e,
           `${lk.srcLabel} → ${lk.tgtLabel}`,
-          `<div class="mono"><strong>${fmtNum(lk.value)} MJ/mes</strong> · ${pct} del balance</div>
-           <div class="mono" style="color:var(--text-muted)">${eqPct}</div>
-           <div class="mono" style="color:var(--text-muted)">${eqKwh}</div>
+          `<div class="mono"><strong>${fmtNum(lk.value)} MJ/mes</strong> (${pct} del total)</div>
            <div>${esc(lk.note)}</div>`
         );
       });
@@ -3195,10 +1984,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       });
       pathEl.addEventListener('click', () => {
         if (!inspector) return;
-        const pctCompact = `${fmtNum(pctNum, 1)}%`;
         inspector.innerHTML = `
-          <span class="mono inspector-tag">${lk.isLoss ? '⚠️ PÉRDIDA' : '⚡ FLUJO ÚTIL'}</span>
-          <p class="inspector-text"><strong>${esc(lk.srcLabel)} → ${esc(lk.tgtLabel)}:</strong> <span class="mono">${fmtNum(lk.value)} MJ/mes</span> (<span class="mono">${pctCompact}</span> · <span class="mono">${fmtNum(kwhEq)} kWh-eq</span>) · ${esc(lk.note)}</p>
+          <span class="mono inspector-tag">${lk.isLoss ? '⚠️ PÉRDIDA' : '⚡ FLUJO'}</span>
+          <p class="inspector-text"><strong>${esc(lk.srcLabel)} → ${esc(lk.tgtLabel)}:</strong> <span class="mono">${fmtNum(lk.value)} MJ/mes</span> (<span class="mono">${pct}</span>) · ${esc(lk.note)}</p>
         `;
       });
     });
@@ -3206,12 +1994,11 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     stage.querySelectorAll('.sankey-node').forEach((nodeEl) => {
       const n = nodeMap[nodeEl.dataset.nodeId];
       if (!n) return;
-      const pct = `${fmtNum((n.value / Math.max(1, model.totalMJ)) * 100, 1)} %`;
+      const pct = `${fmtNum((n.value / Math.max(1, model.totalMJ)) * 100, 1)}%`;
       nodeEl.addEventListener('mouseenter', (e) => showTooltip(
         e,
         n.label,
-        `<div class="mono"><strong>${fmtNum(n.value)} MJ/mes</strong> · ${pct} del balance</div>
-         <div class="mono" style="color:var(--text-muted)">${fmtNum(n.value)} ÷ ${fmtNum(model.totalMJ)} = ${pct}</div>
+        `<div class="mono"><strong>${fmtNum(n.value)} MJ/mes</strong> (${pct} del total)</div>
          <div>${esc(n.sub)}</div>`
       ));
       nodeEl.addEventListener('mousemove', moveTooltip);
@@ -3223,7 +2010,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     document.querySelectorAll('[data-sankey-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         STATE.sankeyFilter = btn.dataset.sankeyFilter;
-        // El filtro y el resaltado de proceso no deben combinarse: al filtrar se limpia el resaltado
         STATE.sankeyHighlight = null;
         document.querySelectorAll('[data-sankey-filter]').forEach((b) => {
           const active = b === btn;
@@ -3233,10 +2019,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         renderSankey();
         const inspector = document.getElementById('sankey-inspector');
         if (inspector) {
-          const labels = { all: 'Todos los flujos', electricity: 'Solo electricidad', gas: 'Solo gas natural', losses: 'Solo pérdidas' };
+          const labels = { all: 'Mostrando todos los flujos', electricity: 'Mostrando flujos de electricidad', gas: 'Mostrando flujos de gas natural', losses: 'Mostrando pérdidas energéticas' };
           inspector.innerHTML = `
-            <span class="mono inspector-tag">FILTRO ACTIVO</span>
-            <p class="inspector-text">${esc(labels[btn.dataset.sankeyFilter] || 'Todos los flujos')} · pasa el cursor sobre una banda para ver su caudal energético.</p>
+            <span class="mono inspector-tag">FILTRO</span>
+            <p class="inspector-text">${esc(labels[btn.dataset.sankeyFilter] || 'Mostrando todos los flujos')} · pasa el cursor sobre cualquier banda para ver el detalle.</p>
           `;
         }
       });
@@ -3244,14 +2030,13 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   };
 
   /* ------------------------------------------------------------------------
-     8. VISTA 2: ULTRA-COMPACT VISUAL TERM TILES + SLIDE-OVER DRAWER + MAP
+     7. SECCIÓN 2: DEFINICIONES CLAVE (ISO 50001 E ISO 50002) Y MAPA
   ------------------------------------------------------------------------ */
   const renderVista2 = () => {
     populateTermFilterOptions();
     renderCategoryCards();
     renderTermsExplorer();
     renderConceptMap();
-    renderEpistemologicalPillars();
     bindTermControls();
     bindTermDrawerBackdrop();
   };
@@ -3262,22 +2047,12 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     setTxt('count-std-all', terms.length);
     setTxt('count-std-50001', terms.filter((t) => t.standard.includes('50001')).length);
     setTxt('count-std-50002', terms.filter((t) => t.standard.includes('50002')).length);
-    setTxt('terms-total-pill', `${terms.length} Términos · ${DATA.categories.length} Categorías`);
+    setTxt('terms-total-pill', `${terms.length} Términos · ${DATA.categories.length} Conjuntos`);
 
     const catSel = document.getElementById('filter-term-category');
     if (catSel) {
-      catSel.innerHTML = `<option value="all">Todas (${DATA.categories.length})</option>` +
-        DATA.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.code)} ${esc(c.shortName)}</option>`).join('');
-    }
-    const relSel = document.getElementById('filter-term-relation');
-    if (relSel) {
-      const relations = [...new Set(terms.map((t) => t.relationType).filter(Boolean))].sort();
-      relSel.innerHTML = `<option value="all">Todas</option>` + relations.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
-    }
-    const procSel = document.getElementById('filter-term-process');
-    if (procSel) {
-      const procs = [...new Set(terms.flatMap((t) => t.relatedProcesses).filter(Boolean))].sort();
-      procSel.innerHTML = `<option value="all">Todos</option>` + procs.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      catSel.innerHTML = `<option value="all">Todos los conjuntos (${DATA.categories.length})</option>` +
+        DATA.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.shortName)}</option>`).join('');
     }
   };
 
@@ -3286,16 +2061,16 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     if (!grid) return;
 
     grid.innerHTML = DATA.categories.map((cat) => `
-      <button type="button" class="cat-card ${STATE.termCategory === cat.id ? 'is-selected' : ''}" data-cat-id="${esc(cat.id)}" style="--cat-accent:${esc(cat.color)}" data-info-title="${esc(cat.code)} ${esc(cat.shortName)}" data-info-tip="${esc(cat.summary)}">
+      <button type="button" class="cat-card ${STATE.termCategory === cat.id ? 'is-selected' : ''}" data-cat-id="${esc(cat.id)}" style="--cat-accent:${esc(cat.color)}" data-info-title="${esc(cat.shortName)}" data-info-tip="${esc(cat.summary)}">
         <div class="cat-card-top">
-          <span class="cat-code">${esc(cat.code)}</span>
-          <span class="pill pill-neutral mono">${cat.count50001 + cat.count50002}</span>
+          <span class="cat-code">Conjunto</span>
+          <span class="pill pill-neutral mono">${cat.count50001 + cat.count50002} términos</span>
         </div>
         <h3 class="cat-name">${esc(cat.shortName)}</h3>
         <div class="cat-counts">
-          <span>50001: <strong>${cat.count50001}</strong></span>
+          <span>ISO 50001: <strong>${cat.count50001}</strong></span>
           <span>·</span>
-          <span>50002: <strong>${cat.count50002}</strong></span>
+          <span>ISO 50002: <strong>${cat.count50002}</strong></span>
         </div>
       </button>
     `).join('');
@@ -3317,12 +2092,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     return DATA.terms.filter((t) => {
       if (STATE.termStandard !== 'all' && t.standard !== STATE.termStandard) return false;
       if (STATE.termCategory !== 'all' && t.category !== STATE.termCategory) return false;
-      if (STATE.termRelation !== 'all' && t.relationType !== STATE.termRelation) return false;
-      if (STATE.termProcess !== 'all' && !t.relatedProcesses.includes(STATE.termProcess)) return false;
       if (q) {
         const hay = [
-          t.code, t.term, t.englishTerm, t.quick.concept, t.quick.citedRef,
-          ...(t.quick.keywords || []), t.ownWords, t.caseApplication, t.relationType, ...t.relatedProcesses
+          t.code, t.term, t.englishTerm, t.quick.concept,
+          ...(t.quick.keywords || []), t.ownWords, t.caseApplication, t.isoComparison
         ].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -3332,9 +2105,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
   const relationPillClass = (rel) => {
     const s = String(rel || '').toLowerCase();
-    if (s.includes('idéntic') || s.includes('identic')) return 'pill-emerald';
+    if (s.includes('equival') || s.includes('idéntic') || s.includes('identic')) return 'pill-emerald';
     if (s.includes('evoluci')) return 'pill-cobalt';
-    if (s.includes('contraste') || s.includes('falso')) return 'pill-crimson';
+    if (s.includes('diferenc') || s.includes('contraste') || s.includes('falso')) return 'pill-crimson';
     if (s.includes('complement')) return 'pill-violet';
     return 'pill-amber';
   };
@@ -3352,10 +2125,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
     if (chipsEl) {
       const chips = [];
-      if (STATE.termStandard !== 'all') chips.push(STATE.termStandard);
+      if (STATE.termStandard !== 'all') chips.push(STATE.termStandard.includes('50001') ? 'ISO 50001' : 'ISO 50002');
       if (STATE.termCategory !== 'all') chips.push(getCategoryObj(STATE.termCategory).shortName);
-      if (STATE.termRelation !== 'all') chips.push(STATE.termRelation);
-      if (STATE.termProcess !== 'all') chips.push(STATE.termProcess);
       if (STATE.termSearch.trim()) chips.push(`"${STATE.termSearch.trim()}"`);
       chipsEl.innerHTML = chips.map((c) => `<span class="pill pill-cobalt">${esc(c)}</span>`).join('');
     }
@@ -3367,7 +2138,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     }
 
     if (!filtered.length) {
-      container.innerHTML = `<div class="empty-state"><strong>Sin resultados con los filtros actuales.</strong></div>`;
+      container.innerHTML = `<div class="empty-state"><strong>No se encontraron términos con los filtros actuales.</strong></div>`;
       return;
     }
 
@@ -3378,7 +2149,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     }
   };
 
-  /* Ultra-Compact Visual Term Tiles */
   const renderVisualTermTiles = (container, list) => {
     container.innerHTML = `
       <div class="term-tiles-grid">
@@ -3390,18 +2160,17 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
               <div class="term-tile-top">
                 <span class="term-tile-icon" aria-hidden="true">${esc(t.quick.visualIcon)}</span>
                 <div class="term-tile-badges">
-                  <span class="pill ${is50001 ? 'pill-cobalt' : 'pill-violet'} mono">${is50001 ? '50001' : '50002'}</span>
-                  <span class="pill ${relationPillClass(t.relationType)}">${esc(t.relationType)}</span>
+                  <span class="pill ${is50001 ? 'pill-cobalt' : 'pill-violet'} mono">${is50001 ? 'ISO 50001' : 'ISO 50002'}</span>
+                  <span class="pill pill-neutral">${esc(cat.shortName)}</span>
                 </div>
               </div>
               <div class="term-tile-heading">
-                <span class="term-code">${esc(t.code)}</span>
-                <h3 class="term-tile-title">${esc(t.term)}</h3>
+                <h3 class="term-tile-title">${esc(capFirst(t.term))}</h3>
               </div>
               <p class="term-tile-concept clamp-3">${esc(t.quick.concept)}</p>
               <div class="term-tile-foot">
-                <span class="cited-ref-chip">${esc(t.quick.citedRef)}</span>
-                <span class="tile-open-cta">Ficha →</span>
+                <span class="pill ${relationPillClass(t.relationType)}">${esc(t.relationType)}</span>
+                <span class="tile-open-cta">Ver análisis →</span>
               </div>
             </button>
           `;
@@ -3422,31 +2191,33 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             <thead>
               <tr>
                 <th>Norma</th>
+                <th>Conjunto</th>
                 <th>Término</th>
-                <th>Concepto Rápido</th>
-                <th>Relación / Par</th>
-                <th>Referencia</th>
+                <th>Interpretación con palabras propias</th>
+                <th>Relación entre normas</th>
               </tr>
             </thead>
             <tbody>
-              ${list.map((t) => `
-                <tr class="is-clickable" data-open-term="${esc(t.id)}">
-                  <td style="white-space:nowrap">
-                    <span class="pill ${t.standard.includes('50001') ? 'pill-cobalt' : 'pill-violet'} mono">${t.standard.includes('50001') ? '50001' : '50002'}</span>
-                    <span class="mono" style="font-weight:700;margin-left:5px;color:var(--text-primary)">${esc(t.code)}</span>
-                  </td>
-                  <td>
-                    <strong style="color:var(--text-primary)">${esc(t.quick.visualIcon)} ${esc(t.term)}</strong>
-                    ${t.englishTerm ? `<div style="font-size:0.74rem;color:var(--text-muted);font-style:italic">${esc(t.englishTerm)}</div>` : ''}
-                  </td>
-                  <td>${esc(t.quick.concept)}</td>
-                  <td style="white-space:nowrap">
-                    <span class="pill ${relationPillClass(t.relationType)}">${esc(t.relationType)}</span>
-                    ${t.pairedTermCode ? `<div class="mono" style="font-size:0.71rem;margin-top:3px;color:var(--violet)">↔ ${esc(t.pairedTermCode)}</div>` : ''}
-                  </td>
-                  <td class="mono" style="font-size:0.73rem;white-space:nowrap">${esc(t.quick.citedRef)}</td>
-                </tr>
-              `).join('')}
+              ${list.map((t) => {
+                const cat = getCategoryObj(t.category);
+                return `
+                  <tr class="is-clickable" data-open-term="${esc(t.id)}">
+                    <td style="white-space:nowrap">
+                      <span class="pill ${t.standard.includes('50001') ? 'pill-cobalt' : 'pill-violet'} mono">${t.standard.includes('50001') ? 'ISO 50001' : 'ISO 50002'}</span>
+                    </td>
+                    <td style="white-space:nowrap">
+                      <span class="pill pill-neutral">${esc(cat.shortName)}</span>
+                    </td>
+                    <td>
+                      <strong style="color:var(--text-primary)">${esc(t.quick.visualIcon)} ${esc(capFirst(t.term))}</strong>
+                    </td>
+                    <td>${esc(t.quick.concept)}</td>
+                    <td style="white-space:nowrap">
+                      <span class="pill ${relationPillClass(t.relationType)}">${esc(t.relationType)}</span>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -3458,10 +2229,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     });
   };
 
-  /* Slide-Over Term Detail Drawer */
   const findPairedTerm = (pairedCode, fromStd) => {
     if (!pairedCode || /sin equivalente/i.test(pairedCode)) return null;
-    const clean = String(pairedCode).replace(/^ISO\s*5000[12]:?\s*/i, '').trim();
+    const clean = String(pairedCode).replace(/^ISO\s*5000[12][\s·:]*/i, '').trim();
     const numOnly = clean.match(/\d+\.\d+(?:\.\d+)?/)?.[0] || clean;
     return (
       DATA.terms.find((t) => (t.code === clean || t.code === numOnly) && t.standard !== fromStd) ||
@@ -3495,60 +2265,48 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           <span class="term-tile-icon" style="width:48px;height:48px;font-size:1.65rem">${esc(t.quick.visualIcon)}</span>
           <div>
             <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.35rem">
-              <span class="pill ${is50001 ? 'pill-cobalt' : 'pill-violet'} mono">${esc(t.standard)}</span>
-              <span class="pill pill-neutral">${esc(cat.code)} ${esc(cat.shortName)}</span>
+              <span class="pill ${is50001 ? 'pill-cobalt' : 'pill-violet'} mono">${is50001 ? 'ISO 50001' : 'ISO 50002'}</span>
+              <span class="pill pill-neutral">${esc(cat.shortName)}</span>
               <span class="pill ${relationPillClass(t.relationType)}">${esc(t.relationType)}</span>
             </div>
             <h3 id="term-drawer-title" style="margin:0;font-family:var(--font-display);font-size:1.22rem;line-height:1.2">
-              <span class="term-code" style="margin-right:0.35rem">${esc(t.code)}</span>${esc(t.term)}
+              ${esc(capFirst(t.term))}
             </h3>
-            ${t.englishTerm ? `<div style="font-size:0.82rem;color:var(--text-muted);font-style:italic;margin-top:2px">${esc(t.englishTerm)} · ${esc(t.quick.citedRef)}</div>` : ''}
           </div>
         </div>
         <button type="button" class="btn-icon-close" id="btn-close-term-drawer" aria-label="Cerrar ficha">×</button>
       </div>
-      <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-top:0.65rem">
-        ${(t.quick.keywords || []).map((kw) => `<span class="cited-ref-chip">#${esc(kw)}</span>`).join('')}
-        ${paired ? `
-          <button type="button" class="paired-chip" id="btn-drawer-jump-paired" style="margin-left:auto">
-            ↔ Ir al par: ${esc(paired.standard.includes('50001') ? '50001' : '50002')} · ${esc(paired.code)} ${esc(paired.term)}
+      ${paired ? `
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-top:0.65rem">
+          <button type="button" class="paired-chip" id="btn-drawer-jump-paired">
+            ↔ Ver término relacionado en ${esc(paired.standard.includes('50001') ? 'ISO 50001' : 'ISO 50002')}: ${esc(paired.term)}
           </button>
-        ` : (t.pairedTermCode ? `<span class="cited-ref-chip" style="margin-left:auto">${esc(t.pairedTermCode)}</span>` : '')}
-      </div>
+        </div>
+      ` : ''}
     `;
 
     body.innerHTML = `
       <div class="drawer-block drawer-block-highlight">
-        <span class="term-section-label">Concepto Clave &amp; Reescritura Propia</span>
+        <span class="term-section-label">1. Definición con nuestras propias palabras</span>
         <p>${esc(t.ownWords || t.quick.concept)}</p>
       </div>
 
       <div class="drawer-block">
-        <span class="term-section-label">Definición Normativa Referenciada</span>
-        <p>${esc(t.normativeReference)}</p>
-      </div>
-
-      <div class="drawer-block">
-        <span class="term-section-label">Aplicación a la Planta Automotriz</span>
+        <span class="term-section-label">2. Aplicación al caso de estudio</span>
         <p>${esc(t.caseApplication)}</p>
-        ${t.relatedProcesses.length ? `
-          <div class="process-tags">
-            ${t.relatedProcesses.map((p) => `<span class="pill pill-cobalt">${esc(p)}</span>`).join('')}
-          </div>
-        ` : ''}
       </div>
 
       <div class="drawer-block">
-        <span class="term-section-label">Comparación ISO 50001 ↔ ISO 50002</span>
+        <span class="term-section-label">3. Relación o comparación entre ISO 50001 e ISO 50002</span>
         <p>${esc(t.isoComparison)}</p>
       </div>
 
       <div class="drawer-block drawer-block-debate">
-        <span class="term-section-label">Pregunta de Debate Doctoral</span>
+        <span class="term-section-label">4. Pregunta de análisis para discusión</span>
         <p style="font-weight:600;color:var(--text-primary);margin-bottom:0.55rem">${esc(t.discussionQuestion)}</p>
         ${t.discussionKeyPoints.length ? `
           <button type="button" class="btn btn-sm btn-ghost" id="btn-drawer-toggle-guide" aria-expanded="false">
-            Ver puntos clave de debate ↓
+            Ver ideas clave para la discusión ↓
           </button>
           <div class="discussion-guide is-hidden" id="drawer-discussion-guide">
             <ul>${t.discussionKeyPoints.map((kp) => `<li>${esc(kp)}</li>`).join('')}</ul>
@@ -3559,7 +2317,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
     foot.innerHTML = `
       <button type="button" class="btn btn-sm btn-ghost" id="btn-drawer-prev" ${!prevTerm ? 'disabled' : ''}>← Anterior</button>
-      <span class="mono" style="font-size:0.74rem;color:var(--text-muted)">${curIdx >= 0 ? `${curIdx + 1} / ${list.length}` : t.code}</span>
+      <span class="mono" style="font-size:0.74rem;color:var(--text-muted)">${curIdx >= 0 ? `${curIdx + 1} de ${list.length}` : ''}</span>
       <button type="button" class="btn btn-sm btn-ghost" id="btn-drawer-next" ${!nextTerm ? 'disabled' : ''}>Siguiente →</button>
     `;
 
@@ -3570,17 +2328,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
     document.getElementById('btn-close-term-drawer')?.addEventListener('click', closeTermDrawer);
     document.getElementById('btn-drawer-jump-paired')?.addEventListener('click', () => {
-      if (paired) {
-        openTermDrawer(paired.id);
-        showToast(`Navegado a par normativo: ${paired.code} ${paired.term}`);
-      }
+      if (paired) openTermDrawer(paired.id);
     });
     document.getElementById('btn-drawer-toggle-guide')?.addEventListener('click', (e) => {
       const g = document.getElementById('drawer-discussion-guide');
       if (!g) return;
       const hidden = g.classList.toggle('is-hidden');
       e.currentTarget.setAttribute('aria-expanded', String(!hidden));
-      e.currentTarget.textContent = hidden ? 'Ver puntos clave de debate ↓' : 'Ocultar puntos clave ↑';
+      e.currentTarget.textContent = hidden ? 'Ver ideas clave para la discusión ↓' : 'Ocultar ideas clave ↑';
     });
     document.getElementById('btn-drawer-prev')?.addEventListener('click', () => prevTerm && openTermDrawer(prevTerm.id));
     document.getElementById('btn-drawer-next')?.addEventListener('click', () => nextTerm && openTermDrawer(nextTerm.id));
@@ -3612,10 +2367,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     STATE.termSearch = '';
     STATE.termStandard = 'all';
     STATE.termCategory = 'all';
-    STATE.termRelation = 'all';
-    STATE.termProcess = 'all';
-    ['terms-search'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
-    ['filter-term-category', 'filter-term-relation', 'filter-term-process'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+    const searchEl = document.getElementById('terms-search');
+    if (searchEl) searchEl.value = '';
+    const catEl = document.getElementById('filter-term-category');
+    if (catEl) catEl.value = 'all';
     document.getElementById('btn-clear-terms-search')?.classList.add('is-hidden');
     document.querySelectorAll('#standard-filter-pills .seg-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.standard === 'all'));
     if (rerender) {
@@ -3653,23 +2408,13 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       if (STATE.termViewMode === 'map') setTermViewMode('cards');
       else renderTermsExplorer();
     });
-    document.getElementById('filter-term-relation')?.addEventListener('change', (e) => {
-      STATE.termRelation = e.target.value;
-      if (STATE.termViewMode === 'map') setTermViewMode('cards');
-      else renderTermsExplorer();
-    });
-    document.getElementById('filter-term-process')?.addEventListener('change', (e) => {
-      STATE.termProcess = e.target.value;
-      if (STATE.termViewMode === 'map') setTermViewMode('cards');
-      else renderTermsExplorer();
-    });
     document.getElementById('btn-reset-term-filters')?.addEventListener('click', () => resetTermFilters(true));
     document.querySelectorAll('[data-term-mode]').forEach((btn) => {
       btn.addEventListener('click', () => setTermViewMode(btn.dataset.termMode));
     });
   };
 
-  /* Interactive Concept Map with Quick-Concept Hover Tooltips */
+  /* Mapa Conceptual Interactivo (ISO 50001 · Ciclo PHVA · ISO 50002) */
   const findTermForConceptNode = (node) => {
     const code = node.label.match(/\d+\.\d+(?:\.\d+)?/)?.[0];
     if (code) {
@@ -3704,12 +2449,11 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       if (g === 'pdca') return '#10b981';
       if (g === 'iso50001') return '#38bdf8';
       if (g === 'iso50002') return '#a78bfa';
-      if (g === 'familia') return '#f59e0b';
       return '#38bdf8';
     };
 
     svgBox.innerHTML = `
-      <svg viewBox="0 0 940 505" role="img" aria-label="Mapa Conceptual Interactivo">
+      <svg viewBox="0 0 940 430" role="img" aria-label="Mapa Conceptual ISO 50001 e ISO 50002">
         <defs>
           <marker id="cm-arrow" viewBox="0 0 10 10" refX="21" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-dim)" />
@@ -3719,17 +2463,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           </marker>
         </defs>
 
-        <rect x="16" y="18" width="318" height="398" rx="10" fill="var(--cobalt)" fill-opacity="0.04" stroke="var(--cobalt-border)" stroke-dasharray="4 4" />
-        <text x="30" y="36" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="10" font-weight="700">ISO 50001:2018 (SGEn)</text>
+        <rect x="16" y="18" width="318" height="394" rx="10" fill="var(--cobalt)" fill-opacity="0.04" stroke="var(--cobalt-border)" stroke-dasharray="4 4" />
+        <text x="30" y="36" fill="var(--cobalt)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">ISO 50001 · GESTIÓN DE LA ENERGÍA</text>
 
         <circle cx="470" cy="215" r="118" fill="var(--emerald)" fill-opacity="0.04" stroke="var(--emerald-border)" stroke-dasharray="5 5" />
-        <text x="470" y="74" text-anchor="middle" fill="var(--emerald-bright)" font-family="var(--font-mono)" font-size="10" font-weight="700">CICLO PHVA</text>
+        <text x="470" y="74" text-anchor="middle" fill="var(--emerald-bright)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">CICLO PHVA</text>
 
-        <rect x="612" y="18" width="312" height="398" rx="10" fill="var(--violet)" fill-opacity="0.04" stroke="var(--violet-border)" stroke-dasharray="4 4" />
-        <text x="626" y="36" fill="var(--violet)" font-family="var(--font-mono)" font-size="10" font-weight="700">ISO 50002:2014 (AUDITORÍA)</text>
-
-        <rect x="110" y="424" width="720" height="68" rx="10" fill="var(--amber)" fill-opacity="0.04" stroke="var(--amber-border)" stroke-dasharray="4 4" />
-        <text x="126" y="440" fill="var(--amber-bright)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">FAMILIA ISO 50000 &amp; RECIEE</text>
+        <rect x="612" y="18" width="312" height="394" rx="10" fill="var(--violet)" fill-opacity="0.04" stroke="var(--violet-border)" stroke-dasharray="4 4" />
+        <text x="626" y="36" fill="var(--violet)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">ISO 50002 · AUDITORÍA ENERGÉTICA</text>
 
         <g>
           ${links.map((lk) => {
@@ -3747,8 +2488,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             const isSel = n.id === selectedId;
             const isConn = connectedIds.has(n.id);
             const col = groupColor(n.group);
-            const shortLbl = n.label.length > 22 ? `${n.label.slice(0, 20)}…` : n.label;
-            const boxW = Math.max(106, Math.min(154, shortLbl.length * 6.4 + 14));
+            const cleanLbl = n.label.replace(/\s*\(\d[\d./,\s]*\)/g, '');
+            const shortLbl = cleanLbl.length > 23 ? `${cleanLbl.slice(0, 21)}…` : cleanLbl;
+            const boxW = Math.max(106, Math.min(156, shortLbl.length * 6.4 + 14));
             return `
               <g class="cm-node-group" data-cm-id="${esc(n.id)}" opacity="${isConn ? 1 : 0.28}">
                 ${isSel ? `<circle cx="${n.x}" cy="${n.y}" r="21" fill="${col}" opacity="0.22" />` : ''}
@@ -3766,25 +2508,27 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const selNode = nodeMap[selectedId] || nodes[0];
     const matchedTerm = findTermForConceptNode(selNode);
     const quickConcept = matchedTerm ? matchedTerm.quick.concept : selNode.description;
+    const cleanTitle = selNode.label.replace(/\s*\(\d[\d./,\s]*\)/g, '');
 
     sidebar.innerHTML = `
-      <span class="eyebrow mono">NODO ACTIVO</span>
-      <h4 style="margin:0;font-family:var(--font-display);font-size:1.05rem">${matchedTerm ? `${esc(matchedTerm.quick.visualIcon)} ` : ''}${esc(selNode.label)}</h4>
+      <span class="eyebrow mono">CONCEPTO SELECCIONADO</span>
+      <h4 style="margin:0;font-family:var(--font-display);font-size:1.05rem">${matchedTerm ? `${esc(matchedTerm.quick.visualIcon)} ` : ''}${esc(cleanTitle)}</h4>
       <span class="pill pill-cobalt mono" style="align-self:flex-start">${esc(selNode.standard)}</span>
       <p style="margin:0;font-size:0.84rem;color:var(--text-secondary)">${esc(quickConcept)}</p>
       <div style="border-top:1px solid var(--border-hairline);padding-top:0.6rem">
-        <span class="term-section-label">Vínculos (${connectedLinks.length})</span>
+        <span class="term-section-label">Relaciones con otros conceptos (${connectedLinks.length})</span>
         <ul style="margin:0.3rem 0 0;padding-left:1.05rem;font-size:0.79rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.28rem">
           ${connectedLinks.map((lk) => {
             const otherId = lk.source === selectedId ? lk.target : lk.source;
             const dir = lk.source === selectedId ? '→' : '←';
             const other = nodeMap[otherId];
-            return `<li><strong>${dir} ${esc(other ? other.label : otherId)}</strong>${lk.label ? ` · ${esc(lk.label)}` : ''}</li>`;
+            const otherLbl = other ? other.label.replace(/\s*\(\d[\d./,\s]*\)/g, '') : otherId;
+            return `<li><strong>${dir} ${esc(otherLbl)}</strong>${lk.label ? ` · ${esc(lk.label)}` : ''}</li>`;
           }).join('')}
         </ul>
       </div>
       ${matchedTerm ? `
-        <button type="button" class="btn btn-sm btn-primary" id="btn-cm-open-drawer" style="margin-top:auto">Abrir ficha completa →</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-cm-open-drawer" style="margin-top:auto">Ver análisis del término →</button>
       ` : ''}
     `;
 
@@ -3794,8 +2538,9 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       const node = nodeMap[g.dataset.cmId];
       const mt = node ? findTermForConceptNode(node) : null;
       const tipText = mt ? mt.quick.concept : (node?.description || '');
+      const cleanNodeLbl = node.label.replace(/\s*\(\d[\d./,\s]*\)/g, '');
       g.addEventListener('mouseenter', (e) => {
-        showTooltip(e, `${mt ? `${mt.quick.visualIcon} ` : ''}${node.label}`, esc(tipText));
+        showTooltip(e, `${mt ? `${mt.quick.visualIcon} ` : ''}${cleanNodeLbl}`, esc(tipText));
       });
       g.addEventListener('mousemove', moveTooltip);
       g.addEventListener('mouseleave', hideTooltip);
@@ -3806,508 +2551,8 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     });
   };
 
-  const renderEpistemologicalPillars = () => {
-    const grid = document.getElementById('epistemological-grid');
-    if (!grid) return;
-
-    grid.innerHTML = DATA.epistemologicalPillars.map((p, idx) => {
-      const codes = Array.isArray(p.codes) ? p.codes : [];
-      const bodyId = `pillar-detail-${idx}`;
-      return `
-        <article class="pillar-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap">
-            <span class="pillar-num">HALLAZGO 0${idx + 1}</span>
-            <div style="display:flex;gap:0.3rem;flex-wrap:wrap">
-              ${codes.slice(0, 2).map((c, ci) => `<span class="pill ${ci === 0 ? 'pill-cobalt' : 'pill-violet'} mono">${esc(c)}</span>`).join('')}
-            </div>
-          </div>
-          <h4 class="pillar-title">${esc(p.title)}</h4>
-          <div class="pillar-impact"><strong>Tesis:</strong> ${esc(p.thesis || p.theme)}</div>
-          <button type="button" class="btn btn-sm btn-ghost btn-pillar-expand" aria-expanded="false" aria-controls="${bodyId}" style="align-self:flex-start">
-            Ver análisis y pregunta ↓
-          </button>
-          <div class="is-hidden" id="${bodyId}" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.82rem;color:var(--text-secondary)">
-            <p style="margin:0">${esc(p.analysis)}</p>
-            ${p.seminarPrompt ? `<div style="padding:0.55rem 0.75rem;border-radius:6px;background:var(--cobalt-soft);border:1px solid var(--cobalt-border);color:var(--text-primary)"><strong>Debate:</strong> ${esc(p.seminarPrompt)}</div>` : ''}
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    grid.querySelectorAll('.btn-pillar-expand').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const panel = document.getElementById(btn.getAttribute('aria-controls'));
-        if (!panel) return;
-        const hidden = panel.classList.toggle('is-hidden');
-        btn.setAttribute('aria-expanded', String(!hidden));
-        btn.textContent = hidden ? 'Ver análisis y pregunta ↓' : 'Ocultar detalle ↑';
-      });
-    });
-  };
-
   /* ------------------------------------------------------------------------
-     9. VISTA 3: QUANTITATIVE LAB (PARETO + LBEn + MONTE CARLO + IB100/CUSUM)
-  ------------------------------------------------------------------------ */
-  const renderVista3 = () => {
-    renderPareto();
-    syncSimulatorInputsToCarrier();
-    bindSimulatorControls();
-    renderSimulator(false);
-    updateContextPills();
-  };
-
-  const renderPareto = () => {
-    const svgBox = document.getElementById('pareto-svg-container');
-    const tblBox = document.getElementById('pareto-table-container');
-    if (!svgBox || !tblBox) return;
-
-    const { items, totalMJ } = DATA.pareto;
-    const width = 640;
-    const height = 330;
-    const pad = { top: 28, right: 52, bottom: 82, left: 60 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-
-    const maxMJ = Math.max(...items.map((i) => i.energyMJ), 1) * 1.12;
-    const barSlot = plotW / Math.max(1, items.length);
-    const barW = Math.min(48, barSlot * 0.62);
-    const yMJ = (v) => pad.top + plotH - (v / maxMJ) * plotH;
-    const yPct = (p) => pad.top + plotH - (p / 100) * plotH;
-
-    const linePts = items.map((it, i) => `${(pad.left + i * barSlot + barSlot / 2).toFixed(1)},${yPct(it.cumulativePct).toFixed(1)}`).join(' ');
-    const yTicks = [0, 0.25, 0.5, 0.75, 1];
-
-    svgBox.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagrama de Pareto 80/20">
-        ${yTicks.map((t) => {
-          const val = maxMJ * t;
-          const yy = yMJ(val);
-          return `
-            <line x1="${pad.left}" y1="${yy}" x2="${width - pad.right}" y2="${yy}" stroke="var(--border-hairline)" stroke-dasharray="${t === 0 ? '' : '3 4'}" />
-            <text x="${pad.left - 8}" y="${yy + 4}" text-anchor="end" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="10">${fmtNum(val / 1000, 0)}k</text>
-            <text x="${width - pad.right + 8}" y="${yy + 4}" text-anchor="start" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="10">${Math.round(t * 100)}%</text>
-          `;
-        }).join('')}
-
-        <line x1="${pad.left}" y1="${yPct(80)}" x2="${width - pad.right}" y2="${yPct(80)}" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="6 4" />
-        <text x="${width - pad.right - 6}" y="${yPct(80) - 6}" text-anchor="end" fill="var(--amber-bright)" font-family="var(--font-mono)" font-size="10.2" font-weight="700">Umbral USE 80%</text>
-
-        ${items.map((it, i) => {
-          const cx = pad.left + i * barSlot + barSlot / 2;
-          const x = cx - barW / 2;
-          const y = yMJ(it.energyMJ);
-          const h = pad.top + plotH - y;
-          const fill = it.isUSE ? 'var(--emerald)' : 'var(--text-dim)';
-          const shortLbl = it.name.length > 15 ? `${it.name.slice(0, 14)}…` : it.name;
-          return `
-            <g class="pareto-bar-g" data-pareto-id="${esc(it.id)}" style="cursor:pointer">
-              <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, h)}" rx="4" fill="${fill}" opacity="0.88" />
-              <text x="${cx}" y="${y - 6}" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">${fmtPct(it.sharePct, 0)}</text>
-              <text x="${cx}" y="${height - pad.bottom + 14}" text-anchor="end" transform="rotate(-24 ${cx} ${height - pad.bottom + 14})" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="10.2">${esc(shortLbl)}</text>
-            </g>
-          `;
-        }).join('')}
-
-        <polyline points="${linePts}" fill="none" stroke="var(--amber)" stroke-width="2.5" />
-        ${items.map((it, i) => `<circle cx="${pad.left + i * barSlot + barSlot / 2}" cy="${yPct(it.cumulativePct)}" r="4.2" fill="var(--bg-surface)" stroke="var(--amber)" stroke-width="2.2" />`).join('')}
-      </svg>
-    `;
-    triggerChartAnim(svgBox);
-
-    tblBox.innerHTML = `
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Sistema</th>
-            <th>Portador</th>
-            <th class="num-col">MJ/mes</th>
-            <th class="num-col">%</th>
-            <th class="num-col">Acum.</th>
-            <th>USE</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${items.map((it) => `
-            <tr data-pareto-row="${esc(it.id)}">
-              <td><strong style="color:var(--text-primary)">${esc(it.name)}</strong></td>
-              <td><span class="pill ${/gas/i.test(it.energySource) ? 'pill-amber' : 'pill-cobalt'}">${/gas/i.test(it.energySource) ? '🔥 Gas+Aux' : '⚡ Eléctrico'}</span></td>
-              <td class="num-col">${fmtNum(it.energyMJ)}</td>
-              <td class="num-col">${fmtPct(it.sharePct)}</td>
-              <td class="num-col">${fmtPct(it.cumulativePct)}</td>
-              <td>${it.isUSE ? '<span class="pill pill-emerald mono">USE</span>' : '<span class="pill pill-neutral">No</span>'}</td>
-            </tr>
-          `).join('')}
-          <tr style="background:var(--bg-elevated);font-weight:700">
-            <td colspan="2">TOTAL (${items.filter((i) => i.isUSE).length} USE)</td>
-            <td class="num-col">${fmtNum(totalMJ)}</td>
-            <td class="num-col">100,0%</td>
-            <td class="num-col">—</td>
-            <td><span class="mono text-emerald">${fmtPct(items.filter((i) => i.isUSE).reduce((s, i) => s + i.sharePct, 0))}</span></td>
-          </tr>
-        </tbody>
-      </table>
-    `;
-
-    svgBox.querySelectorAll('.pareto-bar-g').forEach((g) => {
-      const it = items.find((x) => x.id === g.dataset.paretoId);
-      if (!it) return;
-      g.addEventListener('mouseenter', (e) => {
-        tblBox.querySelectorAll('tbody tr[data-pareto-row]').forEach((tr) => tr.classList.toggle('is-highlighted', tr.dataset.paretoRow === it.id));
-        showTooltip(e, it.name, `<div class="mono">${fmtNum(it.energyMJ)} MJ/mes (${fmtPct(it.sharePct)} · Acum. ${fmtPct(it.cumulativePct)})</div><div>${it.isUSE ? '<strong>Uso Significativo (USE)</strong>' : 'Uso No Significativo'}</div>`);
-      });
-      g.addEventListener('mousemove', moveTooltip);
-      g.addEventListener('mouseleave', () => {
-        tblBox.querySelectorAll('tbody tr').forEach((tr) => tr.classList.remove('is-highlighted'));
-        hideTooltip();
-      });
-    });
-  };
-
-  const syncSimulatorInputsToCarrier = () => {
-    const cfg = DATA.regression[STATE.carrier];
-    const slProd = document.getElementById('slider-prod');
-    const slE0 = document.getElementById('slider-e0');
-    const slM = document.getElementById('slider-m');
-    if (slProd) {
-      slProd.min = cfg.minProd;
-      slProd.max = cfg.maxProd;
-      slProd.step = cfg.maxProd > 120 ? 2 : 1;
-      slProd.value = STATE.simProd;
-    }
-    if (slE0) slE0.value = STATE.simDeltaE0;
-    if (slM) slM.value = STATE.simDeltaM;
-    const lblVar = document.getElementById('lbl-prod-var');
-    if (lblVar) lblVar.textContent = cfg.prodVar;
-  };
-
-  const generateMonteCarloSeries = () => {
-    const c = STATE.carrier;
-    const cfg = DATA.regression[c];
-    const pts = cfg.monthlyData.map((pt) => {
-      const lb = cfg.m * pt.production + cfg.e0;
-      const sign = Math.random() < 0.5 ? -1 : 1;
-      const pctVariance = 0.10 + Math.random() * 0.08; // ±10% to ±18%
-      return {
-        month: pt.month,
-        production: pt.production,
-        actual: Math.max(10, Math.round(lb * (1 + sign * pctVariance)))
-      };
-    });
-
-    // Compute empirical R² against LBEn
-    const meanY = pts.reduce((s, d) => s + d.actual, 0) / pts.length;
-    const ssTot = pts.reduce((s, d) => s + Math.pow(d.actual - meanY, 2), 0) || 1;
-    const ssRes = pts.reduce((s, d) => s + Math.pow(d.actual - (cfg.m * d.production + cfg.e0), 2), 0);
-    const empR2 = Math.max(0.15, Math.min(0.99, 1 - ssRes / ssTot));
-
-    STATE.monteCarloActive[c] = true;
-    STATE.monteCarloPoints[c] = pts;
-    STATE.monteCarloR2[c] = empR2;
-    document.getElementById('btn-reset-monte-carlo')?.classList.remove('is-hidden');
-    renderSimulator(true);
-    showToast(`🎲 Monte Carlo generado para ${cfg.label} (±10–18% · R² = ${fmtNum(empR2, 2)})`);
-  };
-
-  const bindSimulatorControls = () => {
-    document.querySelectorAll('#carrier-toggle .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.carrier = btn.dataset.carrier;
-        const cfg = DATA.regression[STATE.carrier];
-        STATE.simProd = cfg.defaultProd;
-        STATE.simDeltaE0 = cfg.recommendedDeltaE0;
-        STATE.simDeltaM = cfg.recommendedDeltaM;
-        document.querySelectorAll('#carrier-toggle .seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-        document.getElementById('btn-reset-monte-carlo')?.classList.toggle('is-hidden', !STATE.monteCarloActive[STATE.carrier]);
-        syncSimulatorInputsToCarrier();
-        renderSimulator(true);
-      });
-    });
-
-    document.getElementById('slider-prod')?.addEventListener('input', (e) => {
-      STATE.simProd = toNum(e.target.value, 125);
-      renderSimulator(false);
-    });
-    document.getElementById('slider-e0')?.addEventListener('input', (e) => {
-      STATE.simDeltaE0 = toNum(e.target.value, 0);
-      renderSimulator(false);
-    });
-    document.getElementById('slider-m')?.addEventListener('input', (e) => {
-      STATE.simDeltaM = toNum(e.target.value, 0);
-      renderSimulator(false);
-    });
-    document.getElementById('btn-sim-baseline')?.addEventListener('click', () => {
-      STATE.simDeltaE0 = 0;
-      STATE.simDeltaM = 0;
-      syncSimulatorInputsToCarrier();
-      renderSimulator(true);
-    });
-    document.getElementById('btn-sim-target')?.addEventListener('click', () => {
-      const cfg = DATA.regression[STATE.carrier];
-      STATE.simDeltaE0 = cfg.recommendedDeltaE0;
-      STATE.simDeltaM = cfg.recommendedDeltaM;
-      syncSimulatorInputsToCarrier();
-      renderSimulator(true);
-    });
-    document.getElementById('btn-monte-carlo')?.addEventListener('click', generateMonteCarloSeries);
-    document.getElementById('btn-reset-monte-carlo')?.addEventListener('click', () => {
-      STATE.monteCarloActive[STATE.carrier] = false;
-      STATE.monteCarloPoints[STATE.carrier] = null;
-      STATE.monteCarloR2[STATE.carrier] = null;
-      document.getElementById('btn-reset-monte-carlo')?.classList.add('is-hidden');
-      renderSimulator(true);
-      showToast('↺ Serie histórica base restaurada');
-    });
-  };
-
-  const renderSimulator = (animate = false) => {
-    const cfg = DATA.regression[STATE.carrier];
-    const isElec = STATE.carrier === 'electricity';
-    const carrierIcon = isElec ? (CASE_CONFIG.kwhMonth.icon || '⚡') : (CASE_CONFIG.gasM3Month.icon || '🔥');
-    const carrierColor = isElec ? 'var(--cobalt)' : 'var(--amber)';
-
-    const isMC = STATE.monteCarloActive[STATE.carrier];
-    const activePoints = isMC && STATE.monteCarloPoints[STATE.carrier] ? STATE.monteCarloPoints[STATE.carrier] : cfg.monthlyData;
-    const activeR2 = isMC && STATE.monteCarloR2[STATE.carrier] !== null ? STATE.monteCarloR2[STATE.carrier] : cfg.r2;
-
-    const mBase = cfg.m;
-    const e0Base = cfg.e0;
-    const mSim = mBase * (1 - STATE.simDeltaM / 100);
-    const e0Sim = e0Base * (1 - STATE.simDeltaE0 / 100);
-
-    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    setTxt('val-prod', `${fmtNum(STATE.simProd)} ${cfg.prodUnit.split('/')[0]}`);
-    setTxt('val-e0', STATE.simDeltaE0 === 0 ? '0%' : `-${STATE.simDeltaE0}%`);
-    setTxt('val-m', STATE.simDeltaM === 0 ? '0%' : `-${STATE.simDeltaM}%`);
-    setTxt('scatter-chart-title', `${carrierIcon} Dispersión ${cfg.label}: LBEn vs. Línea Meta${isMC ? ' (Monte Carlo)' : ''}`);
-
-    const eLB = mBase * STATE.simProd + e0Base;
-    const eSim = mSim * STATE.simProd + e0Sim;
-    const savingUnit = eLB - eSim;
-    const savingPct = eLB > 0 ? (savingUnit / eLB) * 100 : 0;
-    const savingCOPMonth = savingUnit * cfg.tariffCOP;
-    const ib100Op = eSim > 0 ? (eLB / eSim) * 100 : 100;
-
-    let cum = 0;
-    const series = activePoints.map((pt) => {
-      const lb = mBase * pt.production + e0Base;
-      const residual = pt.actual - lb;
-      const simulatedReal = Math.max(10, (mSim * pt.production + e0Sim) + residual * (isMC ? 1.0 : 0.72));
-      const ib100 = (lb / simulatedReal) * 100;
-      const diff = simulatedReal - lb;
-      cum += diff;
-      return { month: pt.month, production: pt.production, actualHist: pt.actual, lb, simulatedReal, ib100, diff, cusum: cum };
-    });
-
-    const totalCusumUnits = cum;
-    const annualSavedCOP = Math.max(0, -totalCusumUnits) * cfg.tariffCOP;
-
-    const kpiStrip = document.getElementById('sim-kpi-strip');
-    if (kpiStrip) {
-      kpiStrip.innerHTML = `
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">${carrierIcon} LBEn (R² = ${fmtNum(activeR2, 3)})</span>
-          <span class="sim-kpi-val">E = ${fmtNum(mBase, 1)}·P + ${fmtNum(e0Base, 0)}</span>
-          <span class="sim-kpi-sub">${esc(cfg.unit)}</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">Línea Meta Simulada</span>
-          <span class="sim-kpi-val text-emerald">E' = ${fmtNum(mSim, 1)}·P + ${fmtNum(e0Sim, 0)}</span>
-          <span class="sim-kpi-sub">E₀': ${fmtNum(e0Sim, 0)} ${esc(cfg.unit.split('/')[0])}</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">Ahorro en P = ${fmtNum(STATE.simProd)}</span>
-          <span class="sim-kpi-val text-cobalt">${fmtNum(savingUnit, 0)} ${esc(cfg.unit.split('/')[0])}/mes</span>
-          <span class="sim-kpi-sub">${fmtPct(savingPct)} · ${fmtCOP(savingCOPMonth, true)}/mes</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">IB₁₀₀ Operativo</span>
-          <span class="sim-kpi-val ${ib100Op >= 100 ? 'text-emerald' : 'text-crimson'}">${fmtNum(ib100Op, 1)}%</span>
-          <span class="sim-kpi-sub">${ib100Op >= 100.5 ? 'Desempeño mejorado' : 'En línea base'}</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">CUSUM Anual</span>
-          <span class="sim-kpi-val ${totalCusumUnits <= 0 ? 'text-emerald' : 'text-crimson'}">${totalCusumUnits <= 0 ? '' : '+'}${fmtNum(totalCusumUnits, 0)} ${esc(cfg.unit.split('/')[0])}</span>
-          <span class="sim-kpi-sub">Ahorro: ${fmtCOP(annualSavedCOP, true)}</span>
-        </div>
-      `;
-    }
-
-    const eqSub = document.getElementById('scatter-equation-sub');
-    if (eqSub) {
-      eqSub.innerHTML = `<span class="mono">LBEn: ${fmtNum(mBase, 1)}·P + ${fmtNum(e0Base, 0)}</span> · <span class="mono text-emerald">Meta: ${fmtNum(mSim, 1)}·P + ${fmtNum(e0Sim, 0)}</span> · <span class="mono">Tarifa: $${fmtNum(cfg.tariffCOP)}</span>`;
-    }
-
-    renderScatterChart(cfg, activePoints, carrierColor, mBase, e0Base, mSim, e0Sim, eLB, eSim, animate);
-    renderIB100Chart(cfg, series, animate);
-    renderCusumChart(cfg, series, animate);
-  };
-
-  const renderScatterChart = (cfg, pts, carrierColor, mBase, e0Base, mSim, e0Sim, eLB, eSim, animate) => {
-    const box = document.getElementById('chart-lben-scatter');
-    if (!box) return;
-    const width = 920, height = 295;
-    const pad = { top: 22, right: 32, bottom: 42, left: 66 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-
-    const xMax = cfg.maxProd * 1.05;
-    const yMax = Math.max(...pts.map((d) => d.actual), mBase * xMax + e0Base, e0Base) * 1.1;
-    const sx = (x) => pad.left + (x / xMax) * plotW;
-    const sy = (y) => pad.top + plotH - (y / yMax) * plotH;
-    const ticks = [0, 0.25, 0.5, 0.75, 1];
-
-    box.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Dispersión LBEn">
-        ${ticks.map((t) => {
-          const yy = sy(yMax * t);
-          return `<line x1="${pad.left}" y1="${yy}" x2="${width - pad.right}" y2="${yy}" stroke="var(--border-hairline)" stroke-dasharray="${t === 0 ? '' : '3 4'}" />
-                  <text x="${pad.left - 8}" y="${yy + 4}" text-anchor="end" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="10">${fmtNum(yMax * t, 0)}</text>`;
-        }).join('')}
-        ${ticks.map((t) => {
-          const xx = sx(xMax * t);
-          return `<line x1="${xx}" y1="${pad.top}" x2="${xx}" y2="${pad.top + plotH}" stroke="var(--border-hairline)" stroke-dasharray="3 4" />
-                  <text x="${xx}" y="${height - 15}" text-anchor="middle" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="10">${fmtNum(xMax * t, 0)}</text>`;
-        }).join('')}
-
-        <polygon points="${sx(0)},${sy(e0Base)} ${sx(xMax)},${sy(mBase * xMax + e0Base)} ${sx(xMax)},${sy(mSim * xMax + e0Sim)} ${sx(0)},${sy(e0Sim)}" fill="var(--emerald)" opacity="0.12" />
-        <line x1="${sx(0)}" y1="${sy(e0Base)}" x2="${sx(xMax)}" y2="${sy(mBase * xMax + e0Base)}" stroke="${carrierColor}" stroke-width="2.6" />
-        <line x1="${sx(0)}" y1="${sy(e0Sim)}" x2="${sx(xMax)}" y2="${sy(mSim * xMax + e0Sim)}" stroke="var(--emerald-bright)" stroke-width="2.5" stroke-dasharray="7 5" />
-
-        <circle cx="${sx(0)}" cy="${sy(e0Base)}" r="4.5" fill="${carrierColor}" />
-        <text x="${sx(0) + 8}" y="${sy(e0Base) - 5}" fill="${carrierColor}" font-family="var(--font-mono)" font-size="10" font-weight="700">E₀ = ${fmtNum(e0Base, 0)}</text>
-        ${STATE.simDeltaE0 > 0 ? `<circle cx="${sx(0)}" cy="${sy(e0Sim)}" r="4.2" fill="var(--emerald-bright)" /><text x="${sx(0) + 8}" y="${sy(e0Sim) + 12}" fill="var(--emerald-bright)" font-family="var(--font-mono)" font-size="10" font-weight="700">E₀' = ${fmtNum(e0Sim, 0)}</text>` : ''}
-
-        <line x1="${sx(STATE.simProd)}" y1="${sy(0)}" x2="${sx(STATE.simProd)}" y2="${sy(eLB)}" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="4 3" />
-        <line x1="${sx(STATE.simProd)}" y1="${sy(eLB)}" x2="${sx(STATE.simProd)}" y2="${sy(eSim)}" stroke="var(--emerald-bright)" stroke-width="4" />
-        <circle cx="${sx(STATE.simProd)}" cy="${sy(eLB)}" r="5.5" fill="${carrierColor}" stroke="var(--bg-surface)" stroke-width="2" />
-        <circle cx="${sx(STATE.simProd)}" cy="${sy(eSim)}" r="6" fill="var(--amber)" stroke="var(--bg-surface)" stroke-width="2" />
-
-        ${pts.map((pt, i) => `
-          <circle class="scatter-pt" data-pt-idx="${i}" cx="${sx(pt.production)}" cy="${sy(pt.actual)}" r="5" fill="var(--bg-surface)" stroke="${carrierColor}" stroke-width="2.2" style="cursor:pointer" />
-        `).join('')}
-
-        <text x="${pad.left + plotW / 2}" y="${height - 2}" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">${esc(cfg.prodLabel)} (${esc(cfg.prodUnit)})</text>
-        <text x="16" y="${pad.top + plotH / 2}" transform="rotate(-90 16 ${pad.top + plotH / 2})" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">${esc(cfg.unit)}</text>
-      </svg>
-    `;
-    if (animate) triggerChartAnim(box);
-
-    box.querySelectorAll('.scatter-pt').forEach((ptEl) => {
-      const pt = pts[Number(ptEl.dataset.ptIdx)];
-      if (!pt) return;
-      const expected = mBase * pt.production + e0Base;
-      const delta = pt.actual - expected;
-      ptEl.addEventListener('mouseenter', (e) => {
-        showTooltip(e, `${pt.month}`, `<div class="mono">P: ${fmtNum(pt.production, 0)} · Real: ${fmtNum(pt.actual, 0)}</div><div class="mono">LBEn: ${fmtNum(expected, 0)} (Δ ${delta >= 0 ? '+' : ''}${fmtNum(delta, 0)})</div>`);
-      });
-      ptEl.addEventListener('mousemove', moveTooltip);
-      ptEl.addEventListener('mouseleave', hideTooltip);
-    });
-  };
-
-  const renderIB100Chart = (cfg, series, animate) => {
-    const box = document.getElementById('chart-ib100');
-    if (!box) return;
-    const width = 460, height = 240;
-    const pad = { top: 20, right: 16, bottom: 34, left: 46 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-
-    const vals = series.map((s) => s.ib100);
-    const yMin = Math.min(84, Math.floor(Math.min(...vals) - 4));
-    const yMax = Math.max(118, Math.ceil(Math.max(...vals) + 4));
-    const sy = (v) => pad.top + plotH - ((v - yMin) / Math.max(1, yMax - yMin)) * plotH;
-    const slot = plotW / series.length;
-    const barW = Math.min(24, slot * 0.6);
-    const y100 = sy(100);
-
-    box.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="IB100">
-        <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${Math.max(0, y100 - pad.top)}" fill="var(--emerald)" opacity="0.09" />
-        <rect x="${pad.left}" y="${y100}" width="${plotW}" height="${Math.max(0, pad.top + plotH - y100)}" fill="var(--crimson)" opacity="0.07" />
-        <line x1="${pad.left}" y1="${y100}" x2="${width - pad.right}" y2="${y100}" stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="5 4" />
-        <text x="${pad.left - 6}" y="${y100 + 4}" text-anchor="end" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" font-weight="700">100%</text>
-        <text x="${pad.left - 6}" y="${pad.top + 8}" text-anchor="end" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="9.5">${yMax}%</text>
-        <text x="${pad.left - 6}" y="${pad.top + plotH}" text-anchor="end" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="9.5">${yMin}%</text>
-
-        ${series.map((s, i) => {
-          const cx = pad.left + i * slot + slot / 2;
-          const yVal = sy(s.ib100);
-          const topY = Math.min(yVal, y100);
-          const h = Math.max(2, Math.abs(y100 - yVal));
-          const good = s.ib100 >= 100;
-          return `
-            <g class="ib-bar" data-ib-idx="${i}" style="cursor:pointer">
-              <rect x="${cx - barW / 2}" y="${topY}" width="${barW}" height="${h}" rx="3" fill="${good ? 'var(--emerald)' : 'var(--crimson)'}" opacity="0.88" />
-              <text x="${cx}" y="${height - 10}" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.5">${esc(s.month)}</text>
-            </g>
-          `;
-        }).join('')}
-      </svg>
-    `;
-    if (animate) triggerChartAnim(box);
-
-    box.querySelectorAll('.ib-bar').forEach((el) => {
-      const s = series[Number(el.dataset.ibIdx)];
-      el.addEventListener('mouseenter', (e) => showTooltip(e, `IB₁₀₀ · ${s.month}`, `<div class="mono"><strong>${fmtNum(s.ib100, 1)}%</strong> · LBEn ${fmtNum(s.lb, 0)} vs ${fmtNum(s.simulatedReal, 0)}</div>`));
-      el.addEventListener('mousemove', moveTooltip);
-      el.addEventListener('mouseleave', hideTooltip);
-    });
-  };
-
-  const renderCusumChart = (cfg, series, animate) => {
-    const box = document.getElementById('chart-cusum');
-    if (!box) return;
-    const width = 460, height = 240;
-    const pad = { top: 20, right: 16, bottom: 34, left: 56 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-
-    const vals = [0, ...series.map((s) => s.cusum)];
-    const minV = Math.min(...vals);
-    const maxV = Math.max(...vals);
-    const span = Math.max(100, maxV - minV);
-    const yMin = minV - span * 0.15;
-    const yMax = maxV + span * 0.15;
-
-    const sy = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
-    const sx = (i) => pad.left + (i / Math.max(1, series.length - 1)) * plotW;
-    const yZero = sy(0);
-
-    const pts = series.map((s, i) => `${sx(i).toFixed(1)},${sy(s.cusum).toFixed(1)}`).join(' ');
-    const areaPts = `${sx(0).toFixed(1)},${yZero.toFixed(1)} ${pts} ${sx(series.length - 1).toFixed(1)},${yZero.toFixed(1)}`;
-    const strokeCol = series[series.length - 1].cusum <= 0 ? 'var(--emerald-bright)' : 'var(--crimson)';
-
-    box.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="CUSUM">
-        <line x1="${pad.left}" y1="${yZero}" x2="${width - pad.right}" y2="${yZero}" stroke="var(--text-primary)" stroke-width="1.4" stroke-dasharray="5 4" />
-        <text x="${pad.left - 6}" y="${yZero + 4}" text-anchor="end" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" font-weight="700">0</text>
-        <text x="${pad.left - 6}" y="${pad.top + 8}" text-anchor="end" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="9.5">${fmtNum(yMax, 0)}</text>
-        <text x="${pad.left - 6}" y="${pad.top + plotH}" text-anchor="end" fill="var(--text-dim)" font-family="var(--font-mono)" font-size="9.5">${fmtNum(yMin, 0)}</text>
-
-        <polygon points="${areaPts}" fill="${strokeCol}" opacity="0.16" />
-        <polyline points="${pts}" fill="none" stroke="${strokeCol}" stroke-width="2.5" />
-
-        ${series.map((s, i) => `
-          <g class="cusum-pt" data-c-idx="${i}" style="cursor:pointer">
-            <circle cx="${sx(i)}" cy="${sy(s.cusum)}" r="4.3" fill="var(--bg-surface)" stroke="${strokeCol}" stroke-width="2.2" />
-            <text x="${sx(i)}" y="${height - 10}" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.5">${esc(s.month)}</text>
-          </g>
-        `).join('')}
-      </svg>
-    `;
-    if (animate) triggerChartAnim(box);
-
-    box.querySelectorAll('.cusum-pt').forEach((el) => {
-      const s = series[Number(el.dataset.cIdx)];
-      el.addEventListener('mouseenter', (e) => showTooltip(e, `CUSUM · ${s.month}`, `<div class="mono">Δ mes: ${s.diff >= 0 ? '+' : ''}${fmtNum(s.diff, 0)}</div><div class="mono"><strong>Acum.: ${s.cusum >= 0 ? '+' : ''}${fmtNum(s.cusum, 0)} ${esc(cfg.unit.split('/')[0])}</strong></div>`));
-      el.addEventListener('mousemove', moveTooltip);
-      el.addEventListener('mouseleave', hideTooltip);
-    });
-  };
-
-  /* ------------------------------------------------------------------------
-     10. VISTA 4: INTERACTIVE GAP CHECKLIST RE-EVALUATION & PDCA DASHBOARD
+     8. SECCIÓN 3: CHECKLIST DE ANÁLISIS DE BRECHAS (ACTIVIDAD 2)
   ------------------------------------------------------------------------ */
   const recomputeGapMetrics = () => {
     const list = DATA.gapChecklist;
@@ -4330,7 +2575,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       }
     });
 
-    // Count how many clauses differ from initial evaluation
     let edits = 0;
     list.forEach((g) => {
       const orig = BASE_GAPS.find((b) => b.id === g.id);
@@ -4347,7 +2591,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       const order = ['No', 'Parcial', 'Sí'];
       const nextIdx = (order.indexOf(g.applicationLevel) + 1) % order.length;
       g.applicationLevel = order[nextIdx];
-      // Sync compliance cleanly
       if (g.applicationLevel === 'Sí') { g.complianceLevel = 'Cumple totalmente'; g.complianceScore = 100; }
       else if (g.applicationLevel === 'Parcial') { g.complianceLevel = 'Cumple parcialmente'; g.complianceScore = 50; }
       else { g.complianceLevel = 'No cumple'; g.complianceScore = 0; }
@@ -4357,7 +2600,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
         { comp: 'Cumple parcialmente', app: 'Parcial', score: 50 },
         { comp: 'Cumple totalmente', app: 'Sí', score: 100 }
       ];
-      const curIdx = order.findIndex((o) => o.comp === g.complianceLevel);
+      const curIdx = order.findIndex((o) => o.comp.toLowerCase() === String(g.complianceLevel || '').toLowerCase());
       const next = order[(curIdx + 1) % order.length];
       g.complianceLevel = next.comp;
       g.applicationLevel = next.app;
@@ -4369,8 +2612,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     renderMaturityRadar();
     renderMaturityBars();
     renderGapChecklist();
-    renderTelemetryRibbon();
-    renderCaseProfile();
     updateGapEditStatus();
   };
 
@@ -4381,23 +2622,21 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     renderMaturityRadar();
     renderMaturityBars();
     renderGapChecklist();
-    renderTelemetryRibbon();
-    renderCaseProfile();
     updateGapEditStatus();
-    showToast('↺ Evaluación inicial (Ficha Técnica) restaurada');
+    showToast('↺ Diagnóstico inicial restaurado');
   };
 
   const updateGapEditStatus = () => {
     const status = document.getElementById('gaps-edit-status');
     if (!status) return;
     if (STATE.gapEditsCount > 0) {
-      status.innerHTML = `<span class="pill pill-amber mono">✏️ ${STATE.gapEditsCount} cambio${STATE.gapEditsCount > 1 ? 's' : ''} en vivo</span>`;
+      status.innerHTML = `<span class="pill pill-amber mono">✏️ ${STATE.gapEditsCount} cambio${STATE.gapEditsCount > 1 ? 's' : ''} simulado${STATE.gapEditsCount > 1 ? 's' : ''}</span>`;
     } else {
-      status.textContent = 'Modo interactivo activo · Clic en estado para alternar';
+      status.textContent = 'Haz clic en cualquier fila para ver el detalle completo o en el estado para simular avances';
     }
   };
 
-  const renderVista4 = () => {
+  const renderVista3 = () => {
     recomputeGapMetrics();
     populateGapFilters();
     renderGapsSummaryKpis();
@@ -4416,15 +2655,14 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const full = toNum(sm.cumpleTotalmente, 0);
     const part = toNum(sm.cumpleParcialmente, 3);
     const none = toNum(sm.noCumple, 24);
-    const readiness = toNum(sm.overallReadinessPct, 6.5);
+    const readiness = toNum(sm.overallReadinessPct, 5.6);
 
     const tiles = [
-      { label: 'Cláusulas', val: String(total), sub: 'ISO 50001 (4.1–10.2)', cls: 'text-cobalt' },
-      { label: 'Cumple Total', val: String(full), sub: `${fmtPct((full / total) * 100, 0)}`, cls: 'text-emerald' },
-      { label: 'Parcial', val: String(part), sub: `${fmtPct((part / total) * 100, 0)}`, cls: 'text-amber' },
-      { label: 'No Cumple', val: String(none), sub: `${fmtPct((none / total) * 100, 0)} brecha`, cls: 'text-crimson' },
-      { label: 'Madurez SGEn', val: `${fmtNum(readiness, 1)}%`, sub: STATE.gapEditsCount > 0 ? 'Simulación activa' : 'Línea base', cls: 'text-cobalt' },
-      { label: 'Ahorro Anual', val: fmtCOP(sm.estimatedAnnualSavingsCOP, true), sub: `${fmtNum(sm.estimatedCO2AvoidedTonsYr, 1)} tCO₂/año`, cls: 'text-emerald' }
+      { label: 'Requisitos Evaluados', val: String(total), sub: 'Capítulos 4 al 10 de ISO 50001', cls: 'text-cobalt' },
+      { label: 'Cumple Totalmente', val: String(full), sub: `${fmtPct((full / total) * 100, 0)} del total`, cls: 'text-emerald' },
+      { label: 'Cumple Parcialmente', val: String(part), sub: `${fmtPct((part / total) * 100, 0)} del total`, cls: 'text-amber' },
+      { label: 'No Cumple', val: String(none), sub: `${fmtPct((none / total) * 100, 0)} por implementar`, cls: 'text-crimson' },
+      { label: 'Nivel de Cumplimiento', val: `${fmtNum(readiness, 1)}%`, sub: STATE.gapEditsCount > 0 ? 'Escenario modificado' : 'Diagnóstico inicial', cls: 'text-cobalt' }
     ];
 
     el.innerHTML = tiles.map((t) => `
@@ -4453,7 +2691,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     const targetPoly = chaps.map((c, i) => { const p = pt(i, 100); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
 
     box.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" style="max-width:390px;margin:0 auto;display:block" role="img" aria-label="Radar de madurez SGEn">
+      <svg viewBox="0 0 ${width} ${height}" style="max-width:390px;margin:0 auto;display:block" role="img" aria-label="Gráfico radar de cumplimiento por capítulo">
         ${[25, 50, 75, 100].map((rPct) => {
           const pts = chaps.map((_, i) => { const p = pt(i, rPct); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
           return `<polygon points="${pts}" fill="none" stroke="var(--border-hairline)" stroke-dasharray="${rPct === 100 ? '' : '3 3'}" />`;
@@ -4481,7 +2719,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
 
     box.querySelectorAll('.radar-pt').forEach((ptEl) => {
       const c = chaps[Number(ptEl.dataset.chapIdx)];
-      ptEl.addEventListener('mouseenter', (e) => showTooltip(e, `Cap. ${c.chapter}: ${c.title}`, `<div class="mono">Madurez: <strong>${fmtNum(c.currentScore, 1)}%</strong> · ${esc(c.pdca)}</div>`));
+      ptEl.addEventListener('mouseenter', (e) => showTooltip(e, `Capítulo ${c.chapter}: ${c.title}`, `<div>Cumplimiento: <strong>${fmtNum(c.currentScore, 1)}%</strong> · Fase: ${esc(c.pdca)}</div>`));
       ptEl.addEventListener('mousemove', moveTooltip);
       ptEl.addEventListener('mouseleave', hideTooltip);
     });
@@ -4497,7 +2735,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       const col = score >= 60 ? 'var(--emerald)' : (score >= 25 ? 'var(--amber)' : 'var(--crimson)');
       const active = String(STATE.gapChapter) === String(c.chapter);
       return `
-        <div class="chapter-bar-row ${active ? 'is-active' : ''}" data-filter-chap="${esc(c.chapter)}" title="Clic para filtrar por Capítulo ${esc(c.chapter)}">
+        <div class="chapter-bar-row ${active ? 'is-active' : ''}" data-filter-chap="${esc(c.chapter)}" title="Haz clic para filtrar por Capítulo ${esc(c.chapter)}">
           <div class="chapter-bar-label"><span class="mono" style="color:var(--cobalt)">Cap. ${esc(c.chapter)}</span> · ${esc(c.title)}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${Math.max(3, score)}%;background:${col}"></div></div>
           <div class="mono" style="text-align:right;font-size:0.8rem;font-weight:700;color:${col}">${fmtNum(score, 0)}%</div>
@@ -4526,7 +2764,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
           <div class="pdca-pill-box">
             <span class="pdca-phase">${esc(ph)}</span>
             <span class="pdca-score" style="color:${col}">${avg}%</span>
-            <div style="font-size:0.68rem;color:#94a3b8">${items.length} cláus.</div>
+            <div style="font-size:0.68rem;color:var(--text-muted)">${items.length} requisitos</div>
           </div>
         `;
       }).join('');
@@ -4536,7 +2774,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   const populateGapFilters = () => {
     const chapSel = document.getElementById('filter-gap-chapter');
     if (chapSel) {
-      chapSel.innerHTML = `<option value="all">Todos (4–10)</option>` +
+      chapSel.innerHTML = `<option value="all">Todos (4 al 10)</option>` +
         DATA.chapterMaturity.map((m) => `<option value="${esc(m.chapter)}">Cap. ${esc(m.chapter)} · ${esc(m.title)}</option>`).join('');
     }
     const fill = (id, lbl, vals) => {
@@ -4546,7 +2784,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     fill('filter-gap-pdca', 'Todas', ['Planear', 'Hacer', 'Verificar', 'Actuar']);
     fill('filter-gap-compliance', 'Todos', ['Cumple totalmente', 'Cumple parcialmente', 'No cumple']);
     fill('filter-gap-application', 'Todos', ['Sí', 'Parcial', 'No']);
-    fill('filter-gap-priority', 'Todas', [...new Set(DATA.gapChecklist.map((g) => g.priority).filter(Boolean))]);
   };
 
   const getFilteredGaps = () => {
@@ -4554,11 +2791,10 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     return DATA.gapChecklist.filter((g) => {
       if (STATE.gapChapter !== 'all' && g.chapterNum !== String(STATE.gapChapter)) return false;
       if (STATE.gapPdca !== 'all' && !String(g.pdca).toLowerCase().includes(STATE.gapPdca.toLowerCase().slice(0, 4))) return false;
-      if (STATE.gapCompliance !== 'all' && g.complianceLevel !== STATE.gapCompliance) return false;
+      if (STATE.gapCompliance !== 'all' && String(g.complianceLevel).toLowerCase() !== STATE.gapCompliance.toLowerCase()) return false;
       if (STATE.gapApplication !== 'all' && g.applicationLevel !== STATE.gapApplication) return false;
-      if (STATE.gapPriority !== 'all' && g.priority !== STATE.gapPriority) return false;
       if (q) {
-        const hay = [g.clause, g.clauseTitle, g.groupRequirement, g.finding, g.actionProposal, g.iso50002Relation, g.documentedEvidence].join(' ').toLowerCase();
+        const hay = [g.clause, g.clauseTitle, g.groupRequirement, g.finding, g.actionProposal, g.iso50002Relation].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -4579,23 +2815,16 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     return 'pill-neutral';
   };
 
-  const priorityPill = (p) => {
-    const s = String(p || '').toLowerCase();
-    if (s.includes('crít') || s.includes('crit') || s.includes('alta')) return 'pill-crimson';
-    if (s.includes('media')) return 'pill-amber';
-    return 'pill-neutral';
-  };
-
   const renderGapChecklist = () => {
     const container = document.getElementById('gaps-checklist-container');
     const status = document.getElementById('gaps-count-status');
     if (!container) return;
 
     const list = getFilteredGaps();
-    if (status) status.textContent = `Mostrando ${list.length} de ${DATA.gapChecklist.length} cláusulas`;
+    if (status) status.textContent = `Mostrando ${list.length} de ${DATA.gapChecklist.length} requisitos`;
 
     if (!list.length) {
-      container.innerHTML = `<div class="empty-state"><strong>Sin cláusulas para los filtros actuales.</strong></div>`;
+      container.innerHTML = `<div class="empty-state"><strong>No hay requisitos para los filtros seleccionados.</strong></div>`;
       return;
     }
 
@@ -4610,20 +2839,18 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
                   <strong style="margin-left:0.35rem;font-family:var(--font-display);font-size:0.95rem">${esc(g.clauseTitle)}</strong>
                 </div>
                 <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
-                  <button type="button" class="pill ${appPill(g.applicationLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="application" title="Clic para alternar Sí / Parcial / No">
-                    Aplica: ${esc(g.applicationLevel)}
+                  <button type="button" class="pill ${appPill(g.applicationLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="application" title="Haz clic para cambiar Sí / Parcial / No">
+                    Aplicación: ${esc(g.applicationLevel)}
                   </button>
-                  <button type="button" class="pill ${compliancePill(g.complianceLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="compliance" title="Clic para alternar nivel de cumplimiento">
-                    ${esc(g.complianceLevel)} (${g.complianceScore}%)
+                  <button type="button" class="pill ${compliancePill(g.complianceLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="compliance" title="Haz clic para cambiar nivel de cumplimiento">
+                    ${esc(g.complianceLevel)}
                   </button>
                 </div>
               </div>
-              <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
-                <span class="pill pill-neutral">${esc(g.pdca)}</span>
-                ${g.priority ? `<span class="pill ${priorityPill(g.priority)}">${esc(g.priority)}</span>` : ''}
-              </div>
-              <div class="dossier-box"><h4 style="margin-bottom:0.2rem">Hallazgo</h4><p class="clamp-2">${esc(g.finding)}</p></div>
-              <div class="dossier-box"><h4 style="margin-bottom:0.2rem">Acción Propuesta</h4><p class="clamp-2">${esc(g.actionProposal)}</p></div>
+              <div class="dossier-box"><h4 style="margin-bottom:0.2rem">Requisito redactado por el grupo</h4><p>${esc(g.groupRequirement)}</p></div>
+              <div class="dossier-box"><h4 style="margin-bottom:0.2rem">Justificación o hallazgo</h4><p>${esc(g.finding)}</p></div>
+              <div class="dossier-box"><h4 style="margin-bottom:0.2rem">Propuesta de acción</h4><p>${esc(g.actionProposal)}</p></div>
+              <div class="dossier-box"><h4 style="margin-bottom:0.2rem">Relación con ISO 50002</h4><p>${esc(g.iso50002Relation)}</p></div>
             </article>
           `).join('')}
         </div>
@@ -4635,12 +2862,12 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="min-width:210px">Cláusula</th>
-                  <th style="min-width:95px">Aplicación</th>
-                  <th style="min-width:155px">Cumplimiento</th>
-                  <th style="min-width:220px">Hallazgo (Resumen)</th>
-                  <th style="min-width:220px">Acción Propuesta</th>
-                  <th style="min-width:155px">ISO 50002 / Evidencia</th>
+                  <th style="min-width:210px">Requisito (redactado por el grupo)</th>
+                  <th style="min-width:95px">Nivel de aplicación</th>
+                  <th style="min-width:145px">Nivel de cumplimiento</th>
+                  <th style="min-width:220px">Justificación o hallazgo</th>
+                  <th style="min-width:220px">Propuesta de acción</th>
+                  <th style="min-width:190px">Relación con ISO 50002</th>
                 </tr>
               </thead>
               <tbody>
@@ -4652,40 +2879,39 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
                         <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;margin-bottom:3px">
                           <span class="term-code">${esc(g.clause)}</span>
                           <span class="pill pill-neutral" style="font-size:0.66rem">${esc(g.pdca)}</span>
-                          ${g.priority ? `<span class="pill ${priorityPill(g.priority)}" style="font-size:0.66rem">${esc(g.priority)}</span>` : ''}
                         </div>
-                        <strong style="color:var(--text-primary);font-size:0.84rem">${esc(g.clauseTitle)}</strong>
+                        <strong style="color:var(--text-primary);font-size:0.84rem;display:block;margin-bottom:3px">${esc(g.clauseTitle)}</strong>
+                        <div class="clamp-2" style="font-size:0.78rem;color:var(--text-secondary)">${esc(g.groupRequirement)}</div>
                       </td>
                       <td>
-                        <button type="button" class="pill ${appPill(g.applicationLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="application" title="Clic para alternar Sí / Parcial / No">
+                        <button type="button" class="pill ${appPill(g.applicationLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="application" title="Haz clic para alternar Sí / Parcial / No">
                           ${esc(g.applicationLevel)}
                         </button>
                       </td>
                       <td>
-                        <button type="button" class="pill ${compliancePill(g.complianceLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="compliance" title="Clic para cambiar cumplimiento">
+                        <button type="button" class="pill ${compliancePill(g.complianceLevel)} toggle-pill" data-toggle-gap="${esc(g.id)}" data-toggle-field="compliance" title="Haz clic para cambiar cumplimiento">
                           ${esc(g.complianceLevel)}
                         </button>
-                        <div class="mono" style="font-size:0.71rem;margin-top:3px;color:var(--text-muted)">${fmtNum(g.complianceScore, 0)}%</div>
                       </td>
                       <td><div class="clamp-2">${esc(g.finding)}</div></td>
                       <td><div class="clamp-2">${esc(g.actionProposal)}</div></td>
-                      <td><div class="clamp-2">${esc(g.documentedEvidence)}</div></td>
+                      <td><div class="clamp-2">${esc(g.iso50002Relation)}</div></td>
                     </tr>
                     ${expanded ? `
                       <tr class="detail-expand-row">
                         <td colspan="6">
                           <div class="detail-expand-grid">
                             <div>
-                              <span class="term-section-label">Requisito · ${esc(g.clause)} ${esc(g.clauseTitle)}</span>
-                              <p style="margin:0 0 0.5rem;color:var(--text-primary)">${esc(g.groupRequirement)}</p>
-                              <span class="term-section-label">Hallazgo Completo</span>
+                              <span class="term-section-label">Requisito redactado por el grupo (${esc(g.clause)} · ${esc(g.clauseTitle)})</span>
+                              <p style="margin:0 0 0.6rem;color:var(--text-primary)">${esc(g.groupRequirement)}</p>
+                              <span class="term-section-label">Justificación o hallazgo (según Ficha Técnica)</span>
                               <p style="margin:0">${esc(g.finding)}</p>
                             </div>
                             <div>
-                              <span class="term-section-label">Propuesta de Acción</span>
-                              <p style="margin:0 0 0.5rem;color:var(--text-primary)">${esc(g.actionProposal)}</p>
-                              <span class="term-section-label">ISO 50002 &amp; Evidencia RECIEE</span>
-                              <p style="margin:0"><strong>ISO 50002:</strong> ${esc(g.iso50002Relation)}<br/><strong>Evidencia:</strong> ${esc(g.documentedEvidence)}</p>
+                              <span class="term-section-label">Propuesta de acción</span>
+                              <p style="margin:0 0 0.6rem;color:var(--text-primary)">${esc(g.actionProposal)}</p>
+                              <span class="term-section-label">Relación con ISO 50002</span>
+                              <p style="margin:0">${esc(g.iso50002Relation)}</p>
                             </div>
                           </div>
                         </td>
@@ -4723,22 +2949,22 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
       showToast('No hay filas para exportar.');
       return;
     }
-    const headers = ['Clausula', 'Capitulo', 'Titulo', 'PHVA', 'Prioridad', 'Aplicacion', 'Cumplimiento', 'Score_Pct', 'Hallazgo', 'Accion', 'ISO50002', 'Evidencia'];
+    const headers = ['Clausula', 'Capitulo', 'Titulo', 'Requisito_Grupo', 'Nivel_Aplicacion', 'Nivel_Cumplimiento', 'Justificacion_Hallazgo', 'Propuesta_Accion', 'Relacion_ISO50002'];
     const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [
       headers.join(';'),
-      ...list.map((g) => [g.clause, g.chapter, g.clauseTitle, g.pdca, g.priority, g.applicationLevel, g.complianceLevel, g.complianceScore, g.finding, g.actionProposal, g.iso50002Relation, g.documentedEvidence].map(csvCell).join(';'))
+      ...list.map((g) => [g.clause, g.chapter, g.clauseTitle, g.groupRequirement, g.applicationLevel, g.complianceLevel, g.finding, g.actionProposal, g.iso50002Relation].map(csvCell).join(';'))
     ];
     const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `checklist-brechas-sgen-${STATE.gapEditsCount > 0 ? 'simulado' : 'inicial'}.csv`;
+    a.download = 'tabla-brechas-sgen.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast(`CSV exportado (${list.length} cláusulas · madurez ${DATA.summaryMetrics.overallReadinessPct}%).`);
+    showToast(`Tabla de brechas exportada (${list.length} requisitos).`);
   };
 
   const bindGapControls = () => {
@@ -4759,12 +2985,11 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     document.getElementById('filter-gap-pdca')?.addEventListener('change', (e) => { STATE.gapPdca = e.target.value; renderGapChecklist(); });
     document.getElementById('filter-gap-compliance')?.addEventListener('change', (e) => { STATE.gapCompliance = e.target.value; renderGapChecklist(); });
     document.getElementById('filter-gap-application')?.addEventListener('change', (e) => { STATE.gapApplication = e.target.value; renderGapChecklist(); });
-    document.getElementById('filter-gap-priority')?.addEventListener('change', (e) => { STATE.gapPriority = e.target.value; renderGapChecklist(); });
 
     document.getElementById('btn-reset-gap-filters')?.addEventListener('click', () => {
-      STATE.gapSearch = ''; STATE.gapChapter = 'all'; STATE.gapPdca = 'all'; STATE.gapCompliance = 'all'; STATE.gapApplication = 'all'; STATE.gapPriority = 'all';
+      STATE.gapSearch = ''; STATE.gapChapter = 'all'; STATE.gapPdca = 'all'; STATE.gapCompliance = 'all'; STATE.gapApplication = 'all';
       if (search) search.value = '';
-      ['filter-gap-chapter', 'filter-gap-pdca', 'filter-gap-compliance', 'filter-gap-application', 'filter-gap-priority'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+      ['filter-gap-chapter', 'filter-gap-pdca', 'filter-gap-compliance', 'filter-gap-application'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = 'all'; });
       clearBtn?.classList.add('is-hidden');
       renderMaturityBars();
       renderGapChecklist();
@@ -4783,46 +3008,41 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   };
 
   /* ------------------------------------------------------------------------
-     11. VISTA 5: TOP 3 GAPS (VISUAL 5-STEP TIMELINE), LEAK CALC & UPME
+     9. SECCIÓN 4: INFORME BREVE — LAS 3 PRINCIPALES BRECHAS Y PLAN DE ACCIÓN
   ------------------------------------------------------------------------ */
-  const renderVista5 = () => {
+  const renderVista4 = () => {
     renderTop3ExecutiveBanner();
     renderTop3TabsAndDossiers();
     bindTop3Toggle();
-    initLeakCalculator();
-    renderUpmeIncentives();
   };
 
   const renderTop3ExecutiveBanner = () => {
     const el = document.getElementById('top3-executive-banner');
     if (!el) return;
-    const sm = DATA.summaryMetrics;
     el.innerHTML = `
       <div>
-        <span class="eyebrow mono">PRIORIZACIÓN PARETO + BRECHA + ROI</span>
-        <h3 class="section-title" style="margin-bottom:0.35rem">Impacto Consolidado del Plan SGEn</h3>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem">
-          <span class="pill pill-emerald">🎯 ≥80% Energía USE</span>
-          <span class="pill pill-cobalt">📋 ISO 50001 Cap. 6·8·9</span>
-          <span class="pill pill-amber">💰 Incentivos Ley 1715</span>
-        </div>
+        <span class="eyebrow mono">SÍNTESIS DEL INFORME DE BRECHAS</span>
+        <h3 class="section-title" style="margin-bottom:0.35rem">Priorización de las 3 Brechas Principales</h3>
+        <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);max-width:740px">
+          A partir del análisis de los 27 requisitos de ISO 50001 y su relación con ISO 50002, agrupamos las deficiencias más urgentes de la planta en tres brechas fundamentales que impiden controlar los 38.000 kWh/mes de electricidad y 2.500 m³/mes de gas natural.
+        </p>
       </div>
       <div class="banner-kpis">
         <div class="sim-kpi">
-          <span class="sim-kpi-label">Meta Ahorro</span>
-          <span class="sim-kpi-val text-emerald">-${fmtNum(sm.targetSavingsPct, 1)}%</span>
+          <span class="sim-kpi-label">Brechas Priorizadas</span>
+          <span class="sim-kpi-val text-cobalt">3 Principales</span>
         </div>
         <div class="sim-kpi">
-          <span class="sim-kpi-label">Ahorro Anual</span>
-          <span class="sim-kpi-val text-cobalt">${fmtCOP(sm.estimatedAnnualSavingsCOP, true)}</span>
+          <span class="sim-kpi-label">Actividades del Plan</span>
+          <span class="sim-kpi-val text-emerald">15 Actividades</span>
         </div>
         <div class="sim-kpi">
-          <span class="sim-kpi-label">Energía / Año</span>
-          <span class="sim-kpi-val">${fmtNum(sm.estimatedAnnualEnergySavedMJ)} MJ</span>
+          <span class="sim-kpi-label">Procesos Cubiertos</span>
+          <span class="sim-kpi-val">4 Procesos + Aire</span>
         </div>
         <div class="sim-kpi">
-          <span class="sim-kpi-label">CO₂ Evitado</span>
-          <span class="sim-kpi-val text-emerald">${fmtNum(sm.estimatedCO2AvoidedTonsYr, 1)} tCO₂/año</span>
+          <span class="sim-kpi-label">Meta de la Planta</span>
+          <span class="sim-kpi-val text-amber">Reducir 15% OPEX</span>
         </div>
       </div>
     `;
@@ -4840,41 +3060,31 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
   const renderSingleGapDossier = (g) => {
     const c50001 = Array.isArray(g.iso50001Clauses) ? g.iso50001Clauses.join(', ') : '';
     const c50002 = Array.isArray(g.iso50002Clauses) ? g.iso50002Clauses.join(', ') : '';
-    const imp = g.expectedImpact || {};
     const acts = Array.isArray(g.activities) ? g.activities : [];
-    const totalBudget = acts.reduce((s, a) => s + toNum(a.budgetCOP, 0), 0);
     const stepIcons = ['📋', '📡', '⚡', '🎯', '📈'];
 
     return `
       <article class="dossier-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.8rem;flex-wrap:wrap">
           <div>
-            <span class="pill pill-crimson mono">PRIORIDAD #${esc(g.rank || 1)}</span>
+            <span class="pill pill-crimson mono">BRECHA PRINCIPAL #${esc(g.rank || 1)}</span>
             <h3 style="margin:0.4rem 0 0;font-family:var(--font-display);font-size:1.2rem">${esc(g.title)}</h3>
           </div>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
-            ${c50001 ? `<span class="pill pill-cobalt mono">50001: ${esc(c50001)}</span>` : ''}
-            ${c50002 ? `<span class="pill pill-violet mono">50002: ${esc(c50002)}</span>` : ''}
+            ${c50001 ? `<span class="pill pill-cobalt mono">ISO 50001: ${esc(c50001)}</span>` : ''}
+            ${c50002 ? `<span class="pill pill-violet mono">ISO 50002: ${esc(c50002)}</span>` : ''}
           </div>
         </div>
 
         <div class="dossier-meta-grid">
-          <div class="dossier-box"><h4>Problema</h4><p class="clamp-3">${esc(g.problemStatement)}</p></div>
-          <div class="dossier-box"><h4>Acción Clave</h4><p class="clamp-3">${esc(g.recommendedAction)}</p></div>
-          <div class="dossier-box"><h4>Sustento Técnico</h4><p class="clamp-3">${esc(g.technicalJustification)}</p></div>
-        </div>
-
-        <div class="impact-strip">
-          <div class="sim-kpi"><span class="sim-kpi-label">Ahorro Mensual</span><span class="sim-kpi-val text-emerald">${fmtNum(imp.energySavingsPerMonth, 0)} MJ/mes</span></div>
-          <div class="sim-kpi"><span class="sim-kpi-label">Impacto OPEX</span><span class="sim-kpi-val text-cobalt">${esc(imp.costSavingsPctOfOpex)}% OPEX</span></div>
-          <div class="sim-kpi"><span class="sim-kpi-label">Payback</span><span class="sim-kpi-val text-amber">${fmtNum(imp.paybackMonths, 0)} meses</span></div>
-          <div class="sim-kpi"><span class="sim-kpi-label">VAN (5 años)</span><span class="sim-kpi-val text-emerald">${fmtCOP(imp.vanCOP, true)}</span></div>
-          <div class="sim-kpi"><span class="sim-kpi-label">TIR · CAPEX Plan</span><span class="sim-kpi-val">${fmtNum(imp.tirPct, 1)}%</span><span class="sim-kpi-sub">Total: ${fmtCOP(totalBudget, true)}</span></div>
+          <div class="dossier-box"><h4>Hallazgo y problema en la planta</h4><p>${esc(g.problemStatement)}</p></div>
+          <div class="dossier-box"><h4>Acción recomendada</h4><p>${esc(g.recommendedAction)}</p></div>
+          <div class="dossier-box"><h4>Por qué es prioritaria</h4><p>${esc(g.technicalJustification)}</p></div>
         </div>
 
         <div style="margin-bottom:0.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
-          <h4 class="section-title" style="font-size:0.98rem">Hoja de Ruta en 5 Pasos (Tabla 12 RECIEE)</h4>
-          <span class="pill pill-emerald mono">Inversión total: ${fmtCOP(totalBudget)}</span>
+          <h4 class="section-title" style="font-size:0.98rem">Actividades para llevar a cabo la acción</h4>
+          <span class="pill pill-emerald mono">${acts.length} actividades secuenciales</span>
         </div>
 
         <div class="action-stepper">
@@ -4883,23 +3093,23 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
             return `
               <div class="step-card">
                 <div class="step-card-head">
-                  <span class="step-badge-num">${stepIcons[idx % stepIcons.length]} 0${esc(a.step || idx + 1)}</span>
-                  <span class="step-budget-chip">${fmtCOP(a.budgetCOP, true)}</span>
+                  <span class="step-badge-num">${stepIcons[idx % stepIcons.length]} Paso 0${esc(a.step || idx + 1)}</span>
+                  <span class="step-budget-chip">${esc(a.timeline)}</span>
                 </div>
                 <h5 class="step-title">${esc(a.activity)}</h5>
-                <p class="step-desc clamp-3">${esc(a.description)}</p>
+                <p class="step-desc">${esc(a.description)}</p>
                 <div class="step-timeline-wrap">
                   <div class="step-timeline-meta">
-                    <span>Cronograma</span>
-                    <strong>${esc(a.timeline)}</strong>
+                    <span>Verificación</span>
+                    <strong>${esc(a.verificationMethod || 'Registro de cumplimiento')}</strong>
                   </div>
-                  <div class="step-timeline-track" title="Horizonte Mes 1–6">
+                  <div class="step-timeline-track" title="Avance en el plan">
                     <div class="step-timeline-bar" style="left:${span.leftPct.toFixed(1)}%;width:${span.widthPct.toFixed(1)}%"></div>
                   </div>
                 </div>
                 <div class="step-meta-footer">
                   <div class="step-role-badge"><span>👤</span><span>${esc(a.responsible)}</span></div>
-                  ${a.evaluationEnPI ? `<div class="step-enpi-chip">IDEn: ${esc(a.evaluationEnPI)}</div>` : ''}
+                  ${a.evaluationEnPI ? `<div class="step-enpi-chip">Resultado esperado: ${esc(a.evaluationEnPI)}</div>` : ''}
                 </div>
               </div>
             `;
@@ -4919,7 +3129,7 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     tabsEl.classList.toggle('is-hidden', STATE.showAllTopGaps);
     tabsEl.innerHTML = gaps.map((g, idx) => `
       <button type="button" class="top3-tab ${idx === STATE.activeTopGapIndex ? 'is-active' : ''}" role="tab" aria-selected="${idx === STATE.activeTopGapIndex}" data-top3-idx="${idx}">
-        <span class="top3-rank">PRIORIDAD #${esc(g.rank || idx + 1)} · ISO ${esc((g.iso50001Clauses || []).join(', '))}</span>
+        <span class="top3-rank">BRECHA PRINCIPAL #${esc(g.rank || idx + 1)} · ISO 50001 (${esc((g.iso50001Clauses || []).join(', '))})</span>
         <span class="top3-tab-title">${esc(g.title)}</span>
       </button>
     `).join('');
@@ -4945,184 +3155,812 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     });
   };
 
-  /* Compressed Air Leak Calculator (Synced with Vista 1 Tariff & Shifts) */
-  const computeLeakMetrics = (diameterMm, pressurePsi, count, hoursMonth, tariffCOP) => {
-    const dIn = diameterMm / 25.4;
-    const pAbs = pressurePsi + 14.7;
-    const cfmOne = 13.7 * dIn * dIn * pAbs;
-    const cfmTotal = cfmOne * count;
-    const m3MinTotal = cfmTotal * 0.0283168;
-    const kwWasted = cfmTotal * 0.20;
-    const kwhMonth = kwWasted * hoursMonth;
-    const mjMonth = kwhMonth * 3.6;
-    const copMonth = kwhMonth * tariffCOP;
-    const copYear = copMonth * 12;
-    const co2TonsYear = (kwhMonth * 12 * 0.164) / 1000;
-    return { cfmOne, cfmTotal, m3MinTotal, kwWasted, kwhMonth, mjMonth, copMonth, copYear, co2TonsYear };
+  /* ------------------------------------------------------------------------
+     9.5 SECCIÓN 5: GENERADOR DE CASOS DE PRÁCTICA ALEATORIOS
+  ------------------------------------------------------------------------ */
+  const PRACTICE_CONFIG = {
+    kwhMonth: { label: 'Consumo de Electricidad', unit: 'kWh/mes', icon: '⚡', min: 15000, max: 60000, step: 500, default: 38000 },
+    gasM3Month: { label: 'Consumo de Gas Natural', unit: 'm³/mes', icon: '🔥', min: 800, max: 4500, step: 50, default: 2500 },
+    employees: { label: 'Número de Empleados', unit: 'trabajadores', icon: '👥', min: 20, max: 150, step: 5, default: 60 },
+    areaM2: { label: 'Área Construida', unit: 'm²', icon: '🏭', min: 1500, max: 6000, step: 100, default: 3000 },
+    shifts: { label: 'Régimen de Turnos', type: 'select', options: ['1 turno (8 h)', '2 turnos (16 h)', '3 turnos (24 h)'], default: '2 turnos (16 h)' },
+    energyOpexPct: { label: 'Peso de la Energía en Costos', unit: '%', icon: '📊', min: 5, max: 25, step: 1, default: 15 }
   };
 
-  const updateLeakCalculator = () => {
-    const d = toNum(document.getElementById('leak-orifice')?.value, 3.0);
-    const p = toNum(document.getElementById('leak-pressure')?.value, 100);
-    const c = Math.max(1, toNum(document.getElementById('leak-count')?.value, 5));
-    const h = Math.max(1, toNum(document.getElementById('leak-hours')?.value, 416));
-    const t = Math.max(100, toNum(document.getElementById('leak-tariff')?.value, 680));
-    const res = computeLeakMetrics(d, p, c, h, t);
-    const panel = document.getElementById('leak-results-panel');
-    if (!panel) return;
+  const PRACTICE_PRESETS = [
+    { id: 'original', label: 'Caso Original', icon: '📋', params: { kwhMonth: 38000, gasM3Month: 2500, employees: 60, areaM2: 3000, shifts: '2 turnos (16 h)', energyOpexPct: 15 } },
+    { id: 'planta-pequena', label: 'Planta Pequeña', icon: '🏭', params: { kwhMonth: 22000, gasM3Month: 1500, employees: 30, areaM2: 1800, shifts: '1 turno (8 h)', energyOpexPct: 10 } },
+    { id: 'alta-produccion', label: 'Alta Producción', icon: '🔥', params: { kwhMonth: 52000, gasM3Month: 4200, employees: 120, areaM2: 5500, shifts: '3 turnos (24 h)', energyOpexPct: 20 } },
+    { id: 'operacion-eficiente', label: 'Operación Eficiente', icon: '📉', params: { kwhMonth: 26000, gasM3Month: 1800, employees: 45, areaM2: 2500, shifts: '2 turnos (16 h)', energyOpexPct: 11 } }
+  ];
 
-    const refDiameters = [0.8, 1.5, 3.0, 4.5, 6.0];
-    panel.innerHTML = `
-      <div class="leak-kpis-grid">
-        <div class="leak-kpi"><span class="sim-kpi-label">Caudal Perdido</span><span class="sim-kpi-val">${fmtNum(res.cfmTotal, 1)} CFM</span><span class="sim-kpi-sub">${fmtNum(res.m3MinTotal, 2)} m³/min</span></div>
-        <div class="leak-kpi highlight"><span class="sim-kpi-label">Desperdicio</span><span class="sim-kpi-val text-crimson">${fmtNum(res.kwhMonth, 0)} kWh/mes</span><span class="sim-kpi-sub">${fmtNum(res.kwWasted, 1)} kW · ${fmtNum(res.mjMonth, 0)} MJ</span></div>
-        <div class="leak-kpi savings"><span class="sim-kpi-label">Ahorro Evitable</span><span class="sim-kpi-val text-emerald">${fmtCOP(res.copMonth, true)}/mes</span><span class="sim-kpi-sub">${fmtCOP(res.copYear, true)}/año · ${fmtNum(res.co2TonsYear, 1)} tCO₂</span></div>
+  const PRACTICE_PROCESSES = [
+    { id: 'hornos', icon: '🔥', name: 'Tratamiento térmico (hornos)', carrier: 'Gas natural', indicator: 'm³ de gas por tonelada tratada', action: 'Ajustar la combustión y recuperar calor de los gases de salida', issue: 'Pérdidas de calor por la chimenea y las paredes del horno' },
+    { id: 'soldadura', icon: '🤖', name: 'Soldadura automatizada', carrier: 'Electricidad', indicator: 'kWh por pieza soldada', action: 'Corregir el factor de potencia y controlar la demanda eléctrica', issue: 'Bajo factor de potencia y picos de demanda' },
+    { id: 'aire', icon: '💨', name: 'Aire comprimido', carrier: 'Electricidad', indicator: 'kWh por m³ de aire comprimido útil', action: 'Detectar y reparar fugas y ajustar la presión de descarga', issue: 'Fugas en la red y operación a sobrepresión' },
+    { id: 'prensas', icon: '🔧', name: 'Corte y prensado', carrier: 'Electricidad', indicator: 'kWh por pieza procesada', action: 'Apagar en vacío y adecuar motores sobredimensionados', issue: 'Tiempos de marcha en vacío entre lotes' },
+    { id: 'iluminacion', icon: '💡', name: 'Iluminación y servicios', carrier: 'Electricidad', indicator: 'kWh por m² iluminado', action: 'Sectorizar luminarias y usar iluminación eficiente', issue: 'Iluminación continua de la nave' },
+    { id: 'ensamble', icon: '📦', name: 'Ensamble y embalaje', carrier: 'Electricidad', indicator: 'kWh por unidad ensamblada', action: 'Parar bandas y herramientas durante las pausas', issue: 'Operación continua de bandas y herramientas' }
+  ];
+
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const regeneratePracticeWeights = () => {
+    const baseW = { hornos: 0.05, soldadura: 0.30, aire: 0.27, prensas: 0.24, iluminacion: 0.07, ensamble: 0.07 };
+    let sum = 0;
+    const w = {};
+    for (const [id, bw] of Object.entries(baseW)) {
+      const v = bw * (0.55 + Math.random() * 0.9);
+      w[id] = v;
+      sum += v;
+    }
+    for (const id in w) w[id] = w[id] / sum;
+    STATE.practiceWeights = w;
+  };
+
+  const computePracticeDistribution = () => {
+    if (!STATE.practiceWeights) regeneratePracticeWeights();
+    const params = STATE.practiceParams;
+    const elecMJ = toNum(params.kwhMonth, 38000) * 3.6;
+    const gasMJ = toNum(params.gasM3Month, 2500) * 37.26;
+    const totalMJ = elecMJ + gasMJ;
+
+    const processes = PRACTICE_PROCESSES.map((p) => {
+      const elecShare = STATE.practiceWeights[p.id] || 0;
+      const elecProcMJ = elecMJ * elecShare;
+      const gasProcMJ = p.id === 'hornos' ? gasMJ : 0;
+      const mj = Math.round(elecProcMJ + gasProcMJ);
+      return { ...p, mj, elecMJ: Math.round(elecProcMJ), gasMJ: Math.round(gasProcMJ) };
+    });
+
+    const sorted = [...processes].sort((a, b) => b.mj - a.mj);
+    let cum = 0;
+    sorted.forEach((p) => {
+      p.pct = (p.mj / totalMJ) * 100;
+      const prev = cum;
+      cum += p.pct;
+      p.cumulativePct = Math.min(100, cum);
+      p.isUSE = prev < 80;
+    });
+
+    return {
+      processes: sorted,
+      totalMJ,
+      elecMJ: Math.round(elecMJ),
+      gasMJ: Math.round(gasMJ),
+      elecPct: (elecMJ / totalMJ) * 100,
+      gasPct: (gasMJ / totalMJ) * 100,
+      dominant: sorted[0]
+    };
+  };
+
+  const renderPracticePresets = () => {
+    const bar = document.getElementById('practice-presets-bar');
+    if (!bar) return;
+    const params = STATE.practiceParams;
+    const activeId = PRACTICE_PRESETS.find((pr) => Object.entries(pr.params).every(([k, v]) => String(params[k]) === String(v)))?.id || null;
+
+    bar.innerHTML = `
+      <span class="presets-label">Escenarios:</span>
+      ${PRACTICE_PRESETS.map((pr) => `
+        <button type="button" class="preset-chip ${activeId === pr.id ? 'is-active' : ''}" data-practice-preset="${esc(pr.id)}">
+          <span>${esc(pr.icon)}</span>
+          <span>${esc(pr.label)}</span>
+        </button>
+      `).join('')}
+    `;
+
+    bar.querySelectorAll('[data-practice-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = PRACTICE_PRESETS.find((x) => x.id === btn.dataset.practicePreset);
+        if (!pr) return;
+        applyPracticeParams({ ...pr.params });
+        showToast(`Escenario cargado: ${pr.label}`);
+      });
+    });
+  };
+
+  const renderPracticeSliders = () => {
+    const grid = document.getElementById('practice-sliders-grid');
+    if (!grid) return;
+
+    grid.innerHTML = Object.entries(PRACTICE_CONFIG).map(([key, cfg]) => {
+      const val = STATE.practiceParams[key];
+      const isSelect = cfg.type === 'select';
+      return `
+        <div class="param-card">
+          <div class="param-card-top">
+            <div class="param-title-wrap">
+              <span class="param-icon">${esc(cfg.icon || '⚙️')}</span>
+              <label class="param-label" for="practice-${esc(key)}">${esc(cfg.label)}</label>
+            </div>
+          </div>
+          ${isSelect ? `
+            <select id="practice-${esc(key)}" class="select-input mono" data-practice-key="${esc(key)}">
+              ${(cfg.options || []).map((opt) => `<option value="${esc(opt)}" ${String(val) === String(opt) ? 'selected' : ''}>${esc(opt)}</option>`).join('')}
+            </select>
+          ` : `
+            <div class="param-value-row">
+              <span class="param-value" id="practice-val-${esc(key)}">${esc(fmtNum(val, 0))}</span>
+              <span class="param-unit">${esc(cfg.unit || '')}</span>
+            </div>
+            <input
+              type="range"
+              id="practice-${esc(key)}"
+              class="range-slider"
+              data-practice-key="${esc(key)}"
+              min="${cfg.min}"
+              max="${cfg.max}"
+              step="${cfg.step || 1}"
+              value="${val}"
+            />
+            <div class="param-bounds">
+              <span>${fmtNum(cfg.min)}</span>
+              <span>${fmtNum(cfg.max)}</span>
+            </div>
+          `}
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-practice-key]').forEach((input) => {
+      const key = input.dataset.practiceKey;
+      const cfg = PRACTICE_CONFIG[key];
+      const onChange = () => {
+        STATE.practiceParams[key] = cfg.type === 'select' ? input.value : toNum(input.value, cfg.default);
+        const readout = document.getElementById(`practice-val-${key}`);
+        if (readout) readout.textContent = fmtNum(STATE.practiceParams[key], 0);
+        renderPracticePresets();
+        renderPracticeComparison();
+        renderPracticeAnalysis();
+      };
+      input.addEventListener('input', onChange);
+      input.addEventListener('change', onChange);
+    });
+  };
+
+  const renderPracticeComparison = () => {
+    const el = document.getElementById('practice-comparison-container');
+    if (!el) return;
+    const params = STATE.practiceParams;
+    const dist = computePracticeDistribution();
+    const base = { kwhMonth: 38000, gasM3Month: 2500, employees: 60, areaM2: 3000 };
+    const delta = (key) => {
+      const d = ((toNum(params[key]) - base[key]) / base[key]) * 100;
+      return `${d >= 0 ? '+' : ''}${fmtNum(d, 0)}%`;
+    };
+    const elecCost = Math.round(toNum(params.kwhMonth, 38000) * 680);
+    const gasCost = Math.round(toNum(params.gasM3Month, 2500) * 2160);
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="ficha-header">
+          <div>
+            <span class="eyebrow mono">FICHA DEL CASO GENERADO</span>
+            <h3 class="ficha-title">Escenario de Práctica</h3>
+          </div>
+          <span class="pill mono" style="background:var(--violet-soft);color:var(--violet)">Variación frente al caso original</span>
+        </div>
+        <p class="ficha-narrative">Planta con <strong>${fmtNum(params.employees)} empleados</strong> y <strong>${fmtNum(params.areaM2)} m²</strong> operando en <strong>${esc(params.shifts)}</strong>. Consumo mensual de <strong>${fmtNum(params.kwhMonth)} kWh</strong> de electricidad y <strong>${fmtNum(params.gasM3Month)} m³</strong> de gas natural (${fmtNum(dist.totalMJ)} MJ/mes), con la energía representando el <strong>${fmtNum(params.energyOpexPct)}%</strong> de los costos de operación.</p>
+        <div class="ficha-meta-grid">
+          <div class="ficha-kv"><span class="ficha-k">⚡ Electricidad</span><span class="ficha-v mono">${fmtNum(params.kwhMonth)} kWh/mes <span class="text-cobalt">(${delta('kwhMonth')})</span></span></div>
+          <div class="ficha-kv"><span class="ficha-k">🔥 Gas Natural</span><span class="ficha-v mono">${fmtNum(params.gasM3Month)} m³/mes <span class="text-amber">(${delta('gasM3Month')})</span></span></div>
+          <div class="ficha-kv"><span class="ficha-k">👥 Empleados</span><span class="ficha-v mono">${fmtNum(params.employees)} <span class="text-cobalt">(${delta('employees')})</span></span></div>
+          <div class="ficha-kv"><span class="ficha-k">🏭 Área</span><span class="ficha-v mono">${fmtNum(params.areaM2)} m² <span class="text-cobalt">(${delta('areaM2')})</span></span></div>
+          <div class="ficha-kv"><span class="ficha-k">🕒 Turnos</span><span class="ficha-v">${esc(params.shifts)}</span></div>
+          <div class="ficha-kv"><span class="ficha-k">💰 Costo estimado</span><span class="ficha-v mono">${fmtCOP(elecCost + gasCost, true)}/mes</span></div>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Orificio (1 fuga · ${fmtNum(p)} PSI)</th><th class="num-col">CFM</th><th class="num-col">kW</th><th class="num-col">kWh/mes</th><th class="num-col">COP/mes</th></tr></thead>
+
+      <div class="card">
+        <div class="ficha-header">
+          <div>
+            <span class="eyebrow mono">DISTRIBUCIÓN POR PROCESOS · REGLA 80/20</span>
+            <h3 class="ficha-title">Consumo y Usos Significativos (USE)</h3>
+          </div>
+          <span class="pill pill-crimson mono">USE = hasta el 80% acumulado</span>
+        </div>
+        <div class="practice-pareto-list">
+          ${dist.processes.map((p) => `
+            <div class="practice-pareto-row ${p.isUSE ? 'is-use' : ''}">
+              <div class="practice-pareto-label">
+                <span><strong>${esc(p.icon)} ${esc(p.name)}</strong></span>
+                <span class="mono">${fmtNum(p.mj)} MJ/mes · ${fmtPct(p.pct, 1)}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${Math.max(2, p.pct)}%;background:${p.isUSE ? 'var(--crimson)' : '#64748b'}"></div></div>
+              <span class="pill ${p.isUSE ? 'pill-crimson' : 'pill-neutral'} mono">${p.isUSE ? 'USE' : 'No USE'}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mono" style="font-size:0.72rem;color:var(--text-muted)">Los procesos marcados como <strong class="text-crimson">USE</strong> acumulan el 80% del consumo y son el foco del diagnóstico y las acciones de mejora.</div>
+      </div>
+    `;
+  };
+
+  const renderPracticeAnalysis = () => {
+    const el = document.getElementById('practice-analysis-container');
+    if (!el) return;
+    const dist = computePracticeDistribution();
+    const processes = dist.processes;
+    const dominant = dist.dominant;
+    const useIds = processes.filter((p) => p.isUSE).map((p) => p.id);
+
+    // Opciones para reto 2 (indicador) y reto 3 (acción)
+    const indicatorOptions = shuffle(PRACTICE_PROCESSES.map((p) => p.indicator)).slice(0, 4);
+    if (!indicatorOptions.includes(dominant.indicator)) indicatorOptions[0] = dominant.indicator;
+    const actionOptions = shuffle(PRACTICE_PROCESSES.map((p) => p.action)).slice(0, 4);
+    if (!actionOptions.includes(dominant.action)) actionOptions[0] = dominant.action;
+
+    el.innerHTML = `
+      <div class="section-head">
+        <div>
+          <span class="eyebrow mono">TALLER DE ANÁLISIS PARA EL ESTUDIANTE</span>
+          <h3 class="section-title">Retos de Diagnóstico del Escenario Generado</h3>
+        </div>
+        <span class="section-hint">Resuelve cada reto y comprueba tus respuestas</span>
+      </div>
+
+      <div class="practice-challenge-grid">
+        <article class="card practice-challenge-card">
+          <span class="pill pill-crimson mono">RETO 1 · Identificar los USE</span>
+          <h4 class="practice-challenge-title">¿Cuáles son los usos significativos de energía (USE) de este escenario?</h4>
+          <p class="practice-challenge-hint">Marca los procesos que consideres USE. Recuerda la regla del 80% acumulado.</p>
+          <div class="practice-check-list">
+            ${processes.map((p) => `
+              <label class="practice-check-item">
+                <input type="checkbox" class="practice-use-check" data-proc-id="${esc(p.id)}" />
+                <span>${esc(p.icon)} ${esc(p.name)} <span class="mono">(${fmtPct(p.pct, 1)})</span></span>
+              </label>
+            `).join('')}
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-check-use">Comprobar mis USE</button>
+          <div class="practice-feedback is-hidden" id="use-feedback"></div>
+        </article>
+
+        <article class="card practice-challenge-card">
+          <span class="pill pill-cobalt mono">RETO 2 · Elegir el indicador</span>
+          <h4 class="practice-challenge-title">¿Qué indicador conviene vigilar para el proceso dominante (${esc(dominant.icon)} ${esc(dominant.name)})?</h4>
+          <p class="practice-challenge-hint">Un buen indicador relaciona la energía con una unidad útil de producción.</p>
+          <select id="practice-indicator-select" class="select-input">
+            <option value="">Selecciona una opción...</option>
+            ${shuffle(indicatorOptions).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-check-indicator">Comprobar indicador</button>
+          <div class="practice-feedback is-hidden" id="indicator-feedback"></div>
+        </article>
+
+        <article class="card practice-challenge-card">
+          <span class="pill pill-emerald mono">RETO 3 · Proponer la primera acción</span>
+          <h4 class="practice-challenge-title">¿Cuál sería una primera acción de mejora para reducir el consumo del proceso dominante?</h4>
+          <p class="practice-challenge-hint">Piensa en la causa principal de pérdida de ese proceso.</p>
+          <select id="practice-action-select" class="select-input">
+            <option value="">Selecciona una opción...</option>
+            ${shuffle(actionOptions).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-check-action">Comprobar acción</button>
+          <div class="practice-feedback is-hidden" id="action-feedback"></div>
+        </article>
+      </div>
+    `;
+
+    document.getElementById('btn-check-use')?.addEventListener('click', () => {
+      const checked = [...el.querySelectorAll('.practice-use-check')].filter((c) => c.checked).map((c) => c.dataset.procId);
+      const correct = useIds;
+      const hits = checked.filter((id) => correct.includes(id)).length;
+      const allCorrect = checked.length === correct.length && hits === correct.length;
+      const fb = document.getElementById('use-feedback');
+      fb.classList.remove('is-hidden');
+      const names = correct.map((id) => PROCESS_META[id]?.shortTitle || PRACTICE_PROCESSES.find((p) => p.id === id)?.name || id);
+      fb.innerHTML = allCorrect
+        ? `<div class="practice-feedback-ok">✓ ¡Correcto! Identificaste los ${correct.length} usos significativos.</div>`
+        : `<div class="practice-feedback-miss">Marcaste ${checked.length} proceso(s); acertaste ${hits} de ${correct.length}.</div>
+           <p>Los USE de este escenario son: <strong>${correct.map((id) => PRACTICE_PROCESSES.find((p) => p.id === id)?.name).join('; ')}</strong>.</p>`;
+    });
+
+    document.getElementById('btn-check-indicator')?.addEventListener('click', () => {
+      const sel = document.getElementById('practice-indicator-select');
+      const fb = document.getElementById('indicator-feedback');
+      fb.classList.remove('is-hidden');
+      if (!sel.value) {
+        fb.innerHTML = `<div class="practice-feedback-miss">Selecciona una opción antes de comprobar.</div>`;
+      } else if (sel.value === dominant.indicator) {
+        fb.innerHTML = `<div class="practice-feedback-ok">✓ ¡Correcto! El indicador más apropiado para ${esc(dominant.name.toLowerCase())} es "${esc(dominant.indicator)}".</div>`;
+      } else {
+        fb.innerHTML = `<div class="practice-feedback-miss">Casi. El indicador recomendado es "<strong>${esc(dominant.indicator)}</strong>", porque relaciona la energía con la producción útil de este proceso.</div>`;
+      }
+    });
+
+    document.getElementById('btn-check-action')?.addEventListener('click', () => {
+      const sel = document.getElementById('practice-action-select');
+      const fb = document.getElementById('action-feedback');
+      fb.classList.remove('is-hidden');
+      if (!sel.value) {
+        fb.innerHTML = `<div class="practice-feedback-miss">Selecciona una opción antes de comprobar.</div>`;
+      } else if (sel.value === dominant.action) {
+        fb.innerHTML = `<div class="practice-feedback-ok">✓ ¡Correcto! La primera acción recomendada es "${esc(dominant.action)}".</div>`;
+      } else {
+        fb.innerHTML = `<div class="practice-feedback-miss">Revisa la causa de pérdida del proceso. La acción recomendada es "<strong>${esc(dominant.action)}</strong>" (el problema típico es: ${esc(dominant.issue.toLowerCase())}).</div>`;
+      }
+    });
+  };
+
+  const renderVista5 = () => {
+    renderPracticePresets();
+    renderPracticeSliders();
+    renderPracticeComparison();
+    renderPracticeAnalysis();
+  };
+
+  const applyPracticeParams = (next) => {
+    STATE.practiceParams = { ...STATE.practiceParams, ...next };
+    renderPracticePresets();
+    renderPracticeSliders();
+    renderPracticeComparison();
+    renderPracticeAnalysis();
+  };
+
+  const generateRandomPractice = () => {
+    regeneratePracticeWeights();
+    const next = {};
+    Object.entries(PRACTICE_CONFIG).forEach(([key, cfg]) => {
+      if (cfg.type === 'select' && Array.isArray(cfg.options)) {
+        next[key] = cfg.options[Math.floor(Math.random() * cfg.options.length)];
+      } else {
+        const steps = Math.max(1, Math.floor((cfg.max - cfg.min) / (cfg.step || 1)));
+        next[key] = cfg.min + Math.floor(Math.random() * (steps + 1)) * (cfg.step || 1);
+      }
+    });
+    applyPracticeParams(next);
+    showToast('🎲 Nuevo caso de práctica generado');
+  };
+
+  const resetPracticeOriginal = () => {
+    regeneratePracticeWeights();
+    applyPracticeParams({ kwhMonth: 38000, gasM3Month: 2500, employees: 60, areaM2: 3000, shifts: '2 turnos (16 h)', energyOpexPct: 15 });
+    showToast('↺ Valores originales del caso cargados');
+  };
+
+  const bindPracticeControls = () => {
+    document.getElementById('btn-generate-random-practice')?.addEventListener('click', generateRandomPractice);
+    document.getElementById('btn-reset-practice-original')?.addEventListener('click', resetPracticeOriginal);
+    document.getElementById('btn-hero-go-practice')?.addEventListener('click', () => {
+      switchView('vista-5', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  };
+
+  /* ------------------------------------------------------------------------
+     9.6 TOUR INTERACTIVO GUIADO (CONTEXTO POR PESTAÑA Y TOUR GLOBAL)
+  ------------------------------------------------------------------------ */
+  const TOUR_STEPS = [
+    {
+      view: 'vista-1', tabLabel: 'Pestaña 01 · Caso Original',
+      title: 'El contexto de la organización',
+      context: 'Esta es una planta que fabrica componentes metálicos para la industria automotriz, ubicada en una zona industrial urbana de Colombia. Trabajan 60 personas en 3.000 m², en dos turnos (día y noche), seis días a la semana. Cada mes consume unos 38.000 kWh de electricidad y 2.500 m³ de gas natural para sus hornos, además de aire comprimido que genera internamente. El punto de partida del ejercicio es que la energía representa el 15% de sus costos de operación y se busca reducirlos.',
+      desc: 'Aquí verás la ficha técnica completa de la organización y las 7 condiciones iniciales: no hay política energética, no se han identificado los usos significativos, los registros son solo mensuales y generales, y no hay indicadores, metas, capacitación ni monitoreo.',
+      selector: '#case-profile-container'
+    },
+    {
+      view: 'vista-1', tabLabel: 'Pestaña 01 · Caso Original',
+      title: 'El esquema de procesos de la planta',
+      context: 'La planta transforma lámina metálica en componentes automotrices a través de cuatro procesos encadenados: corte y prensado de láminas, soldadura automatizada, tratamiento térmico de piezas y ensamble y embalaje. A ellos se suma la generación interna de aire comprimido, que alimenta herramientas, mordazas y actuadores neumáticos. Cada proceso consume electricidad y, en el caso de los hornos, gas natural.',
+      desc: 'Recorre el esquema y las tarjetas de procesos: haz clic en cualquier proceso para abrir su ficha energética y ver su participación, su energía aprovechada y sus pérdidas.',
+      selector: '#section-plant-schematics'
+    },
+    {
+      view: 'vista-1', tabLabel: 'Pestaña 01 · Caso Original',
+      title: 'Por qué la energía pesa tanto en los costos',
+      context: 'Un dato clave para entender el caso: el gas natural aporta cerca del 40% de la energía física, concentrado en los hornos de tratamiento térmico, pero la electricidad representa alrededor del 83% de la factura mensual, repartida entre soldadura, aire comprimido, prensado y ensamble. Por eso, reducir costos exige actuar al mismo tiempo sobre el sistema eléctrico y sobre los hornos de gas.',
+      desc: 'Observa la comparación entre energía física y costo operativo: fíjate en que el porcentaje en energía no coincide con el porcentaje en dinero.',
+      selector: '#section-energy-matrix'
+    },
+    {
+      view: 'vista-1', tabLabel: 'Pestaña 01 · Caso Original',
+      title: 'El diagrama Sankey: entradas, procesos y pérdidas',
+      context: 'El diagrama Sankey muestra el recorrido de la energía desde las fuentes (electricidad y gas natural) hasta la energía aprovechada y las pérdidas. Permite ver de forma visual cómo se transforma la energía dentro de la planta y dónde se concentran las pérdidas: calor por la chimenea y las paredes de los hornos, fugas de aire comprimido y tiempos en vacío de las prensas entre un lote y otro.',
+      desc: 'Haz clic sobre cualquier banda del diagrama para ver cuánta energía transporta, cuánta se aprovecha y cuánta se pierde. Usa los filtros para aislar electricidad, gas o pérdidas.',
+      selector: '#section-sankey-block'
+    },
+    {
+      view: 'vista-2', tabLabel: 'Pestaña 02 · Definiciones Clave',
+      title: 'Qué pide la Actividad 1',
+      context: 'La primera actividad consiste en interpretar las definiciones clave de las dos normas. Los términos se agrupan en cinco conjuntos: organización, sistema de gestión, requisitos, desempeño y energía. Para cada término debes: reescribirlo con tus propias palabras, aplicarlo al caso de la planta, compararlo entre ISO 50001 e ISO 50002 y formular una pregunta de discusión.',
+      desc: 'Explora los cinco conjuntos de términos. Usa la búsqueda y los filtros para acotar el listado.',
+      selector: '#category-cards-grid'
+    },
+    {
+      view: 'vista-2', tabLabel: 'Pestaña 02 · Definiciones Clave',
+      title: 'Cómo leer una ficha de término',
+      context: 'Cada tarjeta muestra la idea rápida de un término. Al abrirla, encontrarás cuatro apartados: (1) la definición con nuestras propias palabras, (2) su aplicación al caso de la planta, (3) la relación o comparación entre ISO 50001 e ISO 50002, y (4) una pregunta de análisis para discutir, con ideas clave de apoyo.',
+      desc: 'Abre cualquier tarjeta para ver el análisis completo de ese término y navegar entre el anterior y el siguiente.',
+      selector: '#terms-explorer-container'
+    },
+    {
+      view: 'vista-2', tabLabel: 'Pestaña 02 · Definiciones Clave',
+      title: 'El mapa conceptual: dos normas que se complementan',
+      context: 'ISO 50001 es una norma de gestión continua: la planta debe planificar, hacer, verificar y actuar para mejorar su energía en el tiempo (ciclo PHVA). ISO 50002 es una auditoría energética puntual: un diagnóstico técnico que identifica y cuantifica las oportunidades de ahorro. La clave es que el diagnóstico de ISO 50002 alimenta la planificación de ISO 50001.',
+      desc: 'Haz clic sobre los nodos del mapa para ver cómo se conectan la gestión (ISO 50001), el ciclo PHVA y la auditoría energética (ISO 50002).',
+      selector: '#concept-map-section'
+    },
+    {
+      view: 'vista-3', tabLabel: 'Pestaña 03 · Checklist de Brechas',
+      title: 'Qué es una brecha y qué evalúa la Actividad 2',
+      context: 'Una brecha es la distancia entre lo que exige la norma y lo que la planta hace hoy. Aquí se evalúan 27 requisitos de ISO 50001, de la cláusula 4.1 a la 10.2, contrastándolos con la ficha técnica y relacionándolos con ISO 50002. El punto de partida es claro: de 27 requisitos, ninguno se cumple del todo, 3 se cumplen parcialmente y 24 no se cumplen, con un nivel global del 5,6%.',
+      desc: 'Observa el resumen del diagnóstico: cuántos requisitos se evalúan y su estado de cumplimiento.',
+      selector: '#gaps-kpi-row'
+    },
+    {
+      view: 'vista-3', tabLabel: 'Pestaña 03 · Checklist de Brechas',
+      title: 'Leer el radar y las barras por capítulo',
+      context: 'Los capítulos 4 al 10 de ISO 50001 siguen el ciclo PHVA: planear (contexto, liderazgo y planificación), hacer (apoyo y operación), verificar (evaluación del desempeño) y actuar (mejora). El gráfico de radar y las barras muestran qué tan lejos está cada capítulo de la meta del 100%.',
+      desc: 'Haz clic sobre un capítulo en las barras para filtrar la tabla y centrarte en sus requisitos.',
+      selector: '#maturity-dashboard-section'
+    },
+    {
+      view: 'vista-3', tabLabel: 'Pestaña 03 · Checklist de Brechas',
+      title: 'Cómo se lee y se completa la tabla',
+      context: 'Cada fila de la tabla contiene el requisito redactado por el grupo, el nivel de aplicación (Sí, Parcial o No), el nivel de cumplimiento (Cumple totalmente, parcialmente o No cumple), la justificación o hallazgo respaldado en la ficha técnica, la propuesta de acción y su relación con ISO 50002. Puedes hacer clic en el estado de un requisito para simular avances y ver cómo cambia el diagnóstico.',
+      desc: 'Abre el detalle de algunas filas, sobre todo las de los capítulos 5, 6 y 7, que concentran la mayoría de brechas.',
+      selector: '#gaps-checklist-container'
+    },
+    {
+      view: 'vista-4', tabLabel: 'Pestaña 04 · Plan de Mejora',
+      title: 'El informe breve y las 3 brechas principales',
+      context: 'Al priorizar el diagnóstico, se identifican tres brechas fundamentales: (1) falta una revisión energética y no se conocen los usos significativos de energía; (2) los registros de consumo son mensuales y generales, sin medición por proceso, línea base ni indicadores; y (3) no hay política energética, capacitación del personal en los dos turnos ni control operativo. Cada una se presenta con su hallazgo, la acción recomendada y el porqué de su prioridad.',
+      desc: 'Lee el resumen ejecutivo y luego explora cada una de las tres brechas.',
+      selector: '#top3-executive-banner'
+    },
+    {
+      view: 'vista-4', tabLabel: 'Pestaña 04 · Plan de Mejora',
+      title: 'De la brecha a la acción',
+      context: 'Para cada brecha se responde a tres preguntas: ¿cuál es el problema en la planta?, ¿qué acción concreta se recomienda? y ¿por qué es prioritaria? Las respuestas se apoyan siempre en los datos del caso: los 38.000 kWh de electricidad, los 2.500 m³ de gas, los dos turnos y la meta de reducir el 15% de los costos.',
+      desc: 'Cambia entre las tres brechas con el selector y lee sus tres apartados (hallazgo, acción recomendada y justificación).',
+      selector: '#top3-dossier-container'
+    },
+    {
+      view: 'vista-4', tabLabel: 'Pestaña 04 · Plan de Mejora',
+      title: 'Las actividades paso a paso',
+      context: 'La acción recomendada se despliega en un plan de cinco actividades secuenciales. Cada una indica su descripción, el responsable, el plazo, la forma de verificar que se cumplió y el resultado esperado. Es la manera de pasar de «qué hay que hacer» a «cómo y cuándo hacerlo».',
+      desc: 'Recorre la línea de tiempo de actividades de cada brecha y fíjate en el orden lógico de los pasos.',
+      selector: '#top3-dossier-container'
+    },
+    {
+      view: 'vista-5', tabLabel: 'Pestaña 05 · Casos de Práctica',
+      title: 'Para qué sirve esta pestaña',
+      context: 'Esta pestaña está pensada para practicar. Después de revisar el caso original en las pestañas 01 a 04, aquí puedes generar escenarios aleatorios basados en la misma planta manufacturera. Cada escenario nuevo cambia el tamaño, los turnos y el reparto del consumo, de modo que puedas hacer tu propio diagnóstico: identificar usos significativos, detectar brechas y proponer acciones. El caso original de la guía nunca se modifica.',
+      desc: 'Antes de generar, asegúrate de haber revisado el caso original en las pestañas 01 a 04.',
+      selector: '#practice-generator-card'
+    },
+    {
+      view: 'vista-5', tabLabel: 'Pestaña 05 · Casos de Práctica',
+      title: 'Cómo se genera un caso',
+      context: 'Puedes ajustar cada parámetro con los controles —electricidad, gas natural, empleados, área, turnos y peso de la energía en los costos—, elegir un escenario predefinido, pulsar «Generar Nuevo Caso Aleatorio» para crear uno al azar dentro de rangos realistas, o volver a los valores originales. El reparto del consumo entre procesos también se sortea para que cambien las prioridades.',
+      desc: 'Pulsa «Generar Nuevo Caso Aleatorio» o elige un preajuste para crear tu primer escenario de práctica.',
+      selector: '#practice-generator-card'
+    },
+    {
+      view: 'vista-5', tabLabel: 'Pestaña 05 · Casos de Práctica',
+      title: 'Leer el caso generado',
+      context: 'Una vez generado, verás dos paneles: la ficha con los datos del nuevo caso y la distribución del consumo entre los seis sistemas (hornos, soldadura, aire comprimido, prensado, iluminación y ensamble). Los procesos que acumulan el 80% del consumo se marcan como usos significativos de energía (USE).',
+      desc: 'Analiza qué procesos concentran el consumo en tu escenario y compáralos con el caso original.',
+      selector: '#practice-comparison-container'
+    },
+    {
+      view: 'vista-5', tabLabel: 'Pestaña 05 · Casos de Práctica',
+      title: 'Los retos de análisis y la autoevaluación',
+      context: 'Para cerrar el ejercicio, cada escenario plantea tres retos: (1) identificar los usos significativos, (2) elegir el indicador más adecuado para el proceso dominante, y (3) proponer la primera acción de mejora. Puedes comprobar tus respuestas y leer la justificación.',
+      desc: 'Completa los tres retos y comprueba tus respuestas para afianzar el método de análisis.',
+      selector: '#practice-analysis-container'
+    }
+  ];
+
+  const clearTourHighlights = () => {
+    document.querySelectorAll('.tour-highlight-target').forEach((el) => el.classList.remove('tour-highlight-target'));
+  };
+
+  const renderTourStep = () => {
+    const pop = document.getElementById('tour-popover');
+    if (!pop || !STATE.tourActive) return;
+
+    const step = STATE.tourSteps[STATE.tourIndex];
+    if (!step) {
+      stopTour();
+      return;
+    }
+
+    if (STATE.activeView !== step.view) switchView(step.view, true);
+
+    document.getElementById('tour-step-badge').textContent = `PASO ${STATE.tourIndex + 1} / ${STATE.tourSteps.length}`;
+    document.getElementById('tour-tab-badge').textContent = step.tabLabel;
+    document.getElementById('tour-title').textContent = step.title;
+    document.getElementById('tour-context-box').innerHTML = `<span class="tour-context-label">Contexto y trasfondo</span><p>${esc(step.context)}</p>`;
+    document.getElementById('tour-desc').textContent = step.desc;
+    document.getElementById('tour-progress-fill').style.width = `${((STATE.tourIndex + 1) / STATE.tourSteps.length) * 100}%`;
+
+    const prevBtn = document.getElementById('btn-tour-prev');
+    const nextBtn = document.getElementById('btn-tour-next');
+    const switchBtn = document.getElementById('btn-tour-switch-full');
+    if (prevBtn) prevBtn.disabled = STATE.tourIndex === 0;
+    if (nextBtn) nextBtn.textContent = STATE.tourIndex === STATE.tourSteps.length - 1 ? 'Finalizar ✓' : 'Siguiente →';
+    if (switchBtn) switchBtn.classList.toggle('is-hidden', STATE.tourFull);
+
+    pop.classList.remove('is-hidden');
+
+    clearTourHighlights();
+    window.setTimeout(() => {
+      const target = document.querySelector(step.selector);
+      if (target) {
+        target.classList.add('tour-highlight-target');
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 90);
+  };
+
+  const startTour = (steps, index, full) => {
+    STATE.tourSteps = steps;
+    STATE.tourIndex = index;
+    STATE.tourFull = full;
+    STATE.tourActive = true;
+    renderTourStep();
+  };
+
+  const startFullTour = () => startTour(TOUR_STEPS, 0, true);
+
+  const startTabTour = (view) => {
+    const steps = TOUR_STEPS.filter((s) => s.view === view);
+    if (!steps.length) {
+      showToast('No hay guía disponible para esta pestaña.');
+      return;
+    }
+    startTour(steps, 0, false);
+  };
+
+  const stopTour = () => {
+    STATE.tourActive = false;
+    clearTourHighlights();
+    document.getElementById('tour-popover')?.classList.add('is-hidden');
+  };
+
+  const bindTourControls = () => {
+    document.getElementById('btn-tour-close')?.addEventListener('click', stopTour);
+    document.getElementById('btn-tour-prev')?.addEventListener('click', () => {
+      if (STATE.tourIndex > 0) {
+        STATE.tourIndex -= 1;
+        renderTourStep();
+      }
+    });
+    document.getElementById('btn-tour-next')?.addEventListener('click', () => {
+      if (STATE.tourIndex < STATE.tourSteps.length - 1) {
+        STATE.tourIndex += 1;
+        renderTourStep();
+      } else {
+        stopTour();
+        showToast('🎓 Recorrido guiado completado. ¡Explora libremente la aplicación!');
+      }
+    });
+    document.getElementById('btn-tour-switch-full')?.addEventListener('click', () => startFullTour());
+    document.getElementById('btn-start-tour-header')?.addEventListener('click', startFullTour);
+    document.getElementById('btn-tour-current-tab')?.addEventListener('click', () => startTabTour(STATE.activeView));
+    document.querySelectorAll('[data-start-tab-tour]').forEach((btn) => {
+      btn.addEventListener('click', () => startTabTour(btn.dataset.startTabTour));
+    });
+  };
+
+  /* ------------------------------------------------------------------------
+     9.7 REPORTE IMPRIMIBLE (PDF) — CASO ORIGINAL, BRECHAS, MEJORA Y PRÁCTICA
+  ------------------------------------------------------------------------ */
+  const sanitizeSvg = (svg) => String(svg || '')
+    .replace(/\bid="(schA-[^"]*|arr-[^"]*)"/g, 'id="rp-$1"')
+    .replace(/\burl\(#(schA-[^)]*|arr-[^)]*)\)/g, 'url(#rp-$1)');
+
+  const buildPrintReport = () => {
+    const cs = DATA.caseStudy;
+    const ranking = getUseRanking();
+    const sm = DATA.summaryMetrics;
+    const practice = computePracticeDistribution();
+
+    const processRows = (DATA.caseStudy.processes || []).map((proc) => {
+      const m = ranking.metrics[proc.id] || { mj: 0, pct: 0 };
+      const cls = getUseClassification(proc.id, ranking.rankMap);
+      return `<tr>
+        <td><strong>${esc(proc.name)}</strong></td>
+        <td>${esc(proc.mainEnergy)}</td>
+        <td class="num">${fmtNum(m.mj)}</td>
+        <td class="num">${fmtPct(m.pct, 1)}</td>
+        <td class="center">${cls.isUse ? 'Sí (USE)' : 'No'}</td>
+      </tr>`;
+    }).join('');
+
+    const energyRows = DATA.energyMatrix.map((r) => `<tr>
+      <td>${esc(r.icon)} ${esc(r.name)}</td>
+      <td class="num">${fmtNum(r.quantity)} ${esc(r.unit)}</td>
+      <td class="num">${fmtNum(r.energyMJ)} MJ</td>
+      <td class="num">${fmtPct(r.energyPct)}</td>
+      <td class="num">${fmtPct(r.costPct)}</td>
+    </tr>`).join('');
+
+    const chapterRows = DATA.chapterMaturity.map((c) => `<tr>
+      <td class="num"><strong>${esc(c.chapter)}</strong></td>
+      <td>${esc(c.title)}</td>
+      <td>${esc(c.pdca)}</td>
+      <td class="num">${fmtNum(c.currentScore, 0)}%</td>
+    </tr>`).join('');
+
+    const gapBlocks = DATA.gapChecklist.map((g) => `<div class="report-gap">
+      <div class="report-gap-head">
+        <strong>${esc(g.clause)} · ${esc(g.clauseTitle)}</strong>
+        <span class="report-tags">${esc(g.chapter)} · ${esc(g.pdca)}</span>
+      </div>
+      <p class="report-gap-states">
+        <span class="report-badge">Aplicación: ${esc(g.applicationLevel)}</span>
+        <span class="report-badge">${esc(g.complianceLevel)}</span>
+      </p>
+      <p><strong>Requisito redactado por el grupo:</strong> ${esc(g.groupRequirement)}</p>
+      <p><strong>Justificación o hallazgo:</strong> ${esc(g.finding)}</p>
+      <p><strong>Propuesta de acción:</strong> ${esc(g.actionProposal)}</p>
+      <p><strong>Relación con ISO 50002:</strong> ${esc(g.iso50002Relation)}</p>
+    </div>`).join('');
+
+    const breachSections = DATA.topThreeGaps.map((g) => {
+      const actRows = (g.activities || []).map((a, i) => `<tr>
+        <td class="num">${i + 1}</td>
+        <td><strong>${esc(a.activity)}</strong><br><span class="muted">${esc(a.description)}</span></td>
+        <td>${esc(a.responsible)}</td>
+        <td class="num">${esc(a.timeline)}</td>
+        <td>${esc(a.verificationMethod)}</td>
+        <td>${esc(a.evaluationEnPI || '—')}</td>
+      </tr>`).join('');
+      return `<div class="report-breach">
+        <h4>Brecha principal ${esc(g.rank || '')} · ${esc(g.title)}</h4>
+        <p class="report-tags">ISO 50001: ${esc((g.iso50001Clauses || []).join(', '))} · ISO 50002: ${esc((g.iso50002Clauses || []).join(', '))}</p>
+        <p><strong>Hallazgo / problema en la planta:</strong> ${esc(g.problemStatement)}</p>
+        <p><strong>Acción recomendada:</strong> ${esc(g.recommendedAction)}</p>
+        <p><strong>Por qué es prioritaria:</strong> ${esc(g.technicalJustification)}</p>
+        <table class="report-table report-table--sm">
+          <thead><tr><th>#</th><th>Actividad</th><th>Responsable</th><th>Plazo</th><th>Verificación</th><th>Resultado esperado</th></tr></thead>
+          <tbody>${actRows}</tbody>
+        </table>
+      </div>`;
+    }).join('');
+
+    const practiceParams = STATE.practiceParams;
+    const practiceDistRows = practice.processes.map((p) => `<tr>
+      <td>${esc(p.icon)} ${esc(p.name)}</td>
+      <td class="num">${fmtNum(p.mj)}</td>
+      <td class="num">${fmtPct(p.pct, 1)}</td>
+      <td class="center">${p.isUSE ? 'Sí (USE)' : 'No'}</td>
+    </tr>`).join('');
+
+    const useNames = practice.processes.filter((p) => p.isUSE).map((p) => p.name);
+    const dominant = practice.dominant;
+
+    const sankeySvg = sanitizeSvg(document.getElementById('sankey-diagram-stage')?.innerHTML || '');
+    const radarSvg = sanitizeSvg(document.getElementById('maturity-radar-svg')?.innerHTML || '');
+    const schematicSvg = sanitizeSvg(document.getElementById('plant-layout-schematic')?.innerHTML || '');
+
+    const html = `
+      <header class="report-cover">
+        <h1>Informe del Caso de Estudio</h1>
+        <p class="report-subtitle">Implementación del Sistema de Gestión de la Energía (SGEn) · ISO 50001 e ISO 50002</p>
+        <p class="report-meta">${esc(cs.name)} · ${esc(cs.location)}</p>
+      </header>
+
+      <section class="report-section">
+        <h2><span class="report-section-num">1</span> Caso Original</h2>
+
+        <h3>1.1 Ficha Técnica de la Organización</h3>
+        <table class="report-table">
           <tbody>
-            ${refDiameters.map((rd) => {
-              const r = computeLeakMetrics(rd, p, 1, h, t);
-              const active = Math.abs(rd - d) < 0.05;
-              return `<tr class="${active ? 'is-highlighted' : ''}"><td class="mono"><strong>${fmtNum(rd, 1)} mm</strong>${active ? ' ←' : ''}</td><td class="num-col">${fmtNum(r.cfmOne, 1)}</td><td class="num-col">${fmtNum(r.kwWasted, 2)}</td><td class="num-col">${fmtNum(r.kwhMonth, 0)}</td><td class="num-col">${fmtCOP(r.copMonth)}</td></tr>`;
-            }).join('')}
+            <tr><th>Ubicación</th><td>${esc(cs.location)}</td></tr>
+            <tr><th>Sector económico</th><td>${esc(cs.sector)}</td></tr>
+            <tr><th>Número de empleados</th><td>${fmtNum(cs.employees)} trabajadores</td></tr>
+            <tr><th>Área construida</th><td>${fmtNum(cs.areaM2)} m²</td></tr>
+            <tr><th>Turnos de operación</th><td>${esc(cs.shifts)}</td></tr>
+            <tr><th>Energía principal</th><td>${esc(cs.primaryEnergy)}</td></tr>
+            <tr><th>Energéticos secundarios</th><td>${esc(cs.secondaryEnergies)}</td></tr>
           </tbody>
         </table>
-      </div>
+
+        <h3>1.2 Situación Energética Actual</h3>
+        <ol class="report-list">
+          ${(cs.currentSituation || []).map((s) => `<li>${esc(s)}</li>`).join('')}
+        </ol>
+
+        <h3>1.3 Esquema de Procesos y Distribución del Consumo</h3>
+        ${schematicSvg ? `<figure class="report-figure">${schematicSvg}<figcaption>Esquema de los procesos productivos y flujos energéticos de la planta.</figcaption></figure>` : ''}
+        <table class="report-table">
+          <thead><tr><th>Proceso</th><th>Energético</th><th>Consumo (MJ/mes)</th><th>% del total</th><th>Uso significativo</th></tr></thead>
+          <tbody>${processRows}</tbody>
+        </table>
+
+        <h3>1.4 Energía Física vs. Costo Operativo</h3>
+        <table class="report-table">
+          <thead><tr><th>Fuente de energía</th><th>Consumo mensual</th><th>Energía (MJ/mes)</th><th>% Energía</th><th>% Costo</th></tr></thead>
+          <tbody>${energyRows}</tbody>
+        </table>
+
+        <h3>1.5 Diagrama Sankey de Flujos y Pérdidas</h3>
+        ${sankeySvg ? `<figure class="report-figure">${sankeySvg}<figcaption>Flujos de energía desde las fuentes hasta la energía aprovechada y las pérdidas.</figcaption></figure>` : ''}
+      </section>
+
+      <section class="report-section report-page-break">
+        <h2><span class="report-section-num">2</span> Checklist de Brechas</h2>
+        <p class="report-lead">Diagnóstico del nivel de cumplimiento de los requisitos de ISO 50001, relacionado con ISO 50002, a partir de la ficha técnica de la planta.</p>
+
+        <h3>2.1 Resumen del Diagnóstico</h3>
+        <table class="report-table">
+          <tbody>
+            <tr><th>Requisitos evaluados</th><td>${fmtNum(sm.totalClausesEvaluated)}</td></tr>
+            <tr><th>Cumple totalmente</th><td>${fmtNum(sm.cumpleTotalmente)}</td></tr>
+            <tr><th>Cumple parcialmente</th><td>${fmtNum(sm.cumpleParcialmente)}</td></tr>
+            <tr><th>No cumple</th><td>${fmtNum(sm.noCumple)}</td></tr>
+            <tr><th>Nivel de cumplimiento global</th><td>${fmtPct(sm.overallReadinessPct, 1)}</td></tr>
+          </tbody>
+        </table>
+
+        <h3>2.2 Cumplimiento por Capítulo</h3>
+        ${radarSvg ? `<figure class="report-figure report-figure--small">${radarSvg}<figcaption>Grado de cumplimiento por capítulo de la norma (4 al 10).</figcaption></figure>` : ''}
+        <table class="report-table">
+          <thead><tr><th>Capítulo</th><th>Descripción</th><th>Fase PHVA</th><th>Cumplimiento</th></tr></thead>
+          <tbody>${chapterRows}</tbody>
+        </table>
+
+        <h3>2.3 Detalle del Análisis de Brechas</h3>
+        ${gapBlocks}
+      </section>
+
+      <section class="report-section report-page-break">
+        <h2><span class="report-section-num">3</span> Plan de Mejora</h2>
+        <p class="report-lead">Las tres brechas más importantes identificadas en el diagnóstico, con sus acciones recomendadas y las actividades para llevarlas a cabo.</p>
+        ${breachSections}
+      </section>
+
+      <section class="report-section report-page-break">
+        <h2><span class="report-section-num">4</span> Casos de Práctica</h2>
+        <p class="report-lead">Escenario generado a partir del caso original para practicar el diagnóstico de usos significativos, indicadores y acciones de mejora.</p>
+
+        <h3>4.1 Ficha del Caso Generado</h3>
+        <table class="report-table">
+          <tbody>
+            <tr><th>Electricidad</th><td>${fmtNum(practiceParams.kwhMonth)} kWh/mes</td></tr>
+            <tr><th>Gas natural</th><td>${fmtNum(practiceParams.gasM3Month)} m³/mes</td></tr>
+            <tr><th>Empleados</th><td>${fmtNum(practiceParams.employees)} trabajadores</td></tr>
+            <tr><th>Área construida</th><td>${fmtNum(practiceParams.areaM2)} m²</td></tr>
+            <tr><th>Régimen de turnos</th><td>${esc(practiceParams.shifts)}</td></tr>
+            <tr><th>Peso de la energía en costos</th><td>${fmtNum(practiceParams.energyOpexPct)}%</td></tr>
+          </tbody>
+        </table>
+
+        <h3>4.2 Distribución del Consumo y Usos Significativos (USE)</h3>
+        <table class="report-table">
+          <thead><tr><th>Proceso</th><th>Consumo (MJ/mes)</th><th>% del total</th><th>Uso significativo</th></tr></thead>
+          <tbody>${practiceDistRows}</tbody>
+        </table>
+
+        <h3>4.3 Taller de Análisis — Clave de Respuestas</h3>
+        <div class="report-breach">
+          <p><strong>Reto 1 · Usos significativos de energía (USE):</strong> ${esc(useNames.join(' · '))}.</p>
+          <p><strong>Reto 2 · Indicador para el proceso dominante (${esc(dominant.icon)} ${esc(dominant.name)}):</strong> ${esc(dominant.indicator)}.</p>
+          <p><strong>Reto 3 · Primera acción de mejora:</strong> ${esc(dominant.action)}.</p>
+        </div>
+      </section>
+
+      <p class="report-footer">Documento generado automáticamente desde la aplicación web SGEn.</p>
     `;
-  };
 
-  const syncLeakCalcWithCase = () => {
-    const tariffEl = document.getElementById('leak-tariff');
-    const hoursEl = document.getElementById('leak-hours');
-    if (tariffEl) tariffEl.value = STATE.caseParams.elecTariffCOP;
-    if (hoursEl) hoursEl.value = hoursFromShifts(STATE.caseParams.shifts);
-    updateLeakCalculator();
-  };
-
-  const initLeakCalculator = () => {
-    ['leak-orifice', 'leak-pressure', 'leak-count', 'leak-hours', 'leak-tariff'].forEach((id) => {
-      const el = document.getElementById(id);
-      el?.addEventListener('input', updateLeakCalculator);
-      el?.addEventListener('change', updateLeakCalculator);
-    });
-    syncLeakCalcWithCase();
-  };
-
-  const renderUpmeIncentives = () => {
-    const el = document.getElementById('upme-incentives-container');
-    if (!el) return;
-    el.innerHTML = `
-      <div class="upme-cards-grid">
-        ${DATA.upmeIncentives.map((inc) => `
-          <div class="upme-mini-card">
-            <span class="pill pill-emerald mono" style="align-self:flex-start">${esc(inc.rate)}</span>
-            <h4 style="margin:0;font-family:var(--font-display);font-size:0.9rem;line-height:1.25">${esc(inc.name)}</h4>
-            <p style="margin:0;font-size:0.76rem;color:var(--text-secondary)">${esc(inc.benefit)}</p>
-            <div class="mono" style="margin-top:auto;padding-top:0.4rem;border-top:1px dashed var(--border-hairline);font-size:0.68rem;color:var(--text-dim)">${esc(inc.legalBasis.split('(')[0].trim())}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
+    const reportEl = document.getElementById('print-report');
+    if (reportEl) reportEl.innerHTML = html;
   };
 
   /* ------------------------------------------------------------------------
-     12. VISTA 6: MANUAL DE USUARIO & GLOSARIO VISUAL
-  ------------------------------------------------------------------------ */
-  const renderVista6 = () => {
-    const stepsGrid = document.getElementById('manual-steps-grid');
-    const glossGrid = document.getElementById('quick-glossary-grid');
-
-    const stepTargetViews = {
-      inicio: 'vista-1',
-      configurador: 'vista-1',
-      terminos: 'vista-2',
-      laboratorio: 'vista-3',
-      checklist: 'vista-4',
-      exportar: 'vista-5'
-    };
-
-    const accents = ['#38bdf8', '#a78bfa', '#10b981', '#f59e0b', '#f43f5e', '#0ea5e9'];
-
-    if (stepsGrid) {
-      stepsGrid.innerHTML = USER_MANUAL.map((m, idx) => {
-        const fb = makeSvgFallbackUri(m.icon || '📘', m.title, accents[idx % accents.length], '#10b981');
-        const targetView = stepTargetViews[m.id] || 'vista-1';
-        return `
-          <article class="manual-step-card">
-            <div class="manual-visual-wrap">
-              <img src="${esc(m.visualSrc)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}'" />
-              <span class="manual-step-pill">PASO ${esc(m.step)}</span>
-            </div>
-            <div class="manual-card-body">
-              <h4 class="manual-card-title"><span>${esc(m.icon)}</span><span>${esc(m.title)}</span></h4>
-              <p class="manual-card-summary">${esc(m.summary)}</p>
-              <ol class="manual-checklist">
-                ${(m.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}
-              </ol>
-              ${m.tip ? `<div class="manual-tip"><strong>💡 Tip:</strong> ${esc(m.tip)}</div>` : ''}
-              <div class="manual-card-foot">
-                <button type="button" class="btn btn-sm btn-ghost" data-manual-jump="${esc(targetView)}" data-manual-id="${esc(m.id)}">
-                  Abrir módulo →
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      stepsGrid.querySelectorAll('[data-manual-jump]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const targetView = btn.dataset.manualJump;
-          switchView(targetView, true);
-          if (btn.dataset.manualId === 'configurador') {
-            window.setTimeout(() => document.getElementById('case-configurator-section')?.scrollIntoView({ behavior: 'smooth' }), 80);
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-      });
-    }
-
-    if (glossGrid) {
-      glossGrid.innerHTML = QUICK_GLOSSARY.map((g, idx) => {
-        const fb = makeSvgFallbackUri(g.icon || '⚡', g.term, accents[idx % accents.length], '#38bdf8');
-        return `
-          <button type="button" class="glossary-card" data-gloss-term="${esc(g.term)}" data-gloss-ref="${esc(g.ref)}">
-            <div class="glossary-visual">
-              <img src="${esc(g.visualSrc)}" alt="${esc(g.term)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}'" />
-            </div>
-            <div class="glossary-body">
-              <h4 class="glossary-term">${esc(g.icon)} ${esc(g.term)}</h4>
-              <p class="glossary-def">${esc(g.conciseDef)}</p>
-              <span class="glossary-ref">${esc(g.ref)}</span>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      glossGrid.querySelectorAll('[data-gloss-term]').forEach((card) => {
-        card.addEventListener('click', () => {
-          const refCode = (card.dataset.glossRef || '').match(/\d+\.\d+(?:\.\d+)?/)?.[0];
-          const termName = (card.dataset.glossTerm || '').toLowerCase();
-          const match = (refCode && DATA.terms.find((t) => t.code === refCode)) ||
-            DATA.terms.find((t) => t.term.toLowerCase().includes(termName) || termName.includes(t.term.toLowerCase()));
-          if (match) {
-            switchView('vista-2', true);
-            openTermDrawer(match.id);
-          } else {
-            switchView('vista-3', true);
-            document.getElementById('lab-simulator-section')?.scrollIntoView({ behavior: 'smooth' });
-            showToast(`Visualizando ${card.dataset.glossTerm} en el Laboratorio SGEn`);
-          }
-        });
-      });
-    }
-  };
-
-  /* ------------------------------------------------------------------------
-     13. BOOTSTRAP APPLICATION
+     10. INICIALIZACIÓN DE LA APLICACIÓN
   ------------------------------------------------------------------------ */
   const init = () => {
     checkDataHealth();
@@ -5131,13 +3969,12 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     initTheme();
     initHeaderActions();
     initKeyboardShortcuts();
-    bindTourControls();
     bindProcessDrawerBackdrop();
+    bindTourControls();
+    bindPracticeControls();
 
-    // Compute initial models from default caseParams before rendering
     recomputeGapMetrics();
-    recomputeCaseModels(false);
-    renderTelemetryRibbon();
+    recomputeCaseModels();
     initTabs();
 
     renderVista1();
@@ -5145,7 +3982,6 @@ Varía con el tamaño de la plantilla y el régimen de turnos.`
     renderVista3();
     renderVista4();
     renderVista5();
-    renderVista6();
   };
 
   if (document.readyState === 'loading') {
