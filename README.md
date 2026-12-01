@@ -1,6 +1,6 @@
 # Plataforma Interactiva SGEn
 
-> 🌐 **Ver la aplicación en línea (estudiantes y docente):**  
+> 🌐 **Ver la aplicación en línea:**  
 > 👉 **[https://vjvargass.github.io/proyecto-sgen/](https://vjvargass.github.io/proyecto-sgen/)**
 
 ## ¿De qué trata este proyecto?
