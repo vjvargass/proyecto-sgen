@@ -101,8 +101,7 @@ Proyecto SGEn/
 ├── data/
 │   ├── terms-data.js                # Los 55 términos normativos y el mapa conceptual
 │   └── gaps-and-engineering-data.js # Checklist de brechas, plan de mejora y modelos
-├── assets/img/                      # Ilustraciones de la planta y los procesos
-└── docs/                            # Documentos complementarios (informe y manual)
+└── assets/img/                      # Ilustraciones de la planta y los procesos
 ```
 
 ---
