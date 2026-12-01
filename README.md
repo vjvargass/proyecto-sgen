@@ -1,5 +1,8 @@
 # Plataforma Interactiva SGEn
 
+> 🌐 **Ver la aplicación en línea (estudiantes y docente):**  
+> 👉 **[https://vjvargass.github.io/proyecto-sgen/](https://vjvargass.github.io/proyecto-sgen/)**
+
 ## ¿De qué trata este proyecto?
 
 Esta es una **aplicación web educativa** creada para una actividad del curso de **Gestión de la Energía** (Doctorado en Automática, Universidad de Pamplona). Su propósito es sencillo: **explicar, de forma visual y comprensible, cómo se implementa un Sistema de Gestión de la Energía (SGEn)** siguiendo las normas **ISO 50001:2018** e **ISO 50002:2014**.
